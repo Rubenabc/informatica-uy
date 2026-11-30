@@ -241,6 +241,23 @@ article p,article li,article blockquote{max-width:82ch}
 .si-no ul{margin:0;padding-left:20px;line-height:1.55}
 .aviso-ia{border-left:4px solid var(--tk,#E4572E);background:#FFF7F0;border-radius:0 12px 12px 0;padding:12px 16px;margin:16px 0;line-height:1.5}
 </style>
+<style id="charla">
+.charla{display:grid;gap:10px;margin:22px 0 6px;max-width:760px}
+.charla p{margin:0;padding:14px 18px;border-radius:18px;font-size:18px;line-height:1.4;box-shadow:0 6px 18px rgba(20,48,74,.10)}
+.charla .ch-q{justify-self:start;background:linear-gradient(135deg,var(--c1,#06403F),var(--tc,#0E7C7B));color:#fff;font-weight:700;border-bottom-left-radius:4px;max-width:88%}
+.charla .ch-a{justify-self:end;background:#fff;color:var(--text,#1B2733);border:1px solid var(--line,#C9D2DC);border-bottom-right-radius:4px;border-left:4px solid var(--tk,#E4572E);max-width:88%}
+.charla .ch-a b{color:var(--tc,#0E7C7B)}
+@media (prefers-reduced-motion:no-preference){.charla p{animation:ch-in .5s ease both}.charla .ch-a{animation-delay:.25s}}
+@keyframes ch-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ch-card{margin-top:32px;padding:20px 22px;border-radius:16px;background:var(--bg,#F6F8FA);border:1px solid var(--line,#C9D2DC);border-top:4px solid var(--tc,#0E7C7B)}
+.ch-card .charla{margin-top:0}
+.ch-card .ch-acc{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 0}
+.charla .ch-q,.charla .ch-a{width:fit-content!important;max-width:min(88%,640px)!important}
+.charla .ch-a{margin-left:auto!important}
+#equipos{scroll-margin-top:96px}
+.ch-card .tl-ver{color:var(--tc,#0E7C7B)!important;font-weight:700;text-decoration:none}
+.ch-card .tl-ver:hover{text-decoration:underline}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -255,26 +272,27 @@ article p,article li,article blockquote{max-width:82ch}
 </svg><svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="vi-cv" viewBox="0 0 24 24"><path class="p1" d="M6 2h8l5 5v15H6z"/><path class="p2" d="M9 11h7v2H9zm0 4h7v2H9zM14 2v5h5z"/></symbol><symbol id="vi-xl" viewBox="0 0 24 24"><path class="p1" d="M3 4h18v5H3z"/><path class="p2" d="M3 10h5v4H3zm6 0h5v4H9zm6 0h6v4h-6zM3 15h5v5H3zm6 0h5v5H9zm6 0h6v5h-6z"/></symbol><symbol id="vi-sec" viewBox="0 0 24 24"><path class="p1" d="M12 2l9 3.5V12c0 5.5-3.8 9-9 10-5.2-1-9-4.5-9-10V5.5z"/><path class="p2" d="M10.6 15.8l-3.4-3.4 1.6-1.6 1.8 1.8 4.6-4.6 1.6 1.6z"/></symbol><symbol id="vi-ase" viewBox="0 0 24 24"><path class="p1" d="M12 2a7 7 0 0 0-4.2 12.6c.7.6 1.2 1.4 1.2 2.4h6c0-1 .5-1.8 1.2-2.4A7 7 0 0 0 12 2z"/><path class="p2" d="M9 18h6v2H9zm1 3h4v1.5h-4z"/></symbol><symbol id="vi-cla" viewBox="0 0 24 24"><path class="p1" d="M4 4h16v11H4z"/><path class="p2" d="M2 16h20l-2 4H4zM7 7h7v2H7zm0 3h10v2H7z"/></symbol><symbol id="vi-red" viewBox="0 0 24 24"><path class="p1" d="M14.5 3.5l6 6L9 21H3v-6z"/><path class="p2" d="M3 15l6 6H3zM13 5l6 6 1.5-1.5-6-6z"/></symbol><symbol id="vi-cap" viewBox="0 0 24 24"><path class="p1" d="M12 3L1 9l11 6 9-4.9V17h2V9z"/><path class="p2" d="M5 13.2V17c0 2 3.1 4 7 4s7-2 7-4v-3.8l-7 3.8z"/></symbol><symbol id="vi-adu" viewBox="0 0 24 24"><path class="p1" d="M9 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM1 20c0-3.9 3.6-6 8-6s8 2.1 8 6z"/><path class="p2" d="M17 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm1 9c3 .4 5 2.2 5 6h-4c0-2.4-.4-4.3-1-6z"/></symbol><symbol id="vi-tal" viewBox="0 0 24 24"><path class="p1" d="M2 3h20v13H2z"/><path class="p2" d="M6 17h3l-2 5H4zm9 0h3l2 5h-3zM5 6h9v2H5zm0 4h14v2H5z"/></symbol><symbol id="vi-mat" viewBox="0 0 24 24"><path class="p1" d="M3 4c3-1 6-1 8.5 1v15C9 18 6 18 3 19z"/><path class="p2" d="M21 4c-3-1-6-1-8.5 1v15c2.5-2 5.5-2 8.5-1z"/></symbol></svg>
 <header>
 <div class="wrap">
-<a class="brand marca" href="../index.html#inicio"><img src="../favicon.svg" alt="" width="30" height="30"><span>informatica<b>.uy</b></span></a>
+<a class="brand marca" href="../#inicio"><img src="../favicon.svg" alt="" width="30" height="30"><span>informatica<b>.uy</b></span></a>
 <nav aria-label="Páginas">
-<a data-nav="inicio" href="../index.html#inicio">Inicio</a>
-<a data-nav="servicios" href="../index.html#servicios">Servicios</a>
+<a data-nav="inicio" href="../#inicio">Inicio</a>
+<a data-nav="servicios" href="../#servicios">Servicios</a>
 <details class="nav-mas activo"><summary>Más</summary><div class="nav-menu">
-<a data-nav="recursos" href="../index.html#recursos" aria-current="page">Recursos</a>
-<a data-nav="escritos" href="../index.html#escritos">Escritos</a>
-<a data-nav="sobre-mi" href="../index.html#sobre-mi">Sobre mí</a></div></details>
-<a class="nav-cta" data-nav="contacto" href="../index.html#contacto">Contacto</a></nav>
+<a data-nav="recursos" href="../#recursos" aria-current="page">Recursos</a>
+<a data-nav="escritos" href="../#escritos">Escritos</a>
+<a data-nav="sobre-mi" href="../#sobre-mi">Sobre mí</a></div></details>
+<a class="nav-cta" data-nav="contacto" href="../#contacto">Contacto</a></nav>
 </div>
 </header>
 <main>
 <article class="wrap demo">
-<p class="migas"><a href="../index.html#recursos">← Recursos</a></p>
+<p class="migas"><a href="../#recursos">← Recursos</a></p>
 <header class="cab" style="--c1:#06403F;--c2:#0E7C7B;--ac:#E4572E;--kc:#FFB59E"><div class="cab-txt"><p class="cab-kicker">RECURSOS · GUÍA</p><h1 class="cab-h">Usar IA sin regalar tus datos</h1><p class="cab-lead">Las herramientas de inteligencia artificial ayudan a escribir, resumir y ordenar información. Pero todo lo que pegás en un chat sale de tu computadora. Esta guía te muestra qué no compartir, cómo pedir ayuda igual y cómo revisar lo que te responden. Pensada para docentes, emprendimientos y cualquiera que la use en su trabajo.</p></div><div class="cab-ilus" aria-hidden="true"><span class="ficha" style="--tc:#0E7C7B;--tk:#E4572E;--i:0"><svg viewBox="0 0 120 120" aria-hidden="true" style="width:100%;height:auto"><rect x="10" y="18" width="78" height="54" rx="12" fill="#fff"/><path d="M28 72v18l18-18z" fill="#fff"/><rect x="22" y="32" width="40" height="7" rx="3.5" fill="#0E7C7B"/><rect x="22" y="46" width="54" height="7" rx="3.5" fill="#9FD3D2"/><rect x="62" y="58" width="48" height="40" rx="7" fill="#E4572E"/><path d="M72 58v-8a14 14 0 0 1 28 0v8" fill="none" stroke="#E4572E" stroke-width="7"/><circle cx="86" cy="76" r="5" fill="#fff"/><rect x="84" y="78" width="4" height="10" rx="2" fill="#fff"/></svg></span></div></header>
 <ul class="logros"><li class="logros-tit">Al terminar vas a poder:</li>
 <li><svg aria-hidden="true"><use href="#ia-ok"/></svg><span><b>Reconocer</b> qué datos no tenés que pegar nunca en un chat de IA.</span></li>
 <li><svg aria-hidden="true"><use href="#ia-ok"/></svg><span><b>Anonimizar</b> un texto o una planilla antes de pedir ayuda.</span></li>
 <li><svg aria-hidden="true"><use href="#ia-ok"/></svg><span><b>Revisar</b> lo que te responde antes de usarlo.</span></li>
-<li><svg aria-hidden="true"><use href="#ia-ok"/></svg><span><b>Ajustar</b> las opciones de privacidad de la herramienta que uses.</span></li></ul>
+<li><svg aria-hidden="true"><use href="#ia-ok"/></svg><span><b>Ajustar</b> las opciones de privacidad de la herramienta que uses.</span></li>
+<li><svg aria-hidden="true"><use href="#ia-ok"/></svg><span><b>Acordar</b> con tu equipo cinco reglas simples de uso.</span></li></ul>
 
 <h2 style="margin:34px 0 6px;color:var(--navy)">1. Lo que escribís sale de tu equipo</h2>
 <p style="margin:0">Cuando usás un chat de IA en internet, el texto viaja a los servidores de la empresa que lo ofrece. Según la herramienta y cómo la tengas configurada, puede quedar en tu historial, guardarse un tiempo o usarse para mejorar el servicio. Una regla simple: <strong>no escribas nada que no mandarías por correo a un desconocido</strong>.</p>
@@ -317,10 +335,25 @@ article p,article li,article blockquote{max-width:82ch}
 
 <h2 style="margin:34px 0 6px;color:var(--navy)">5. Ajustá la privacidad</h2>
 <p style="margin:0">Muchas herramientas permiten borrar el historial, usar chats temporales o pedir que tus conversaciones no se usen para mejorar el servicio. Buscalo en la configuración, en un apartado de privacidad o de datos. Tomate dos minutos para revisarlo la primera vez.</p>
+<h2 id="equipos" style="margin:34px 0 6px;color:var(--navy)">6. Si trabajan en equipo, acuerden reglas</h2>
+<div class="charla" style="--c1:#06403F;--tc:#0E7C7B;--tk:#E4572E">
+<p class="ch-q">¿En tu equipo cada uno usa la IA como le parece?</p>
+<p class="ch-a">Entonces el riesgo no es la herramienta: es que <b>nadie acordó qué se puede pegar y qué no</b>.</p>
+</div>
+<p style="margin:10px 0 4px">Con cinco reglas escritas, cortas y conocidas por todos, se evita la mayoría de los problemas:</p>
+<ol class="pasos-ia">
+<li><span><b>Elijan las herramientas:</b> cuáles se usan para el trabajo y con qué cuenta (mejor la de la institución o el negocio, no la personal).</span></li>
+<li><span><b>Definan qué datos nunca se pegan:</b> la lista de «No pegues» de esta guía, adaptada a lo que manejan ustedes.</span></li>
+<li><span><b>Anonimicen siempre</b> antes de pedir ayuda con casos reales de clientes, estudiantes o pacientes.</span></li>
+<li><span><b>Revisen antes de usar:</b> nada sale hacia afuera (a un cliente, una familia, una web) sin que una persona lo lea.</span></li>
+<li><span><b>Sepan qué hacer si alguien se equivoca:</b> avisar enseguida, borrar la conversación y, si se pegó una contraseña, cambiarla.</span></li>
+</ol>
+<p style="margin:10px 0 0">Si querés, las armamos juntos para tu equipo o institución y las presentamos en un taller corto.</p>
+<p style="margin:14px 0 0"><a class="btn solid" href="https://wa.me/59899337346?text=Hola%20Ruben%2C%20te%20escribo%20desde%20informatica.uy%0AQuiero%20armar%20reglas%20de%20uso%20de%20IA%20para%20mi%20equipo." target="_blank" rel="noopener noreferrer">Armar las reglas de mi equipo</a></p>
 <p class="aviso-ia">En Uruguay los datos personales están protegidos por la <strong>Ley 18.331</strong>. Si trabajás con datos de otras personas (clientes, estudiantes, pacientes), cuidarlos también es tu responsabilidad cuando usás estas herramientas.</p>
 
 <p class="nota">¿Te interesa cómo usan la IA las estafas? Mirá la sección final del <a href="../taller-ciberseguridad/">taller de ciberseguridad</a> o hacé el <a href="../autodiagnostico/">autodiagnóstico</a>.</p>
-<div class="pager"><a class="btn" href="../index.html#recursos">← Volver a Recursos</a><a class="btn solid" href="https://wa.me/59899337346?text=Hola%20Ruben%2C%20te%20escribo%20desde%20informatica.uy%0AQuiero%20orientaci%C3%B3n%20para%20usar%20IA%20en%20mi%20trabajo." target="_blank" rel="noopener noreferrer">Quiero usar IA con criterio</a></div>
+<div class="pager"><a class="btn" href="../#recursos">← Volver a Recursos</a><a class="btn solid" href="https://wa.me/59899337346?text=Hola%20Ruben%2C%20te%20escribo%20desde%20informatica.uy%0AQuiero%20orientaci%C3%B3n%20para%20usar%20IA%20en%20mi%20trabajo." target="_blank" rel="noopener noreferrer">Quiero usar IA con criterio</a></div>
 </article>
 </main>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "66b82f7f52a74ceb90970f74ab77c5f8"}'></script><!-- End Cloudflare Web Analytics -->

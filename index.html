@@ -578,6 +578,23 @@ main .page .tl-datos li{max-width:none;display:flex;gap:12px;align-items:center;
 @media (max-width:760px){.cab-foto{margin:18px auto 0}.foto-ruben{width:150px;height:150px}.foto-ruben.chica{width:72px;height:72px}}
 </style>
 <style id="info-cv-css">.info-img{position:relative}.info-wa{position:absolute;left:20%;top:92.5%;width:60%;height:5.2%;border-radius:14px}.info-wa:hover,.info-wa:focus-visible{box-shadow:0 0 0 3px #fff;outline:0}</style>
+<style id="charla">
+.charla{display:grid;gap:10px;margin:22px 0 6px;max-width:760px}
+.charla p{margin:0;padding:14px 18px;border-radius:18px;font-size:18px;line-height:1.4;box-shadow:0 6px 18px rgba(20,48,74,.10)}
+.charla .ch-q{justify-self:start;background:linear-gradient(135deg,var(--c1,#06403F),var(--tc,#0E7C7B));color:#fff;font-weight:700;border-bottom-left-radius:4px;max-width:88%}
+.charla .ch-a{justify-self:end;background:#fff;color:var(--text,#1B2733);border:1px solid var(--line,#C9D2DC);border-bottom-right-radius:4px;border-left:4px solid var(--tk,#E4572E);max-width:88%}
+.charla .ch-a b{color:var(--tc,#0E7C7B)}
+@media (prefers-reduced-motion:no-preference){.charla p{animation:ch-in .5s ease both}.charla .ch-a{animation-delay:.25s}}
+@keyframes ch-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ch-card{margin-top:32px;padding:20px 22px;border-radius:16px;background:var(--bg,#F6F8FA);border:1px solid var(--line,#C9D2DC);border-top:4px solid var(--tc,#0E7C7B)}
+.ch-card .charla{margin-top:0}
+.ch-card .ch-acc{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 0}
+.charla .ch-q,.charla .ch-a{width:fit-content!important;max-width:min(88%,640px)!important}
+.charla .ch-a{margin-left:auto!important}
+.ch-card .tl-ver{color:var(--tc,#0E7C7B)!important;font-weight:700;text-decoration:none}
+.ch-card .tl-ver:hover{text-decoration:underline}
+#equipos{scroll-margin-top:96px}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -749,6 +766,7 @@ main .page .tl-datos li{max-width:none;display:flex;gap:12px;align-items:center;
 <li><svg class="vi" aria-hidden="true"><use href="#vi-sec"/></svg>Ingeniería social y reconocimiento de correos sospechosos.</li>
 <li><svg class="vi" aria-hidden="true"><use href="#vi-sec"/></svg>Auditoría de accesos: quién entra a qué, y cómo ordenarlo.</li>
 <li><svg class="vi" aria-hidden="true"><use href="#vi-sec"/></svg>Seguridad de la información y ciudadanía digital.</li>
+<li><svg class="vi" aria-hidden="true"><use href="#vi-sec"/></svg>IA y seguridad: qué datos no compartir con un asistente de IA, cómo reconocer estafas hechas con IA y reglas de uso para tu equipo.</li>
 </ul>
 </div>
 <div>
@@ -757,12 +775,17 @@ main .page .tl-datos li{max-width:none;display:flex;gap:12px;align-items:center;
 <li><svg class="vi" aria-hidden="true"><use href="#vi-sec"/></svg>Grupos y centros educativos que quieren un taller.</li>
 <li><svg class="vi" aria-hidden="true"><use href="#vi-sec"/></svg>Personas que quieren proteger sus cuentas.</li>
 <li><svg class="vi" aria-hidden="true"><use href="#vi-sec"/></svg>Equipos pequeños que manejan información de terceros.</li>
+<li><svg class="vi" aria-hidden="true"><use href="#vi-sec"/></svg>Instituciones y emprendimientos que empiezan a usar IA y quieren reglas claras.</li>
 </ul>
 <h2 style="margin-top:18px">Modalidad</h2>
 <p style="margin:0">Online o presencial (talleres para grupos e instituciones).</p>
 </div>
 </div>
 <div class="card" style="margin-top:32px;border-left:4px solid var(--blue)"><h2 style="margin:0 0 6px;font-size:21px;color:var(--navy)">¿No sabés por dónde empezar?</h2><p>Hacé el <strong>autodiagnóstico gratuito</strong>: 14 preguntas, menos de 5 minutos. Vas a ver tu nivel de riesgo, tus puntos débiles y qué hacer primero.</p><p><a class="btn solid" href="autodiagnostico/">Hacer el autodiagnóstico</a></p></div>
+<div class="ch-card" style="--c1:#06403F;--tc:#0E7C7B;--tk:#E4572E"><div class="charla">
+<p class="ch-q">¿Tu equipo ya usa IA en el trabajo?</p>
+<p class="ch-a">Bien. Ahora falta lo más importante: <b>acordar qué se puede pegar y qué no</b>, y quién revisa lo que responde.</p>
+</div><p class="ch-acc"><a class="btn solid" href="https://wa.me/59899337346?text=Hola%20Ruben%2C%20te%20escribo%20desde%20informatica.uy%0AQuiero%20armar%20reglas%20de%20uso%20de%20IA%20para%20mi%20equipo." target="_blank" rel="noopener noreferrer">Armar las reglas de mi equipo</a> <a class="tl-ver" href="ia-sin-regalar-datos/#equipos">Ver las 5 reglas →</a></p></div>
 <p class="subnav"><a href="#blog">Herramientas gratuitas para revisar sitios, enlaces y cuentas →</a></p>
 <div class="cta row"><a class="btn solid" href="https://wa.me/59899337346?text=Hola%20Ruben%2C%20te%20escribo%20desde%20informatica.uy%0AQuiero%20consultar%20por%20un%20taller%20u%20orientaci%C3%B3n%20en%20ciberseguridad." rel="noopener noreferrer" target="_blank">Consultar por WhatsApp</a><a class="btn" href="#contacto">Otros medios de contacto</a></div>
 
