@@ -203,6 +203,17 @@ footer a{color:inherit}
   #print .pm-grid figcaption{font-size:7.5pt;color:#444;overflow-wrap:anywhere}
 }
 </style>
+<style id="como-funciona-css">
+.como-funciona{margin:16px 0 4px;background:#fff;border:1px solid #D5DCE4;border-radius:14px;overflow:hidden}
+.como-funciona summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:12px 16px;font-weight:700;color:#14304A}
+.como-funciona summary::-webkit-details-marker{display:none}
+.como-funciona summary .play{width:30px;height:30px;border-radius:50%;background:#1F5FA8;display:grid;place-items:center;flex:none}
+.como-funciona summary .play::before{content:"";border-left:10px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent;margin-left:3px}
+.como-funciona summary small{font-weight:400;color:#6A7785}
+.como-funciona[open] summary{border-bottom:1px solid #EEF2F6}
+.como-funciona video{display:block;width:100%;max-width:960px;margin:0 auto;aspect-ratio:16/9;background:#14304A}
+@media print{.como-funciona{display:none!important}}
+</style>
 </head>
 <body>
 
@@ -211,11 +222,11 @@ footer a{color:inherit}
     <p class="kicker">Planilla de promedios</p>
     <h1>Notas por unidad curricular</h1>
     <div class="meta">
-      <div><label for="m-tipo">Tipo de grupo</label><select id="m-tipo"><option value="egreso">De egreso</option><option value="comun">Común</option></select></div>
+      <div><label for="m-tipo">Tipo de grupo</label><select id="m-tipo"><option value="egreso">Con proyecto (3.°)</option><option value="comun">Sin proyecto (1.° y 2.°)</option></select></div>
       <div><label for="m-notas">Notas por UC</label><select id="m-notas"><option value="tres">Tres notas</option><option value="una">Una nota (promedio)</option></select></div>
       <div><label for="m-anio">Año del grupo</label><select id="m-anio"><option value="1">1.° (Grado 1)</option><option value="2">2.° (Grado 2)</option><option value="3">3.° (Grado 3)</option></select></div>
       <div><label for="m-grupo">Grupo</label><input id="m-grupo" data-meta="grupo" placeholder="Ej.: 3°MB nocturno"></div>
-      <div><label for="m-inst">Institución</label><input id="m-inst" data-meta="institucion" placeholder="Ej.: Villa Muñoz"></div>
+      <div><label for="m-inst">Institución</label><input id="m-inst" data-meta="institucion" placeholder="Nombre del centro"></div>
       <div><label for="m-fecha">Año o fecha</label><input id="m-fecha" data-meta="fecha" placeholder="Ej.: 2026"></div>
       <div><label for="m-quien">Quién carga</label><input id="m-quien" data-meta="evalua" placeholder="Tu nombre"></div>
     </div>
@@ -226,7 +237,7 @@ footer a{color:inherit}
   <div class="bar">
     <button class="btn primary" data-act="pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Descargar PDF</button>
     <button class="btn" data-act="xlsx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="m9 9 6 6M15 9l-6 6"/></svg>Descargar Excel</button>
-    <button class="btn" data-act="import" title="Importar un Excel con el mismo formato"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>Importar Excel</button>
+    <button class="btn" data-act="import" title="Importar un Excel descargado de esta planilla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>Importar Excel</button>
     <button class="btn icon" data-act="copy" title="Copiar el resumen para pegar en Excel o Sheets" aria-label="Copiar resumen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>
     <button class="btn hide" data-act="media-zip" id="btnMedia" title="Descargar todas las fotos y videos en un ZIP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>Fotos y videos</button>
     <button class="btn icon ghost" data-act="config" title="Unidades curriculares e instancias" aria-label="Configuración"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
@@ -234,7 +245,8 @@ footer a{color:inherit}
     <input type="file" id="file" accept=".xlsx" class="sr">
   </div>
 
-  <section class="stats" id="stats"></section>
+  <details class="como-funciona no-print" id="como-funciona"><summary><span class="play" aria-hidden="true"></span><span>¿Cómo funciona? <small>Video de 1 minuto, con datos inventados</small></span></summary><video controls muted playsinline preload="none" poster="../img/proyectos/promedios-demo.webp" aria-label="Video: cómo funciona la planilla de promedios, con datos inventados"><source src="../img/proyectos/promedios-demo.mp4" type="video/mp4"></video></details>
+<section class="stats" id="stats"></section>
 
   <h2>Unidades curriculares</h2>
   <p class="hint">Estas son las UC que aparecen en la planilla de cada estudiante. Si sabés quién da cada una, anotá el nombre del docente (es opcional). Podés agregar las UC que falten o tocar la ✕ para quitar una.</p>
@@ -244,7 +256,7 @@ footer a{color:inherit}
   </div>
 
   <h2 id="h-proj">Proyectos</h2>
-  <p class="hint" id="hint-proj">Cargá cada proyecto con sus integrantes. Cada UC pone tres notas: desempeño en el año, carpeta y defensa. La columna «Prom. UC» muestra el promedio de las tres notas de esa materia. Las notas vacías no cuentan. El total es el promedio de las tres instancias, igual que en tu Excel. Los promedios son exactos, con decimales. Si querés que una instancia pese más, cambiá su peso en Configuración (el botón de los controles deslizantes).</p>
+  <p class="hint" id="hint-proj">En 3.° (egreso) se trabaja con proyecto. Cargá cada proyecto con sus integrantes. Cada UC pone tres notas: desempeño en el año, carpeta y defensa. La carpeta es del proyecto: se carga una sola vez y vale para todo el grupo. La columna «Prom. UC» muestra el promedio de las tres notas de esa materia. Las notas vacías no cuentan. El total es el promedio de las tres instancias. Los promedios son exactos, con decimales. Si querés que una instancia pese más, cambiá su peso en Configuración (el botón de los controles deslizantes).</p>
   <div id="projects"></div>
   <button class="btn primary" data-act="add-project" id="btn-addp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>Agregar proyecto</button>
 
@@ -253,7 +265,7 @@ footer a{color:inherit}
 </main>
 
 <footer class="no-print">
-  <p>Los datos, también las fotos y los videos, quedan guardados solo en este navegador. Para pasarlos a otro equipo, descargá el Excel y después importalo (las fotos van aparte, en la carpeta que viene con el Excel).<br>informatica.uy · versión 1.6</p>
+  <p>Los datos, también las fotos y los videos, quedan guardados solo en este navegador. Para pasarlos a otro equipo, descargá el Excel y después importalo (las fotos van aparte, en la carpeta que viene con el Excel).<br>informatica.uy · versión 1.7</p>
   <button class="btn danger" data-act="reset">Borrar todo</button>
 </footer>
 
@@ -265,7 +277,7 @@ footer a{color:inherit}
     <div class="lst" id="cfg-ucs"></div>
     <div class="lst" style="margin-top:6px"><div class="it"><input id="new-uc" placeholder="Nueva UC"><button class="btn" data-act="add-uc">Agregar</button></div></div>
     <h4>Instancias que se promedian</h4>
-    <p class="hint">El número al lado de cada instancia es su <b>peso</b>. Si todas tienen 1, valen lo mismo, que es lo habitual. Si querés que la defensa valga el doble, poné 2 en la defensa. Con 0, esa instancia no cuenta en el total. Los promedios se muestran exactos, con dos decimales.</p>
+    <p class="hint">El número al lado de cada instancia es su <b>peso</b>. Si todas tienen 1, valen lo mismo, que es lo habitual. Por ejemplo, en 3.°, si querés que la defensa valga el doble, poné 2 en la defensa. Con 0, esa instancia no cuenta en el total. Los promedios se muestran exactos, con dos decimales.</p>
     <div class="lst" style="margin-bottom:6px"><button class="btn" data-act="eq-w" style="align-self:flex-start">Volver a pesos iguales</button></div>
     <div class="lst" id="cfg-inst"></div>
     <div class="lst" style="margin-top:6px"><div class="it"><input id="new-inst" placeholder="Nueva instancia"><button class="btn" data-act="add-inst">Agregar</button></div></div>
@@ -302,7 +314,7 @@ const norm=s=>String(s??"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase(
 const fmt=n=>n==null?"—":n.toFixed(2).replace(".",",");
 
 function defaults(){
-  return {tipo:"egreso",anio:"3",meta:{grupo:"",institucion:"",fecha:String(new Date().getFullYear()),evalua:""},escala:12,
+  return {tipo:"egreso",anio:"3",notas:"tres",meta:{grupo:"",institucion:"",fecha:String(new Date().getFullYear()),evalua:""},escala:12,
     ucs:UC_DEF.map(name=>({id:uid(),name})),inst:INST_DEF.map(name=>({id:uid(),name,shared:norm(name)==="carpeta"})),projects:[]};
 }
 let state;
@@ -439,7 +451,7 @@ function groupHTML(p){
 function renderProjects(){
   const box=$("#projects");
   $("#h-proj").textContent=isC()?"Estudiantes":"Proyectos";
-  $("#hint-proj").innerHTML=isC()?"Agregá cada estudiante y tocá su nombre para abrir su tabla. Ahí cargás, para cada UC, las notas de cada instancia. La columna «Prom. UC» muestra el promedio de esa materia y el total aparece junto al nombre. Las notas vacías no cuentan. Los promedios son exactos, con decimales. Si en tu grupo no hay carpeta o defensa, quitalas o cambiales el nombre en Configuración (el botón de los controles deslizantes), donde también podés darle más peso a una instancia.":HINT_EGRESO;
+  $("#hint-proj").innerHTML=isC()?"Agregá cada estudiante y tocá su nombre para abrir su tabla. Ahí cargás, para cada UC, las notas de cada instancia. La columna «Prom. UC» muestra el promedio de esa materia y el total aparece junto al nombre. Las notas vacías no cuentan. Los promedios son exactos, con decimales. En 1.° y 2.° no hay carpeta ni defensa, porque no se trabaja con proyecto: lo habitual es elegir «Una nota (promedio)» en «Notas por UC». Si igual usás varias instancias, podés cambiarles el nombre o el peso en Configuración (el botón de los controles deslizantes).":HINT_EGRESO;
   $("#btn-addp").style.display=isC()?"none":"";
   if(isU())$("#hint-proj").innerHTML=(isC()?"Agregá cada estudiante y tocá su nombre para abrir su tabla. ":"Cargá cada proyecto con sus integrantes y tocá el nombre de cada estudiante para abrir su tabla. ")+"Para cada UC cargás una sola nota: el promedio de esa materia. El promedio general aparece junto al nombre del estudiante y en el resumen de abajo, donde se ven todas las UC en columnas. Las UC que dejes vacías no cuentan. Los promedios son exactos, con decimales.";
   if(isC()){
@@ -447,7 +459,7 @@ function renderProjects(){
     box.innerHTML=`<section class="project"><div class="pbody">${st.length?st.map(studentHTML).join(""):`<p class="empty">Todavía no hay estudiantes. Agregá el primero.</p>`}
       <button class="btn primary" data-act="add-student" data-pid="${pid}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>Agregar estudiante</button></div></section>`;
     return}
-  if(!state.projects.length){box.innerHTML=`<div class="project"><div class="pbody"><p class="empty">Todavía no hay proyectos. Agregá uno o importá un Excel con el mismo formato que usás (una hoja por proyecto, con los bloques de desempeño en el año, carpeta y defensa).</p></div></div>`;return}
+  if(!state.projects.length){box.innerHTML=`<div class="project"><div class="pbody"><p class="empty">Todavía no hay proyectos. Agregá uno o importá un Excel descargado de esta planilla (una hoja por proyecto, con desempeño en el año, carpeta y defensa).</p></div></div>`;return}
   box.innerHTML=state.projects.map(p=>`<section class="project">
     <div class="phead"><input data-pname="${p.id}" value="${esc(p.name)}" placeholder="Nombre del proyecto" aria-label="Nombre del proyecto">
       <button class="btn danger icon" data-act="del-project" data-pid="${p.id}" title="Eliminar proyecto" aria-label="Eliminar proyecto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>
@@ -720,7 +732,7 @@ async function downloadXlsx(){
     if(!mf.length){download(xlsx,fileBase()+".xlsx");return}
     toast("Preparando el Excel con las fotos y videos…");
     download(await zipAsync([{name:fileBase()+".xlsx",data:xlsx}].concat(mf)),fileBase()+".zip");
-    toast("Descargando un ZIP con el Excel y la carpeta de fotos y videos.");
+    toast("Se descargó un ZIP: el Excel con las notas y una carpeta con las fotos y videos.");
   }catch(err){toast("No se pudo generar el Excel en este navegador.")}
 }
 
@@ -731,7 +743,7 @@ function mediaHtml(p){
   const list=p.media||[];
   const items=list.map(m=>{const n=esc(m.name);return `<figure class="m-item${isVid(m)?" vid":""}" data-mid="${m.id}">${isVid(m)?`<video muted playsinline preload="metadata" controls aria-label="${n}"></video><span class="m-badge">VIDEO</span>`:`<img alt="${n}">`}<figcaption>${n}</figcaption><button class="m-del" type="button" data-act="del-media" data-pid="${p.id}" data-mid="${m.id}" aria-label="Quitar ${n}" title="Quitar">${ICON_X}</button></figure>`}).join("");
   return `<div class="media"><div class="m-head"><b>Fotos y videos${list.length?" · "+list.length:""}</b><label class="btn sm">+ Agregar fotos o videos<input type="file" multiple accept="image/*,video/*" data-files data-pid="${p.id}" aria-label="Agregar fotos o videos a ${esc(p.name||"este proyecto")}"></label></div>`+
-    (list.length?`<div class="m-grid">${items}</div>`:`<p class="m-empty">Podés sumar fotos o videos de la defensa, por ejemplo una captura de las notas subidas al portafolio. Se descargan junto con el PDF o el Excel.</p>`)+`</div>`;
+    (list.length?`<div class="m-grid">${items}</div>`:`<p class="m-empty">Podés sumar fotos o videos de la defensa, por ejemplo una captura de las notas subidas al portafolio. En el PDF salen en miniatura; los archivos se descargan aparte, en una carpeta (no quedan dentro del Excel).</p>`)+`</div>`;
 }
 const DBN="promedios-uc-media";let dbp=null;const urls={},blobs={};
 function db(){if(dbp)return dbp;dbp=new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore("files",{keyPath:"id"});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});return dbp}
@@ -914,7 +926,7 @@ $("#file").addEventListener("change",async e=>{
     for(const p of projects){const i=state.projects.findIndex(x=>norm(x.name)===norm(p.name)&&norm(p.name));if(i>=0){state.projects[i]=p;reemp++}else{state.projects.push(p);nuevos++}}
     const ns=projects.reduce((a,p)=>a+p.students.length,0);
     renderAll();save();
-    toast(`Importé ${projects.length} ${projects.length===1?"proyecto":"proyectos"} y ${ns} estudiantes`+(reemp?` (${reemp} reemplazado${reemp>1?"s":""})`:"")+"."+(conflicts.size?` Ojo: en ${[...conflicts].join(", ")} la carpeta no era igual para todos; se tomó la del primer integrante.`:""));
+    toast((isC()?`Importé ${ns} ${ns===1?"estudiante":"estudiantes"}`:`Importé ${projects.length} ${projects.length===1?"proyecto":"proyectos"} y ${ns} ${ns===1?"estudiante":"estudiantes"}`)+(reemp?` (${reemp} reemplazado${reemp>1?"s":""})`:"")+"."+(conflicts.size?` Ojo: en ${[...conflicts].join(", ")} la carpeta no era igual para todos; se tomó la del primer integrante.`:""));
   }catch(err){console.error(err);toast("No pude leer ese archivo. ¿Es un .xlsx?")}
 });
 
@@ -926,5 +938,6 @@ renderAll();
 window.__promedios={get state(){return state},parseSheets,readWorkbook,buildXlsx,total,avgInst};
 })();
 </script>
+<script>(function(){var d=document.getElementById("como-funciona");if(d)d.addEventListener("toggle",function(){var v=d.querySelector("video");if(v&&!d.open)v.pause()})})();</script>
 </body>
 </html>

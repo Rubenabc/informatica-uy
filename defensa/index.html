@@ -146,6 +146,9 @@ button{cursor:pointer}
 .notice{display:none;background:var(--warn-soft);border:1px solid #F0D49B;color:#5C3A00;border-radius:12px;padding:12px 14px;margin-top:14px;gap:10px;align-items:center;flex-wrap:wrap}
 .notice.show{display:flex}
 .notice p{margin:0;flex:1;min-width:220px}
+.nota-xlsx{display:none;margin:12px 0 0;background:var(--blue-soft);border:1px solid #C9DDF3;color:var(--navy);border-radius:12px;padding:10px 14px;font-size:14px}
+.nota-xlsx.show{display:block}
+@media print{.nota-xlsx{display:none!important}}
 
 /* Menú */
 .menu{position:relative}
@@ -279,6 +282,8 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 20px 40p
     <p class="hint">El promedio de cada integrante usa solo los criterios marcados que tengan nota. Un casillero vacío no cuenta.</p>
   </section>
 
+  <p class="nota-xlsx" id="notaXlsx">Con fotos o videos, «Descargar Excel» baja un <b>ZIP</b> con el Excel y una carpeta con las fotos y videos. Las fotos no quedan dentro del Excel: guardá la carpeta junto con el archivo.</p>
+
   <div class="notice" id="notice" role="status">
     <p>Este enlace trae una planilla con datos. ¿Querés abrirla? Lo que tenés guardado en este dispositivo se va a reemplazar.</p>
     <button class="btn primary" type="button" id="nYes">Abrir esta planilla</button>
@@ -298,7 +303,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 20px 40p
 </main>
 
 <div class="wrap firma"><div>Firma de quien evalúa</div><div>Aclaración</div></div>
-<footer>Las notas van de 1 a 10 y aceptan decimales (8,5). Todo, también las fotos y los videos, queda guardado solo en este navegador: para tener una copia, descargala en PDF o Excel.</footer>
+<footer>Las notas van de 1 a 10 y aceptan decimales (8,5). Todo, también las fotos y los videos, queda guardado solo en este navegador: para tener una copia, descargala en PDF o Excel. Las fotos y los videos se descargan aparte, en una carpeta.</footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -454,6 +459,7 @@ function render(){
   refresh();
   hydrateMedia();
   document.getElementById("btnMedia").classList.toggle("hide", !allMedia().length);
+  document.getElementById("notaXlsx").classList.toggle("show", allMedia().length>0);
 }
 var ICON_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 function isVid(m){ return /^video\//.test(m.type); }
@@ -471,7 +477,7 @@ function mediaHtml(p){
   return '<div class="media'+(list.length?'':' none')+'">'+
     '<div class="m-head"><b>Fotos y videos'+(list.length?' · '+list.length:'')+'</b>'+
     '<label class="btn sm">+ Agregar fotos o videos<input type="file" multiple accept="image/*,video/*" data-files aria-label="Agregar fotos o videos a '+esc(p.nombre||"este proyecto")+'"></label></div>'+
-    (list.length ? '<div class="m-grid">'+items+'</div>' : '<p class="m-empty">Podés sumar fotos o videos de la defensa. Se descargan junto con el PDF o el Excel.</p>')+
+    (list.length ? '<div class="m-grid">'+items+'</div>' : '<p class="m-empty">Podés sumar fotos o videos de la defensa. En el PDF salen en miniatura; los archivos se descargan aparte, en una carpeta (no quedan dentro del Excel).</p>')+
   '</div>';
 }
 var ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
@@ -866,7 +872,7 @@ document.getElementById("btnXlsx").addEventListener("click", async function(){
     toast("Preparando el Excel con las fotos y videos…");
     var pack = await zipAsync([{name:fileBase()+".xlsx", data:xlsx}].concat(mf));
     download(pack, fileBase()+".zip");
-    toast("Descargando un ZIP con el Excel y la carpeta de fotos y videos");
+    toast("Se descargó un ZIP: el Excel con las notas y una carpeta con las fotos y videos");
   }catch(err){ toast("No se pudo generar el Excel en este navegador"); }
 });
 
