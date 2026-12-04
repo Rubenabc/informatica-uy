@@ -254,23 +254,47 @@ function sopa(id, v){
     }
     return false;
   }
-  let inicio=null, arrastrando=false, primerToque=null;
+  let inicio=null, arrastrando=false, primerToque=null, ultimo=null, aviso=null;
+  function ajustar(p, c){
+    // endereza el trazo: lo lleva a la recta (horizontal, vertical o diagonal) más cercana
+    const da=c[0]-p[0], db=c[1]-p[1];
+    if(da===0 && db===0) return p;
+    const ang=Math.round(Math.atan2(da,db)/(Math.PI/4)), sa=Math.round(Math.sin(ang*Math.PI/4)), sb=Math.round(Math.cos(ang*Math.PI/4));
+    let L=Math.round(Math.hypot(da,db)/Math.hypot(sa,sb));
+    while(L>0 && !(p[0]+sa*L>=0 && p[0]+sa*L<n && p[1]+sb*L>=0 && p[1]+sb*L<n)) L--;
+    return [p[0]+sa*L, p[1]+sb*L];
+  }
   function dibujarSel(p,q){
     sel.innerHTML="";
     if(!p) return;
-    const cam = q ? camino(p,q) : null;
-    if(cam && cam.length>1){ const l=cam[cam.length-1]; sel.appendChild(capsula(p[0],p[1],l[0],l[1],"sel")); }
-    else { const e=capsula(p[0],p[1],p[0],p[1],"inicio"); sel.appendChild(e); }
+    if(q && (q[0]!==p[0]||q[1]!==p[1])) sel.appendChild(capsula(p[0],p[1],q[0],q[1],"sel"));
+    else sel.appendChild(capsula(p[0],p[1],p[0],p[1],"inicio"));
   }
-  svg.addEventListener("pointerdown", ev => { const c=celdaDe(ev); if(!c) return; ev.preventDefault(); svg.setPointerCapture(ev.pointerId); inicio=c; arrastrando=true; dibujarSel(primerToque||c, primerToque?c:null); });
-  svg.addEventListener("pointermove", ev => { if(!arrastrando) return; const c=celdaDe(ev); if(c) dibujarSel(primerToque||inicio, c); });
-  svg.addEventListener("pointerup", ev => {
+  function avisar(){
+    const e=$("#estado"); e.textContent="Esa no es una de las palabras. Probá de nuevo."; e.classList.remove("fin");
+    clearTimeout(aviso); aviso=setTimeout(estado,1800);
+  }
+  function terminar(){
     if(!arrastrando) return; arrastrando=false;
-    const c=celdaDe(ev)||inicio;
-    if(primerToque){ probar(primerToque,c); primerToque=null; dibujarSel(null); return; }
-    if(c[0]===inicio[0]&&c[1]===inicio[1]){ primerToque=c; dibujarSel(c,null); return; }
-    probar(inicio,c); dibujarSel(null);
+    const desde=primerToque||inicio, hasta=ultimo||inicio;
+    if(primerToque){ primerToque=null; dibujarSel(null); if(!(hasta[0]===desde[0]&&hasta[1]===desde[1]) && !probar(desde,hasta)) avisar(); return; }
+    if(hasta[0]===desde[0]&&hasta[1]===desde[1]){ primerToque=desde; dibujarSel(desde,null); return; }
+    dibujarSel(null); if(!probar(desde,hasta)) avisar();
+  }
+  svg.addEventListener("pointerdown", ev => {
+    const c=celdaDe(ev); if(!c) return; ev.preventDefault();
+    try{ svg.setPointerCapture(ev.pointerId); }catch(e){}
+    inicio=c; arrastrando=true;
+    if(primerToque){ ultimo=ajustar(primerToque,c); dibujarSel(primerToque,ultimo); }
+    else { ultimo=c; dibujarSel(c,null); }
   });
+  svg.addEventListener("pointermove", ev => {
+    if(!arrastrando) return; const c=celdaDe(ev); if(!c) return;
+    const desde=primerToque||inicio; ultimo=ajustar(desde,c); dibujarSel(desde,ultimo);
+  });
+  svg.addEventListener("pointerup", terminar);
+  svg.addEventListener("pointercancel", terminar);
+  svg.addEventListener("lostpointercapture", terminar);
   $("#ver").onclick = () => ws.forEach((_,i)=>marcar(i));
   $("#reiniciar").onclick = () => sopa(id, v);
   estado();
