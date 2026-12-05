@@ -133,7 +133,7 @@ figure.pieza figcaption p{margin:0}
 figure.pieza figcaption strong{color:var(--navy)}
 @media(max-width:640px){figure.pieza iframe{height:360px}}
 </style>
-<link rel="icon" href="../favicon.svg" type="image/svg+xml"/><link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png"/><link rel="apple-touch-icon" href="../apple-touch-icon.png"/><meta property="og:image" content="https://informatica.uy/img/og-2.jpg"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content="Ruben Leal, docente de informática en Montevideo. informatica.uy"/><meta property="og:site_name" content="Ruben Leal"/><meta property="og:locale" content="es_UY"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:image" content="https://informatica.uy/img/og-2.jpg"/><meta property="og:url" content="https://informatica.uy/escritos/politica-para-tontos.html"/><link rel="canonical" href="https://informatica.uy/escritos/politica-para-tontos.html"/>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"/><link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png"/><link rel="apple-touch-icon" href="../apple-touch-icon.png"/><meta property="og:image" content="https://informatica.uy/img/og-2.jpg"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content="Ruben Leal, docente de informática en Montevideo. informatica.uy"/><meta property="og:site_name" content="informatica.uy"/><meta property="og:locale" content="es_UY"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:image" content="https://informatica.uy/img/og-2.jpg"/><meta property="og:url" content="https://informatica.uy/escritos/politica-para-tontos.html"/><link rel="canonical" href="https://informatica.uy/escritos/politica-para-tontos.html"/>
 <style id="tema-color">
 :root{--tc:#C0392B;--tk:#2E86AB}
 .kicker{color:var(--tc)!important}
@@ -244,6 +244,18 @@ article p,article li,article blockquote{max-width:82ch}
 .marca img{width:30px;height:30px;border-radius:8px}
 .marca b{color:#F28C28}
 </style>
+<style id="usar-clase-css">
+.usar-clase{display:flex;gap:16px;align-items:flex-start;margin:36px 0 28px;padding:22px 24px;border-radius:14px;background:linear-gradient(135deg,#fff 0%,#f3f8fb 100%);border:1px solid #d6e4ee;border-left:6px solid var(--tk)}
+.uc-ico{flex:0 0 40px;width:40px;height:40px}
+.usar-clase h2{margin:0 0 6px;font-size:1.25rem;border:0;padding:0}
+.usar-clase h2::before,.usar-clase h2::after{display:none}
+.usar-clase p{margin:0 0 12px}
+.uc-enlace{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.uc-enlace code{background:#fff;border:1px solid #d6e4ee;border-radius:8px;padding:8px 12px;font-size:.9rem;word-break:break-all}
+.uc-copiar{border:0;border-radius:99px;padding:9px 18px;background:var(--tc);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.uc-copiar:hover{filter:brightness(1.08)}
+@media (max-width:560px){.usar-clase{flex-direction:column;padding:18px}}
+</style>
 </head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="vi-cv" viewBox="0 0 24 24"><path class="p1" d="M6 2h8l5 5v15H6z"/><path class="p2" d="M9 11h7v2H9zm0 4h7v2H9zM14 2v5h5z"/></symbol><symbol id="vi-xl" viewBox="0 0 24 24"><path class="p1" d="M3 4h18v5H3z"/><path class="p2" d="M3 10h5v4H3zm6 0h5v4H9zm6 0h6v4h-6zM3 15h5v5H3zm6 0h5v5H9zm6 0h6v5h-6z"/></symbol><symbol id="vi-sec" viewBox="0 0 24 24"><path class="p1" d="M12 2l9 3.5V12c0 5.5-3.8 9-9 10-5.2-1-9-4.5-9-10V5.5z"/><path class="p2" d="M10.6 15.8l-3.4-3.4 1.6-1.6 1.8 1.8 4.6-4.6 1.6 1.6z"/></symbol><symbol id="vi-ase" viewBox="0 0 24 24"><path class="p1" d="M12 2a7 7 0 0 0-4.2 12.6c.7.6 1.2 1.4 1.2 2.4h6c0-1 .5-1.8 1.2-2.4A7 7 0 0 0 12 2z"/><path class="p2" d="M9 18h6v2H9zm1 3h4v1.5h-4z"/></symbol><symbol id="vi-cla" viewBox="0 0 24 24"><path class="p1" d="M4 4h16v11H4z"/><path class="p2" d="M2 16h20l-2 4H4zM7 7h7v2H7zm0 3h10v2H7z"/></symbol><symbol id="vi-red" viewBox="0 0 24 24"><path class="p1" d="M14.5 3.5l6 6L9 21H3v-6z"/><path class="p2" d="M3 15l6 6H3zM13 5l6 6 1.5-1.5-6-6z"/></symbol><symbol id="vi-cap" viewBox="0 0 24 24"><path class="p1" d="M12 3L1 9l11 6 9-4.9V17h2V9z"/><path class="p2" d="M5 13.2V17c0 2 3.1 4 7 4s7-2 7-4v-3.8l-7 3.8z"/></symbol><symbol id="vi-adu" viewBox="0 0 24 24"><path class="p1" d="M9 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM1 20c0-3.9 3.6-6 8-6s8 2.1 8 6z"/><path class="p2" d="M17 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm1 9c3 .4 5 2.2 5 6h-4c0-2.4-.4-4.3-1-6z"/></symbol><symbol id="vi-tal" viewBox="0 0 24 24"><path class="p1" d="M2 3h20v13H2z"/><path class="p2" d="M6 17h3l-2 5H4zm9 0h3l2 5h-3zM5 6h9v2H5zm0 4h14v2H5z"/></symbol><symbol id="vi-mat" viewBox="0 0 24 24"><path class="p1" d="M3 4c3-1 6-1 8.5 1v15C9 18 6 18 3 19z"/><path class="p2" d="M21 4c-3-1-6-1-8.5 1v15c2.5-2 5.5-2 8.5-1z"/></symbol></svg>
 <header>
@@ -348,6 +360,12 @@ article p,article li,article blockquote{max-width:82ch}
 <li>¿Esto termina en la pantalla o me lleva a hacer algo?</li>
 </ol>
 <p>Si la política nos habla como a tontos, la única respuesta posible es no comportarnos como tales.</p>
+<aside class="usar-clase" id="usar-en-clase" aria-labelledby="usar-clase-t">
+<svg class="uc-ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 1 9l11 6 9-4.9V17h2V9z" fill="var(--tc)"/><path d="M5 13.2v4.3L12 21l7-3.5v-4.3L12 17z" fill="var(--tk)"/></svg>
+<div><h2 id="usar-clase-t">¿Lo querés usar en clase?</h2>
+<p>Podés compartirlo libremente con tus estudiantes. Solo te pido que pases <b>el enlace</b> en lugar de copiar el texto o hacer un PDF: así siempre leen la versión actualizada, con las imágenes y las fuentes.</p>
+<div class="uc-enlace"><code>informatica.uy/escritos/politica-para-tontos.html</code><button type="button" class="uc-copiar" data-url="https://informatica.uy/escritos/politica-para-tontos.html">Copiar enlace</button></div></div>
+</aside>
 <h2>Fuentes</h2>
 <p><strong>Marco teórico</strong></p>
 <ul>
@@ -407,5 +425,6 @@ article p,article li,article blockquote{max-width:82ch}
 </main>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "66b82f7f52a74ceb90970f74ab77c5f8"}'></script><!-- End Cloudflare Web Analytics -->
 <script src="../buscador.js" defer></script>
+<script>document.addEventListener('click',function(e){var b=e.target.closest('.uc-copiar');if(!b)return;var u=b.dataset.url,ok=function(){b.textContent='¡Copiado!';setTimeout(function(){b.textContent='Copiar enlace'},2000)};if(navigator.clipboard){navigator.clipboard.writeText(u).then(ok,function(){prompt('Copiá el enlace:',u)})}else{prompt('Copiá el enlace:',u)}});</script>
 </body>
 </html>
