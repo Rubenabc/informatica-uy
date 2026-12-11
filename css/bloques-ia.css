@@ -1,0 +1,21 @@
+.logros{list-style:none;margin:22px 0 8px;padding:18px 20px;border-radius:16px;background:#fff;border:1px solid #DCE3EA;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 22px}
+.logros-tit{grid-column:1/-1;margin:0;font-weight:800;color:var(--navy,#14304A);font-size:19px}
+.logros li{display:flex;gap:10px;align-items:flex-start;line-height:1.45}
+.logros svg{width:24px;height:24px;flex:none;color:var(--tc,#0E7C7B);margin-top:1px}
+.logros svg .p2,.riesgos svg .p2,.pasos-ia svg .p2{fill:#fff}
+.riesgos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:16px 0}
+.riesgo{background:#fff;border:1px solid #DCE3EA;border-top:4px solid var(--rc,#E4572E);border-radius:14px;padding:16px 18px;box-shadow:0 1px 2px rgba(20,48,74,.05)}
+.riesgo svg{width:34px;height:34px;color:var(--rc,#E4572E)}
+.riesgo h3{margin:8px 0 6px;font-size:18px;color:var(--navy,#14304A)}
+.riesgo p{margin:0;color:#4A5B6C;line-height:1.5}
+.pasos-ia{list-style:none;counter-reset:p;margin:14px 0;padding:0;display:grid;gap:10px}
+.pasos-ia li{counter-increment:p;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;background:#fff;border:1px solid #DCE3EA;border-radius:14px;padding:12px 16px;line-height:1.5}
+.pasos-ia li::before{content:counter(p,decimal-leading-zero);font-weight:800;font-size:14px;color:#fff;background:var(--tc,#0E7C7B);border-radius:50%;width:34px;height:34px;display:grid;place-items:center}
+.pasos-ia b{color:var(--navy,#14304A)}
+.si-no{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:16px 0}
+.si-no>div{background:#fff;border:1px solid #DCE3EA;border-radius:14px;padding:16px 18px}
+.si-no h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:18px;color:var(--navy,#14304A)}
+.si-no h3 svg{width:26px;height:26px}
+.si-no .no h3 svg{color:#C0392B}.si-no .si h3 svg{color:#1D7A45}
+.si-no ul{margin:0;padding-left:20px;line-height:1.55}
+.aviso-ia{border-left:4px solid var(--tk,#E4572E);background:#FFF7F0;border-radius:0 12px 12px 0;padding:12px 16px;margin:16px 0;line-height:1.5}
