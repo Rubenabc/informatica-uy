@@ -21,6 +21,7 @@
 .foto-ruben.chica{width:84px;height:84px;border-width:3px;box-shadow:0 0 0 3px #F28C28,0 8px 18px rgba(0,0,0,.3);flex:none}
 @media (max-width:760px){.cab-foto{margin:18px auto 0}.foto-ruben{width:150px;height:150px}.foto-ruben.chica{width:72px;height:72px}}
 </style>
+<script src="/menu-compartir.js" defer></script>
 </head>
 <body>
 
@@ -60,10 +61,10 @@
 <nav aria-label="Páginas">
 <a data-nav="inicio" href="/">Inicio</a>
 <a data-nav="servicios" href="/servicios/">Servicios</a>
-<details class="nav-mas"><summary>Más</summary><div class="nav-menu">
+<div class="nav-mas"><button class="nav-mas-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu-mas" popovertarget="menu-mas">Más</button><div class="nav-menu" id="menu-mas" popover="auto">
 <a data-nav="recursos" href="/recursos/">Recursos</a>
 <a data-nav="escritos" href="/escritos/">Escritos</a>
-<a data-nav="sobre-mi" href="/sobre-mi/">Sobre mí</a></div></details>
+<a data-nav="sobre-mi" href="/sobre-mi/">Sobre mí</a></div></div>
 <a class="nav-cta" data-nav="contacto" href="#contacto" aria-current="page">Contacto</a></nav>
 </div>
 </header>

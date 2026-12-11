@@ -378,6 +378,7 @@ main .page .fv .filas{max-width:none;width:100%}
 .fv .bajada-osc{text-align:center;max-width:60ch;margin:0 auto 24px;color:#C9DAEC;font-size:18px}
 </style>
 <script>(function(){var rutas={"inicio":"/","servicios":"/servicios/","informatica":"/informatica/","ciberseguridad":"/ciberseguridad/","asesoramiento":"/asesoramiento/","clases":"/clases/","herramientas":"/clases/#herramientas","redaccion":"/redaccion/","problemas-cv":"/armado-cv/#problemas-cv","revision-cv":"/armado-cv/#revision-cv","ejemplos-cv":"/armado-cv/#ejemplos-cv","info-cv":"/armado-cv/#info-cv","para-quien-cv":"/armado-cv/#para-quien-cv","guia-cv-t":"/armado-cv/#guia-cv-t","preguntas-cv":"/armado-cv/#preguntas-cv","proyectos":"/proyectos/","herramienta-promedios":"/proyectos/#herramienta-promedios","muestras-trabajo":"/proyectos/#muestras-trabajo","recursos":"/recursos/","lista-recursos":"/recursos/#lista-recursos","blog":"/blog/","como-trabajo":"/como-trabajo/","sobre-mi":"/sobre-mi/","escritos":"/escritos/","preguntas":"/preguntas/","contacto":"/contacto/","armado-cv":"/armado-cv/"};var f=decodeURIComponent(location.hash.slice(1));var d=rutas[f]||null;if(d){var u=new URL(d,location.href);u.search=location.search;location.replace(u.pathname+u.search+u.hash);}})();</script>
+<script src="/menu-compartir.js" defer></script>
 </head>
 <body>
 
@@ -417,10 +418,10 @@ main .page .fv .filas{max-width:none;width:100%}
 <nav aria-label="Páginas">
 <a data-nav="inicio" href="#inicio" aria-current="page">Inicio</a>
 <a data-nav="servicios" href="/servicios/">Servicios</a>
-<details class="nav-mas"><summary>Más</summary><div class="nav-menu">
+<div class="nav-mas"><button class="nav-mas-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu-mas" popovertarget="menu-mas">Más</button><div class="nav-menu" id="menu-mas" popover="auto">
 <a data-nav="recursos" href="/recursos/">Recursos</a>
 <a data-nav="escritos" href="/escritos/">Escritos</a>
-<a data-nav="sobre-mi" href="/sobre-mi/">Sobre mí</a></div></details>
+<a data-nav="sobre-mi" href="/sobre-mi/">Sobre mí</a></div></div>
 <a class="nav-cta" data-nav="contacto" href="/contacto/">Contacto</a></nav>
 </div>
 </header>
@@ -436,6 +437,7 @@ main .page .fv .filas{max-width:none;width:100%}
 <div class="row" style="margin-top:28px">
 <a class="btn solid" href="/contacto/">Contame qué necesitás</a>
 <a class="btn" href="/servicios/">Ver servicios</a>
+<button class="btn" type="button" data-share>Compartir</button><span id="share-status" class="share-status" aria-live="polite"></span>
 </div>
 <div class="datos-hero"><a href="/armado-cv"><b>desde $ 300</b><span>armado de CV</span></a><a href="/armado-cv#ejemplos-cv"><b>PDF</b><span>listo para enviar</span></a><a href="/armado-cv#revision-cv"><b>Gratis</b><span>revisión de tu CV actual</span></a></div>
 </div>

@@ -55,6 +55,7 @@ main .page .vistazo li{max-width:none;display:grid;grid-template-columns:auto 1f
 </style>
 <style id="desarrollo-medida">.desarrollo-medida{margin:32px 0 8px}.dm-tit{margin:0 0 12px;font-size:clamp(20px,2.2vw,26px);line-height:1.25;color:var(--navy,#14304A);font-weight:400}.dm-tit b{font-weight:800}.dm-tit span{display:block;font-size:.72em;color:#5B6B7B;margin-top:4px}</style>
 <link rel="stylesheet" href="/css/lo-que-te-llevas.css">
+<script src="/menu-compartir.js" defer></script>
 </head>
 <body>
 
@@ -94,10 +95,10 @@ main .page .vistazo li{max-width:none;display:grid;grid-template-columns:auto 1f
 <nav aria-label="Páginas">
 <a data-nav="inicio" href="/">Inicio</a>
 <a data-nav="servicios" href="/servicios/" aria-current="page">Servicios</a>
-<details class="nav-mas"><summary>Más</summary><div class="nav-menu">
+<div class="nav-mas"><button class="nav-mas-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu-mas" popovertarget="menu-mas">Más</button><div class="nav-menu" id="menu-mas" popover="auto">
 <a data-nav="recursos" href="/recursos/">Recursos</a>
 <a data-nav="escritos" href="/escritos/">Escritos</a>
-<a data-nav="sobre-mi" href="/sobre-mi/">Sobre mí</a></div></details>
+<a data-nav="sobre-mi" href="/sobre-mi/">Sobre mí</a></div></div>
 <a class="nav-cta" data-nav="contacto" href="/contacto/">Contacto</a></nav>
 </div>
 </header>

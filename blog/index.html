@@ -13,6 +13,7 @@
 <link rel="preload" href="/fonts/SourceSans3.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="/estilos.css">
 
+<script src="/menu-compartir.js" defer></script>
 </head>
 <body>
 
@@ -52,10 +53,10 @@
 <nav aria-label="Páginas">
 <a data-nav="inicio" href="/">Inicio</a>
 <a data-nav="servicios" href="/servicios/">Servicios</a>
-<details class="nav-mas activo"><summary>Más</summary><div class="nav-menu">
+<div class="nav-mas activo"><button class="nav-mas-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu-mas" popovertarget="menu-mas">Más</button><div class="nav-menu" id="menu-mas" popover="auto">
 <a data-nav="recursos" href="/recursos/" aria-current="page">Recursos</a>
 <a data-nav="escritos" href="/escritos/">Escritos</a>
-<a data-nav="sobre-mi" href="/sobre-mi/">Sobre mí</a></div></details>
+<a data-nav="sobre-mi" href="/sobre-mi/">Sobre mí</a></div></div>
 <a class="nav-cta" data-nav="contacto" href="/contacto/">Contacto</a></nav>
 </div>
 </header>

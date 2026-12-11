@@ -41,6 +41,7 @@ main .page .fv .filas{max-width:none;width:100%}
 .fv .oscuro h2:has(+.bajada-osc){margin-bottom:10px}
 .fv .bajada-osc{text-align:center;max-width:60ch;margin:0 auto 24px;color:#C9DAEC;font-size:18px}
 </style>
+<script src="/menu-compartir.js" defer></script>
 </head>
 <body>
 
@@ -80,10 +81,10 @@ main .page .fv .filas{max-width:none;width:100%}
 <nav aria-label="Páginas">
 <a data-nav="inicio" href="/">Inicio</a>
 <a data-nav="servicios" href="#servicios" aria-current="page">Servicios</a>
-<details class="nav-mas"><summary>Más</summary><div class="nav-menu">
+<div class="nav-mas"><button class="nav-mas-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu-mas" popovertarget="menu-mas">Más</button><div class="nav-menu" id="menu-mas" popover="auto">
 <a data-nav="recursos" href="/recursos/">Recursos</a>
 <a data-nav="escritos" href="/escritos/">Escritos</a>
-<a data-nav="sobre-mi" href="/sobre-mi/">Sobre mí</a></div></details>
+<a data-nav="sobre-mi" href="/sobre-mi/">Sobre mí</a></div></div>
 <a class="nav-cta" data-nav="contacto" href="/contacto/">Contacto</a></nav>
 </div>
 </header>
