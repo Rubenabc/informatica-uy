@@ -103,7 +103,7 @@
     });
     res.sort(function (a, b) { return b[0] - a[0]; });
     items = res.slice(0, 15).map(function (r) { return r[1]; });
-    if (!items.length) { lista.innerHTML = '<li class="bus-nada">No encontré resultados para «' + esc(inp.value.trim()) + '». Probá con otra palabra o <a href="' + new URL('./#contacto', BASE).href + '">escribime</a>.</li>'; return; }
+    if (!items.length) { lista.innerHTML = '<li class="bus-nada">No encontré resultados para «' + esc(inp.value.trim()) + '». Probá con otra palabra o <a href="' + new URL('/contacto/', BASE).href + '">escribime</a>.</li>'; return; }
     lista.innerHTML = items.map(function (e, i) {
       return '<li role="option"><a href="' + esc(new URL(e.u || './', BASE).href) + '" data-i="' + i + '">' +
         '<span class="bus-pag">' + esc(e.p) + '</span>' +
