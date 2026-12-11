@@ -63,7 +63,7 @@ details .art ul{margin:0 0 12px;padding-left:20px}
 .pager{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;padding:40px 0 56px}
 .pager.end{justify-content:flex-end}
 
-html{scroll-behavior:smooth} .page{scroll-margin-top:100vh;padding-bottom:56px} .contact a.btn{white-space:normal}
+html{scroll-behavior:smooth} .page{scroll-margin-top:100svh;scroll-margin-top:100dvh;padding-bottom:56px} .contact a.btn{white-space:normal}
 
 /* Navegación por secciones: una vista a la vez, sin JavaScript. */
 main > .page {display:none}

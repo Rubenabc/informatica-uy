@@ -9,7 +9,7 @@
 <meta content="Usar IA sin regalar tus datos · informatica.uy" property="og:title"/>
 <meta content="Guía práctica: qué no pegar nunca en un chat de inteligencia artificial, cómo anonimizar un texto antes de pedir ayuda y cómo revisar lo que te responde." property="og:description"/>
 <meta content="#14304A" name="theme-color"/>
-<link rel="preload" href="/fonts/SourceSans3.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/estilos.css">
+<link rel="preload" href="/fuentes/SourceSans3.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/estilos.css">
 <style>
 .demo{max-width:980px;padding-top:8px;padding-bottom:24px}
 .demo h1.title{margin-top:24px}
@@ -37,9 +37,10 @@ blockquote{border-left-color:var(--tc)!important}
 .label{color:var(--tc)!important}
 .label::before{content:"";display:inline-block;width:22px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--tc) 50%,var(--tk) 50%);margin-right:10px;vertical-align:4px}
 </style>
-<script>document.addEventListener('click',function(e){var m=document.querySelector('nav details.nav-mas');if(m&&m.open&&!m.contains(e.target))m.open=false;});document.addEventListener('keydown',function(e){if(e.key==='Escape'){var m=document.querySelector('nav details.nav-mas');if(m&&m.open){m.open=false;m.querySelector('summary').focus();}}});</script>
+
 <link rel="stylesheet" href="/css/bloques-ia.css">
 <link rel="stylesheet" href="/css/charla.css">
+<script src="/menu-compartir.js" defer></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -58,10 +59,10 @@ blockquote{border-left-color:var(--tc)!important}
 <nav aria-label="Páginas">
 <a data-nav="inicio" href="/">Inicio</a>
 <a data-nav="servicios" href="/servicios/">Servicios</a>
-<details class="nav-mas activo"><summary>Más</summary><div class="nav-menu">
+<div class="nav-mas activo"><button class="nav-mas-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu-mas" popovertarget="menu-mas">Más</button><div class="nav-menu" id="menu-mas" popover="auto">
 <a data-nav="recursos" href="/recursos/" aria-current="page">Recursos</a>
 <a data-nav="escritos" href="/escritos/">Escritos</a>
-<a data-nav="sobre-mi" href="/sobre-mi/">Sobre mí</a></div></details>
+<a data-nav="sobre-mi" href="/sobre-mi/">Sobre mí</a></div></div>
 <a class="nav-cta" data-nav="contacto" href="/contacto/">Contacto</a></nav>
 </div>
 </header>

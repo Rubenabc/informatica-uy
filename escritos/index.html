@@ -10,7 +10,7 @@
 <meta property="og:description" content="Ruben Leal, docente de informática en Montevideo. Escritos.">
 <meta property="og:url" content="https://informatica.uy/escritos/"><link rel="canonical" href="https://informatica.uy/escritos/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/SourceSans3.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="/fuentes/SourceSans3.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="/estilos.css">
 <style>
 .temas{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 8px;padding:0;list-style:none}
@@ -27,6 +27,7 @@
 .escrito .leer{font-weight:600}
 .aviso-escritos{margin:28px 0 0;color:var(--grey);font-size:15px;font-style:italic}
 </style>
+<script src="/menu-compartir.js" defer></script>
 </head>
 <body>
 
@@ -66,10 +67,10 @@
 <nav aria-label="Páginas">
 <a data-nav="inicio" href="/">Inicio</a>
 <a data-nav="servicios" href="/servicios/">Servicios</a>
-<details class="nav-mas activo"><summary>Más</summary><div class="nav-menu">
+<div class="nav-mas activo"><button class="nav-mas-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu-mas" popovertarget="menu-mas">Más</button><div class="nav-menu" id="menu-mas" popover="auto">
 <a data-nav="recursos" href="/recursos/">Recursos</a>
 <a data-nav="escritos" href="#escritos" aria-current="page">Escritos</a>
-<a data-nav="sobre-mi" href="/sobre-mi/">Sobre mí</a></div></details>
+<a data-nav="sobre-mi" href="/sobre-mi/">Sobre mí</a></div></div>
 <a class="nav-cta" data-nav="contacto" href="/contacto/">Contacto</a></nav>
 </div>
 </header>

@@ -10,7 +10,7 @@
 <meta property="og:description" content="Ruben Leal, docente de informática en Montevideo. Clases.">
 <meta property="og:url" content="https://informatica.uy/clases/"><link rel="canonical" href="https://informatica.uy/clases/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/SourceSans3.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="/fuentes/SourceSans3.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="/estilos.css">
 <style id="vistazo">
 .vistazo{margin:24px 0 8px}
@@ -25,6 +25,7 @@ main .page .vistazo li{max-width:none;display:grid;grid-template-columns:auto 1f
 @media (max-width:480px){.vistazo ul{grid-template-columns:1fr}main .page .vistazo li{padding:10px 14px}.vz-ico{width:40px;height:40px}}
 </style>
 <link rel="stylesheet" href="/css/lo-que-te-llevas.css">
+<script src="/menu-compartir.js" defer></script>
 </head>
 <body>
 
@@ -64,10 +65,10 @@ main .page .vistazo li{max-width:none;display:grid;grid-template-columns:auto 1f
 <nav aria-label="Páginas">
 <a data-nav="inicio" href="/">Inicio</a>
 <a data-nav="servicios" href="/servicios/" aria-current="page">Servicios</a>
-<details class="nav-mas"><summary>Más</summary><div class="nav-menu">
+<div class="nav-mas"><button class="nav-mas-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu-mas" popovertarget="menu-mas">Más</button><div class="nav-menu" id="menu-mas" popover="auto">
 <a data-nav="recursos" href="/recursos/">Recursos</a>
 <a data-nav="escritos" href="/escritos/">Escritos</a>
-<a data-nav="sobre-mi" href="/sobre-mi/">Sobre mí</a></div></details>
+<a data-nav="sobre-mi" href="/sobre-mi/">Sobre mí</a></div></div>
 <a class="nav-cta" data-nav="contacto" href="/contacto/">Contacto</a></nav>
 </div>
 </header>

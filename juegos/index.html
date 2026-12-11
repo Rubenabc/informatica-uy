@@ -12,7 +12,7 @@
 <meta content="#14304A" name="theme-color"/>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"/><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"/><link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link rel="preload" href="/fonts/SourceSans3.woff" as="font" type="font/woff" crossorigin><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet"/>
+<link rel="preload" href="/fuentes/SourceSans3.woff" as="font" type="font/woff" crossorigin><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/estilos.css">
 <style>
 :root{--navy:#14304A;--blue:#1F5FA8;--grey:#4A5866;--line:#C9D2DC;--soft:#E1E7ED;--bg:#F6F8FA;--text:#1B2733;--verde:#1C462F;--rojo:#B8341F;--resalte:#FFE496;--crema:#FBF7EF}
@@ -173,6 +173,7 @@ body.grande .tabla-m thead th:not(.p){height:110px}
 @media print{header,.migas,.versiones,.acciones,.ayuda,.nota,footer{display:none!important}body{background:#fff}.marco{box-shadow:none}}
 footer{border-top:1px solid var(--soft);margin-top:40px;padding:20px 0 40px;color:var(--grey);font-size:15px}
 </style>
+<script src="/menu-compartir.js" defer></script>
 </head>
 <body>
 <header>
@@ -181,10 +182,10 @@ footer{border-top:1px solid var(--soft);margin-top:40px;padding:20px 0 40px;colo
 <nav aria-label="Páginas">
 <a data-nav="inicio" href="/">Inicio</a>
 <a data-nav="servicios" href="/servicios/">Servicios</a>
-<details class="nav-mas activo"><summary>Más</summary><div class="nav-menu">
+<div class="nav-mas activo"><button class="nav-mas-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu-mas" popovertarget="menu-mas">Más</button><div class="nav-menu" id="menu-mas" popover="auto">
 <a data-nav="recursos" href="/recursos/" aria-current="page">Recursos</a>
 <a data-nav="escritos" href="/escritos/">Escritos</a>
-<a data-nav="sobre-mi" href="/sobre-mi/">Sobre mí</a></div></details>
+<a data-nav="sobre-mi" href="/sobre-mi/">Sobre mí</a></div></div>
 <a class="nav-cta" data-nav="contacto" href="/contacto/">Contacto</a></nav>
 </div>
 </header>
