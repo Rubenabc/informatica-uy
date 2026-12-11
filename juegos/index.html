@@ -148,6 +148,12 @@ body.grande .sudoku button.sel{background:#fff;outline-color:#000;outline-width:
 body.grande .teclado button{border-color:#000;color:#000}
 @media print{.teclado{display:none!important}.sudoku button.zona,.sudoku button.igual,.sudoku button.sel{background:#fff;outline:0}}
 
+.crono{max-width:560px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 auto 10px;font-weight:700}
+.crono .reloj{font-variant-numeric:tabular-nums;font-size:26px;color:var(--navy);background:#fff;border:2px solid var(--navy);border-radius:10px;padding:4px 14px;min-width:120px;text-align:center}
+.crono .mejor{font-size:15px;color:var(--grey)}
+body.grande .crono .reloj{border-color:#000;color:#000;font-size:32px}
+@media print{.crono{display:none!important}}
+
 /* ---- accesibilidad ---- */
 body.facil .juego,body.grande .juego{font-family:'Atkinson Hyperlegible','Source Sans 3',sans-serif;letter-spacing:.02em}
 body.facil .palabras li,body.facil .pistas li,body.facil .historia{font-size:20px;line-height:1.6}
@@ -219,7 +225,7 @@ function portada(){
   <p class="kicker">JUEGOS GRATIS · NAVIDAD</p>
   <h1>Sopas de letras, crucigramas, sudokus y un misterio para resolver</h1>
   <p class="lead">Jugalos desde el celular o imprimilos. Cada juego tiene tres versiones: estándar, lectura fácil y letra grande con alto contraste.</p>
-  <ul class="chips"><li>Sin registrarte</li><li>Con solución</li><li>Para casa y para el aula</li></ul>
+  <ul class="chips"><li>Sin registrarte</li><li>Con solución</li><li>Con cronómetro</li><li>Para casa y para el aula</li></ul>
   <h2 class="label">JUEGO DE MISTERIO</h2>
   <div class="grilla-juegos"><a class="tarjeta oro" href="#misterio-pionono"><b>El misterio del pionono desaparecido</b><span>Deducción · 7 pistas</span></a></div>
   <h2 class="label">SUDOKUS</h2><div class="grilla-juegos">${su}</div>
@@ -238,12 +244,13 @@ function sopa(id, v){
   j.grid.forEach((fila,a) => fila.forEach((ch,b) => { letras += `<text x="${b*C+C/2}" y="${a*C+C/2}" text-anchor="middle" dominant-baseline="central" font-size="${v==="std"?52:58}">${ch}</text>`; }));
   app.innerHTML = `<p class="migas"><a href="#">← Todos los juegos</a></p>
   <div class="juego"><p class="kicker">SOPA DE LETRAS</p><h1>${esc(j.titulo)}</h1>${botonesVersion("sopa", id, v)}
-  <div class="tablero"><div class="panel"><div class="marco"><svg class="sopa" viewBox="0 0 ${n*C} ${n*C}" role="img" aria-label="Sopa de letras de ${n} por ${n}"><g id="capsulas"></g><g id="seleccion"></g>${letras}</svg></div>
+  <div class="tablero"><div class="panel">${CRONO_HTML()}<div class="marco"><svg class="sopa" viewBox="0 0 ${n*C} ${n*C}" role="img" aria-label="Sopa de letras de ${n} por ${n}"><g id="capsulas"></g><g id="seleccion"></g>${letras}</svg></div>
   <p class="estado" id="estado" aria-live="polite"></p>
-  <p class="ayuda">Deslizá el dedo desde la primera hasta la última letra de la palabra. También podés tocar la primera letra y después la última.</p></div>
+  <p class="ayuda">Deslizá el dedo desde la primera hasta la última letra de la palabra. También podés tocar la primera letra y después la última. El cronómetro arranca con tu primer toque: ideal para competir en familia.</p></div>
   <div class="lado"><h2 class="label">${j.palabras.length} PALABRAS</h2><ul class="palabras" id="lista">${j.palabras.map((p,i)=>`<li data-i="${i}">${esc(p)}</li>`).join("")}</ul>
   ${accionesComunes(`<button type="button" id="ver">Ver solución</button><button type="button" id="reiniciar">Empezar de nuevo</button>`)}</div></div></div>`;
   const svg = $("svg.sopa"), cap = $("#capsulas"), sel = $("#seleccion");
+  const cr = crono(`sopa-mejor-${id}-${v}`, svg);
   const ws = j.palabras.map(plano), hallada = new Array(ws.length).fill(false);
   const NS = "http://www.w3.org/2000/svg";
   function capsula(a1,b1,a2,b2,cls){
@@ -269,7 +276,8 @@ function sopa(id, v){
   }
   function estado(){
     const k=hallada.filter(Boolean).length, e=$("#estado");
-    e.textContent = k===ws.length ? "¡Encontraste todas las palabras! 🎉" : `Encontraste ${k} de ${ws.length}.`;
+    let tt=null; if(k===ws.length) tt=cr.parar(true);
+    e.textContent = k===ws.length ? (tt?`¡Encontraste todas las palabras en ${tt}! 🎉`:"¡Encontraste todas las palabras! 🎉") : `Encontraste ${k} de ${ws.length}.`;
     e.classList.toggle("fin", k===ws.length);
   }
   function marcar(i){
@@ -317,7 +325,7 @@ function sopa(id, v){
     dibujarSel(null); if(!probar(desde,hasta)) avisar();
   }
   svg.addEventListener("pointerdown", ev => {
-    const c=celdaDe(ev); if(!c) return; ev.preventDefault();
+    const c=celdaDe(ev); if(!c) return; ev.preventDefault(); cr.arrancar();
     try{ svg.setPointerCapture(ev.pointerId); }catch(e){}
     inicio=c; arrastrando=true;
     if(primerToque){ ultimo=ajustar(primerToque,c); dibujarSel(primerToque,ultimo); }
@@ -330,7 +338,7 @@ function sopa(id, v){
   svg.addEventListener("pointerup", terminar);
   svg.addEventListener("pointercancel", terminar);
   svg.addEventListener("lostpointercapture", terminar);
-  $("#ver").onclick = () => ws.forEach((_,i)=>marcar(i));
+  $("#ver").onclick = () => { cr.ayuda(); ws.forEach((_,i)=>marcar(i)); };
   $("#reiniciar").onclick = () => sopa(id, v);
   estado();
 }
@@ -353,11 +361,12 @@ function cruci(id, v){
   const banco = v!=="std" ? `<h3>Palabras para usar</h3><ul class="banco">${Object.values(c.pistas).map(x=>x[0]).sort().map(w=>`<li data-p="${plano(w)}">${esc(w)}</li>`).join("")}</ul>` : "";
   app.innerHTML = `<p class="migas"><a href="#">← Todos los juegos</a></p>
   <div class="juego"><p class="kicker">CRUCIGRAMA</p><h1>${esc(c.titulo)}</h1>${botonesVersion("cruci", id, v)}
-  <div class="tablero"><div class="panel"><div class="marco" style="padding:10px"><div class="cruci" style="grid-template-columns:repeat(${c.w},1fr);max-width:${c.w*58}px">${celdas}</div></div>
-  <p class="estado" id="estado" aria-live="polite"></p><p class="ayuda">Tocá una pista o una casilla y escribí. Tocá dos veces la misma casilla para cambiar entre horizontal y vertical.</p></div>
+  <div class="tablero"><div class="panel">${CRONO_HTML(c.w*58+26)}<div class="marco" style="padding:10px"><div class="cruci" style="grid-template-columns:repeat(${c.w},1fr);max-width:${c.w*58}px">${celdas}</div></div>
+  <p class="estado" id="estado" aria-live="polite"></p><p class="ayuda">Tocá una pista o una casilla y escribí. Tocá dos veces la misma casilla para cambiar entre horizontal y vertical. El cronómetro arranca con tu primera letra: ideal para competir en familia.</p></div>
   <div class="lado pistas">${banco}<h3>Horizontales →</h3><ol>${H_.map(li).join("")}</ol><h3>Verticales ↓</h3><ol>${V_.map(li).join("")}</ol>
   ${accionesComunes(`<button type="button" class="solid" id="comprobar">Comprobar</button><button type="button" id="ver">Ver solución</button><button type="button" id="reiniciar">Borrar</button>`)}</div></div></div>`;
   let dir="H", actual=null;
+  const cr = crono(`cruci-mejor-${id}-${v}`, $(".cruci"));
   const inp = k => $(`input[data-k="${k}"]`);
   const palabraDe = (k,d) => c.puestas.find(([p,r,cc,dd]) => dd===d && (d==="H" ? (r===+k.split(",")[0] && +k.split(",")[1]>=cc && +k.split(",")[1]<cc+p.length) : (cc===+k.split(",")[1] && +k.split(",")[0]>=r && +k.split(",")[0]<r+p.length)));
   const celdasDe = w => { const [p,r,cc,d]=w; return [...p].map((_,i)=> d==="H"?`${r},${cc+i}`:`${r+i},${cc}`); };
@@ -376,7 +385,8 @@ function cruci(id, v){
     c.puestas.forEach(w=>{ const ok=celdasDe(w).every(k=>inp(k).value===sol[k]);
       document.querySelectorAll(`[data-p="${w[0]}"]`).forEach(e=>e.classList.toggle("ok", ok)); });
     const bien=Object.keys(sol).every(k=>inp(k).value===sol[k]);
-    $("#estado").textContent = bien ? "¡Crucigrama completo! 🎉" : `Completaste ${llenas} de ${total} casillas.`;
+    let tt=null; if(bien) tt=cr.parar(true);
+    $("#estado").textContent = bien ? (tt?`¡Crucigrama completo en ${tt}! 🎉`:"¡Crucigrama completo! 🎉") : `Completaste ${llenas} de ${total} casillas.`;
     $("#estado").classList.toggle("fin", bien);
   }
   function siguiente(k,paso){
@@ -390,6 +400,7 @@ function cruci(id, v){
     el.addEventListener("blur",()=>{ delete el.dataset.toque; });
     el.addEventListener("input",()=>{
       let t=plano(el.value.toUpperCase()).replace(/[^A-ZÑ]/g,"");
+      if(t) cr.arrancar();
       el.value=t.slice(-1); el.parentElement.classList.remove("mal");
       if(el.value) siguiente(el.dataset.k,1);
       revisar();
@@ -407,7 +418,7 @@ function cruci(id, v){
   $("#comprobar").onclick=()=>{ Object.keys(sol).forEach(k=>{ const e=inp(k); e.parentElement.classList.toggle("mal", !!e.value && e.value!==sol[k]); }); revisar();
     const malas=document.querySelectorAll(".celda.mal").length;
     if(malas) $("#estado").textContent=`Hay ${malas} letra${malas>1?"s":""} para revisar (marcadas con rayas).`; };
-  $("#ver").onclick=()=>{ Object.keys(sol).forEach(k=>{ inp(k).value=sol[k]; inp(k).parentElement.classList.remove("mal"); }); revisar(); };
+  $("#ver").onclick=()=>{ cr.ayuda(); Object.keys(sol).forEach(k=>{ inp(k).value=sol[k]; inp(k).parentElement.classList.remove("mal"); }); revisar(); };
   $("#reiniciar").onclick=()=>cruci(id,v);
   revisar();
 }
@@ -423,24 +434,44 @@ function misterio(v){
   <div class="juego"><p class="kicker">JUEGO DE MISTERIO</p><h1>El misterio del pionono desaparecido</h1>${botonesVersion("misterio","pionono",v)}
   <div class="historia">${facil ? m.historiaFacil.map(esc).join("<br>") : esc(m.historia)}</div>
   <p style="margin:8px 0 0;font-size:15px;color:var(--grey)">El pionono es un arrollado dulce, típico de las fiestas en el Río de la Plata.</p>
-  <h2 class="label">PISTAS</h2><ol class="pistas-m">${(facil?m.pistasFacil:m.pistas).map(p=>`<li>${esc(p)}</li>`).join("")}</ol>
-  <h2 class="label">TU TABLA</h2><p class="ayuda" style="margin-top:0">Tocá una casilla: una vez pone <b>SÍ</b>, dos veces pone <b>NO</b>, tres veces la vacía.</p>${tabla}
+  ${CRONO_HTML()}<h2 class="label">PISTAS</h2><ol class="pistas-m">${(facil?m.pistasFacil:m.pistas).map(p=>`<li>${esc(p)}</li>`).join("")}</ol>
+  <h2 class="label">TU TABLA</h2><p class="ayuda" style="margin-top:0">Tocá una casilla: una vez pone <b>SÍ</b>, dos veces pone <b>NO</b>, tres veces la vacía. El cronómetro arranca con tu primer toque.</p>${tabla}
   <h2 class="label">¿QUIÉN SE LLEVÓ EL PIONONO?</h2><div class="sospechosos">${m.personas.map(p=>`<button type="button" data-p="${p}">${p}</button>`).join("")}</div>
   <p class="veredicto" id="veredicto" aria-live="polite"></p>
   ${accionesComunes(`<button type="button" id="ver">Ver solución</button>`)}
   <div class="solucion-m" id="sol"><p><b>¡Fue el primo Leo!</b></p><ol>${m.solucion.map(([e,t])=>`<li><b>${e}:</b> ${esc(t)}</li>`).join("")}</ol><p>Y tenía azúcar impalpable en la manga…</p></div></div>`;
+  const cr = crono(`misterio-mejor-${v}`, $(".tabla-m"));
   document.querySelectorAll(".tabla-m button").forEach(b=>b.addEventListener("click",()=>{
+    cr.arrancar();
     const est = b.classList.contains("si") ? "no" : b.classList.contains("no") ? "" : "si";
     b.classList.remove("si","no"); if(est) b.classList.add(est);
     b.textContent = est==="si" ? "SÍ" : est==="no" ? "NO" : "";
     b.setAttribute("aria-label", b.getAttribute("aria-label").replace(/: .*$/, ": " + (est||"vacío")));
   }));
   document.querySelectorAll(".sospechosos button").forEach(b=>b.addEventListener("click",()=>{
-    const ok=b.dataset.p==="Primo Leo";
-    $("#veredicto").textContent = ok ? "¡Correcto! Fue el primo Leo. 🎉 Mirá la solución para ver cómo se deduce." : `No fue ${b.dataset.p}. Revisá las pistas y probá de nuevo.`;
+    const ok=b.dataset.p==="Primo Leo"; cr.arrancar(); const tt = ok ? cr.parar(true) : null;
+    $("#veredicto").textContent = ok ? `¡Correcto! Fue el primo Leo${tt?` y lo descubriste en ${tt}`:""}. 🎉 Mirá la solución para ver cómo se deduce.` : `No fue ${b.dataset.p}. Revisá las pistas y probá de nuevo.`;
     if(ok) $("#sol").classList.add("ver");
   }));
-  $("#ver").onclick=()=>$("#sol").classList.add("ver");
+  $("#ver").onclick=()=>{ cr.ayuda(); $("#sol").classList.add("ver"); };
+}
+
+/* ---------- cronómetro (común a sudoku, sopa y crucigrama) ---------- */
+const CRONO_HTML = ancho => `<div class="crono"${ancho?` style="max-width:${ancho}px"`:""}><span class="reloj" id="reloj" role="timer" aria-label="Tiempo">00:00</span><span class="mejor" id="mejor"></span></div>`;
+function crono(clave, vivo){
+  let t0=null, fin=null, ayuda=false, tic=null;
+  const mmss=ms=>{const x=Math.floor(ms/1000);return String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0");};
+  const leer=()=>{try{return +localStorage.getItem(clave)||0;}catch(e){return 0;}};
+  const verMejor=()=>{const m=leer(); $("#mejor").textContent=m?`Tu mejor tiempo: ${mmss(m)}`:"";};
+  const pinta=()=>{ if(!document.body.contains(vivo)){clearInterval(tic);return;} if(t0) $("#reloj").textContent=mmss((fin||Date.now())-t0); };
+  verMejor();
+  return {
+    arrancar(){ if(t0||fin) return; t0=Date.now(); tic=setInterval(pinta,250); },
+    parar(resuelto){ if(!t0||fin) return null; fin=Date.now(); clearInterval(tic); pinta();
+      if(resuelto && !ayuda){ const ms=fin-t0, m=leer(); if(!m||ms<m){ try{localStorage.setItem(clave,ms);}catch(e){} } verMejor(); return mmss(ms); } return null; },
+    ayuda(){ ayuda=true; this.parar(false); },
+    terminado(){ return !!fin; }
+  };
 }
 
 /* ---------- sudoku ---------- */
@@ -457,17 +488,18 @@ function sudoku(id, v){
   const cols = n===9 ? 5 : 4;
   app.innerHTML = `<p class="migas"><a href="#">← Todos los juegos</a></p>
   <div class="juego"><p class="kicker">SUDOKU · ${esc(j.nivel.toUpperCase())}</p><h1>${esc(j.titulo)}</h1>${botonesVersion("sudoku", id, v)}
-  <div class="tablero"><div class="panel"><div class="marco" style="padding:8px"><div class="sudoku" style="grid-template-columns:repeat(${n},1fr);max-width:${n*60}px">${celdas}</div></div>
+  <div class="tablero"><div class="panel">${CRONO_HTML(n*60+22)}<div class="marco" style="padding:8px"><div class="sudoku" style="grid-template-columns:repeat(${n},1fr);max-width:${n*60}px">${celdas}</div></div>
   <div class="teclado" style="grid-template-columns:repeat(${cols},1fr);max-width:${n*60}px">${teclas}</div>
   <p class="estado" id="estado" aria-live="polite"></p>
-  <p class="ayuda">Tocá una casilla vacía y después el número. En la computadora también podés escribir con el teclado y moverte con las flechas.</p></div>
+  <p class="ayuda">Tocá una casilla vacía y después el número. En la computadora también podés escribir con el teclado y moverte con las flechas. El cronómetro arranca con tu primer número: ideal para competir en familia.</p></div>
   <div class="lado"><h2 class="label">CÓMO SE JUEGA</h2><ol class="reglas">
   <li>Completá la grilla con números del <b>1 al ${n}</b>.</li>
   <li>Cada <b>fila</b> tiene todos los números, sin repetir.</li>
   <li>Cada <b>columna</b> también.</li>
-  <li>Y cada <b>bloque</b> de ${br}×${bc} (los recuadros de línea gruesa) también.</li></ol>
+  <li>Y cada <b>bloque</b> de ${br}×${bc} (los recuadros de línea gruesa) también.</li></ol><p class="ayuda" style="margin-top:10px"><b>¿Compiten?</b> Cada uno juega en su celular y gana el que lo resuelve en menos tiempo. Tu mejor tiempo queda guardado en este dispositivo.</p>
   ${accionesComunes(`<button type="button" class="solid" id="comprobar">Comprobar</button><button type="button" id="ver">Ver solución</button><button type="button" id="reiniciar">Empezar de nuevo</button>`)}</div></div></div>`;
   const B = [...document.querySelectorAll(".sudoku button")];
+  const cr = crono(`sudoku-mejor-${id}-${v}`, B[0]);
   const fila=i=>Math.floor(i/n), col=i=>i%n, blq=i=>Math.floor(fila(i)/br)*br*100+Math.floor(col(i)/bc);
   function pintar(){
     B.forEach((b,i)=>{ b.textContent=val[i]||"";
@@ -478,7 +510,7 @@ function sudoku(id, v){
     const llenas=val.filter(Boolean).length, bien=val.every((x,i)=>x===sol[i]);
     const e=$("#estado"); e.textContent = bien ? "¡Sudoku resuelto! 🎉" : `Completaste ${llenas} de ${n*n} casillas.`; e.classList.toggle("fin", bien);
   }
-  function poner(x){ if(sel<0||dado[sel]) return; val[sel]=x; B[sel].classList.remove("mal"); pintar(); }
+  function poner(x){ if(sel<0||dado[sel]||cr.terminado()) return; if(x) cr.arrancar(); val[sel]=x; B[sel].classList.remove("mal"); pintar(); if(val.every((y,i)=>y===sol[i])){ const tt=cr.parar(true); if(tt) $("#estado").textContent=`¡Sudoku resuelto en ${tt}! 🎉`; } }
   B.forEach((b,i)=>b.addEventListener("click",()=>{ sel=i; pintar(); }));
   document.querySelectorAll(".teclado button").forEach(t=>t.addEventListener("click",()=>poner(+t.dataset.n)));
   document.addEventListener("keydown", function tecla(ev){
@@ -490,7 +522,7 @@ function sudoku(id, v){
   });
   $("#comprobar").onclick=()=>{ let malas=0; B.forEach((b,i)=>{ const m=!dado[i]&&val[i]&&val[i]!==sol[i]; b.classList.toggle("mal",!!m); if(m) malas++; });
     pintar(); if(malas) $("#estado").textContent=`Hay ${malas} número${malas>1?"s":""} para revisar (marcados con rayas).`; else if(!val.every(Boolean)) $("#estado").textContent="Vas bien: no hay errores hasta ahora."; };
-  $("#ver").onclick=()=>{ sol.forEach((x,i)=>val[i]=x); B.forEach(b=>b.classList.remove("mal")); pintar(); };
+  $("#ver").onclick=()=>{ cr.ayuda(); sol.forEach((x,i)=>val[i]=x); B.forEach(b=>b.classList.remove("mal")); pintar(); $("#estado").textContent="Esta es la solución. Tocá «Empezar de nuevo» para jugar otra vez."; };
   $("#reiniciar").onclick=()=>sudoku(id,v);
   pintar();
 }
