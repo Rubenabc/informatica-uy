@@ -9,8 +9,7 @@
 <meta content="Webs románticas a medida" property="og:title"/>
 <meta content="Una página web hecha solo para tu pareja, con sus fotos y tus palabras: para pedir casamiento, festejar un aniversario o decir «te amo» con una sorpresa. Online, desde Montevideo." property="og:description"/>
 <meta content="#14304A" name="theme-color"/>
-<link rel="preload" href="/fonts/SourceSans3.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/css/fuentes.css">
-<link rel="stylesheet" href="/css/base.css">
+<link rel="preload" href="/fonts/SourceSans3.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/estilos.css">
 <style>
 .demo{max-width:980px;padding-top:8px;padding-bottom:24px}
 .demo h1.title{margin-top:24px}
@@ -38,35 +37,8 @@ blockquote{border-left-color:var(--tc)!important}
 .label{color:var(--tc)!important}
 .label::before{content:"";display:inline-block;width:22px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--tc) 50%,var(--tk) 50%);margin-right:10px;vertical-align:4px}
 </style>
-<link rel="stylesheet" href="/css/menu.css">
 <script>document.addEventListener('click',function(e){var m=document.querySelector('nav details.nav-mas');if(m&&m.open&&!m.contains(e.target))m.open=false;});document.addEventListener('keydown',function(e){if(e.key==='Escape'){var m=document.querySelector('nav details.nav-mas');if(m&&m.open){m.open=false;m.querySelector('summary').focus();}}});</script>
-<link rel="stylesheet" href="/css/circuitos.css">
-<link rel="stylesheet" href="/css/fondo.css">
-<style id="ancho-sitio">
-/* Diseño a lo ancho en pantallas grandes: el menú va de borde a borde y el contenido aprovecha la pantalla */
-@media (min-width:1200px){
-.wrap{max-width:min(1400px,92vw)}
-body>header .wrap{max-width:none;padding-left:clamp(24px,3vw,60px);padding-right:clamp(24px,3vw,60px)}
-article p,article li,article blockquote{max-width:82ch}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.cards:has(>:nth-child(4):last-child),.cards:has(>:nth-child(7):last-child),.cards:has(>:nth-child(8):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}
-.cards:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
-.cards:has(>:only-child){grid-template-columns:minmax(0,1fr)}
-.cards>*{width:auto;max-width:none;margin:0}
-}
-</style>
-<style id="marca-sitio">
-.marca{display:inline-flex;align-items:center;gap:10px;letter-spacing:0!important;text-transform:none!important;font-size:20px!important}
-.marca img{width:30px;height:30px;border-radius:8px}
-.marca b{color:#F28C28}
-</style>
 <link rel="stylesheet" href="/css/bloques-ia.css">
-<link rel="stylesheet" href="/css/pie.css">
-<style id="pie-redes">
-.pie-sitio .ps-redes{display:flex;flex-wrap:wrap;gap:10px 18px;margin:12px 0 0}
-.pie-sitio .ps-redes a{display:inline-flex;align-items:center;gap:7px;font-weight:600}
-.pie-sitio .ps-redes svg{width:18px;height:18px;fill:#FFC48A}
-</style>
 <style id="webs-romanticas">
 .ocasiones{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin:18px 0 8px}
 .ocasion{background:#fff;border:1px solid #DCE3EA;border-top:4px solid var(--oc);border-radius:12px;padding:18px 18px 14px}
