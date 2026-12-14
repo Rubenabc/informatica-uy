@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://informatica.uy/recursos/"><link rel="canonical" href="https://informatica.uy/recursos/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/SourceSans3.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="/estilos.css">
+<link rel="stylesheet" href="/estilos.css"><link rel="stylesheet" href="/css/portadas.css">
 
 <script src="/menu-compartir.js" defer></script>
 </head>
@@ -84,5 +84,6 @@
 <script>document.addEventListener('click',function(e){var b=e.target.closest('[data-abre]');if(b){var d=document.getElementById(b.dataset.abre);if(d&&d.showModal)d.showModal();return}var x=e.target.closest('.ventana-x');if(x){x.closest('dialog').close();return}if(e.target.tagName==='DIALOG'&&e.target.classList.contains('ventana'))e.target.close()});</script>
 <script>(function(){var f=document.querySelector('.filtros');if(!f)return;f.hidden=false;var bs=f.querySelectorAll('button'),ts=document.querySelectorAll('#lista-recursos .tema');f.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var v=b.dataset.f;bs.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});ts.forEach(function(t){t.hidden=!(v==='todos'||t.dataset.tema===v)});var d=v==='todos'?document.getElementById('lista-recursos'):document.querySelector('#lista-recursos .tema[data-tema="'+v+'"]');if(d){var h=document.querySelector('body > header');var y=d.getBoundingClientRect().top+window.scrollY-((h?h.offsetHeight:0)+16);var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;window.scrollTo({top:y,behavior:rm?'auto':'smooth'});d.classList.remove('destello');void d.offsetWidth;d.classList.add('destello');}});})();</script>
 <script src="/buscador.js" defer></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "66b82f7f52a74ceb90970f74ab77c5f8"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

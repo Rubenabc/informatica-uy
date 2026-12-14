@@ -1,0 +1,24 @@
+/* Portadas ilustradas de las tarjetas (compartido por portada, Recursos y Proyectos) */
+/* ===== Portadas ilustradas de tarjetas ===== */
+.card.con-portada{position:relative;overflow:hidden;display:flex;flex-direction:column;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.card.con-portada:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(20,48,74,.12);border-color:var(--tc)}
+.portada{position:relative;margin:-22px -24px 16px;height:150px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-bottom:1px solid color-mix(in srgb,var(--tc) 18%,#fff);
+ background:radial-gradient(circle at 85% 15%,color-mix(in srgb,var(--tk) 22%,transparent),transparent 45%),linear-gradient(160deg,color-mix(in srgb,var(--tc) 7%,#fff),color-mix(in srgb,var(--tc) 22%,#fff));border-top:5px solid;border-image:linear-gradient(90deg,var(--tc) 0 60%,var(--tk) 60%) 1}
+.portada>svg{width:100%;max-width:300px;height:132px;transition:transform .35s ease}
+.card.con-portada:hover .portada>svg{transform:scale(1.06)}
+.portada.con-foto{height:190px}
+.portada.con-foto>svg{position:absolute;inset:auto;opacity:.35;max-width:none;width:130%;height:100%}
+.portada.con-foto .project-image{position:relative;z-index:1;width:78%!important;aspect-ratio:16/10;margin:0!important;border-radius:6px;box-shadow:0 12px 26px rgba(20,48,74,.25);transform:rotate(-2.5deg);transition:transform .35s ease}
+.card.con-portada:hover .portada.con-foto .project-image{transform:rotate(0) scale(1.03)}
+.ficha-mini{position:absolute;z-index:2;right:12px;bottom:12px;width:40px;height:40px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(0,0,0,.18),inset 0 -3px 0 var(--tk)}
+.ficha-mini .vi{width:24px;height:24px}
+.chip-tema,.chip-excel{align-self:flex-start;display:inline-block;margin:0 0 8px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;background:color-mix(in srgb,var(--tc) 12%,#fff);color:var(--tc)}
+.card.con-portada a.more,.card.con-portada .btn.solid{margin-top:auto}
+.card.con-portada a.more{color:var(--tc)}
+/* colores de las ilustraciones */
+.portada .wh{fill:#fff}.portada .o6{opacity:.6}.portada .o5{opacity:.5}.portada .o9{opacity:.9}
+.portada .c1{fill:var(--tc)}.portada .c2{fill:var(--tk)}.portada .c3{fill:color-mix(in srgb,var(--tc) 30%,#fff)}.portada .dk{fill:#14304A}
+.portada .c1s{stroke:var(--tc)}.portada .c2s{stroke:var(--tk)}.portada .c3s{stroke:color-mix(in srgb,var(--tc) 35%,#fff)}.portada .dks{stroke:#14304A}.portada .lns{stroke:#C9D2DC}.portada .wh-s{stroke:#fff}
+.portada .grid{fill:#fff;stroke:#D5DEE7}
+.portada .pct{font:700 22px/1 system-ui,sans-serif;fill:var(--tk)}
+.portada .q{font:800 20px/1 system-ui,sans-serif;fill:#fff;text-anchor:middle}
