@@ -14,6 +14,14 @@ ciberseguridad, herramientas y escritos publicados en [informatica.uy](https://i
 - `img/`, `fonts/` y `favicon.svg` contienen recursos gráficos y tipográficos.
 - El sitio usa HTML, CSS y JavaScript sin framework ni proceso de compilación.
 
+## Juegos y campeonatos
+
+- `juegos/index.html` tiene los juegos (sopas, crucigramas, sudokus, pistas crípticas y misterio).
+- `juegos/generador.js` arma sopas y sudokus sorpresa a partir de una semilla (`#sopa-g…`, `#sudoku-g…`).
+- `juegos/campeonato.js` maneja los campeonatos con Firebase (proyecto `informatica-uy-juegos`):
+  jugadores con apodo y PIN (Authentication) y campeonatos y partidas en Firestore.
+  Las reglas de seguridad de Firestore se pegan a mano en la consola de Firebase.
+
 ## Desarrollo local
 
 No requiere instalación de paquetes. Podés servir el directorio desde una terminal:

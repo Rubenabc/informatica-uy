@@ -4,10 +4,10 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>Juegos de Navidad para jugar e imprimir: sopas de letras, crucigramas y sudokus · Ruben Leal</title>
-<meta content="Sopas de letras, crucigramas, sudokus y un juego de misterio de Navidad, gratis. Jugalos desde el celular o imprimilos. Con versiones de lectura fácil y letra grande." name="description"/>
+<meta content="Sopas de letras, crucigramas, sudokus y un juego de misterio de Navidad, gratis. Jugalos desde el celular o imprimilos, o armá un campeonato con tus amigos. Con versiones de lectura fácil y letra grande." name="description"/>
 <meta content="website" property="og:type"/>
 <meta content="Juegos de Navidad gratis: sopas de letras, crucigramas y misterio" property="og:title"/>
-<meta content="Jugalos desde el celular o imprimilos. Con versiones de lectura fácil y letra grande." property="og:description"/>
+<meta content="Jugalos desde el celular o imprimilos, o armá un campeonato con tus amigos. Con versiones de lectura fácil y letra grande." property="og:description"/>
 <meta property="og:url" content="https://informatica.uy/juegos/"/><link rel="canonical" href="https://informatica.uy/juegos/"/>
 <meta content="#14304A" name="theme-color"/>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"/><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"/><link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
@@ -226,6 +226,37 @@ body::after{display:none}
 .versiones button[aria-pressed="true"]{background:#FFFDF7;color:var(--fondo)}
 main+footer{border-top:0;margin-top:0;color:#E6EDE6}main+footer a{color:var(--oro)}
 @media(max-width:480px){.hoja{padding:14px 12px;margin-left:-8px;margin-right:-8px}}
+/* ---- juegos sorpresa y campeonatos ---- */
+#app>.ayuda{color:#E6EDE6}
+.sorpresas{display:grid;gap:10px}
+.sorpresas>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--fondo2);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:10px 14px}
+.sorpresas b{color:#FFFDF7;min-width:120px}
+.sorpresas span{display:flex;flex-wrap:wrap;gap:8px}
+.sorpresas button,.camp button,.camp-dlg button{font:inherit;font-weight:700;font-size:15px;padding:8px 14px;min-height:44px;border-radius:999px;border:2px solid #FFFDF7;background:transparent;color:#FFFDF7;cursor:pointer}
+.sorpresas button:hover,.camp button:hover{background:#FFFDF7;color:var(--fondo)}
+.camp button.solid,.camp-dlg button.solid{background:var(--oro);border-color:var(--oro);color:#18211C}
+.camp{margin:30px 0 0;background:var(--fondo2);border:1px solid var(--oro);border-radius:16px;padding:16px 18px;color:#FFFDF7}
+.camp h2{margin:0 0 6px;font-size:22px;color:var(--oro)}
+.camp p{margin:6px 0}.camp a{color:var(--oro)}
+.camp .fila-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.camp ul.mis{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.camp ul.mis a{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.08);text-decoration:none;color:#FFFDF7}
+.camp ul.mis a:hover{background:rgba(255,255,255,.16)}
+.camp .chico{font-size:15px;color:#E6EDE6}
+.tabla-camp{width:100%;border-collapse:collapse;margin:12px 0;font-size:16px}
+.tabla-camp th,.tabla-camp td{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.18);text-align:left}
+.tabla-camp th{color:var(--oro);font-size:14px;letter-spacing:.06em}
+.tabla-camp td.num{text-align:right;font-variant-numeric:tabular-nums}
+.tabla-camp tr.yo td{background:rgba(240,207,143,.14)}
+.barra{height:8px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:4px}.barra i{display:block;height:100%;background:var(--oro)}
+.camp-dlg{border:0;border-radius:16px;padding:20px;max-width:420px;width:calc(100% - 24px);background:var(--fondo2);color:#FFFDF7}
+.camp-dlg::backdrop{background:rgba(0,0,0,.6)}
+.camp-dlg h2{margin:0 0 10px;color:var(--oro);font-size:22px}
+.camp-dlg label{display:block;margin:10px 0 4px;font-weight:700}
+.camp-dlg input,.camp-dlg select{font:inherit;width:100%;padding:10px;min-height:44px;border-radius:8px;border:1px solid rgba(255,255,255,.4);background:#fff;color:#18211C}
+.camp-dlg .checks label{display:flex;gap:8px;align-items:center;font-weight:400;margin:6px 0}.camp-dlg .checks input{width:22px;min-height:22px}
+.camp-dlg .error{color:#FFB4A8;min-height:1.4em}
+.camp-aviso{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;max-width:min(92vw,460px);background:var(--oro);color:#18211C;font-weight:700;padding:12px 18px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 /* letra grande: blanco y negro puro, sin fondo de color */
 body.grande{background:#fff}body.grande::before{background:#fff}
 body.grande .hoja{background:#fff;box-shadow:none;padding:0;margin:0 0 30px}
@@ -250,6 +281,7 @@ body.grande .versiones button{background:#fff}body.grande .versiones button[aria
 </div>
 </header>
 <main class="wrap" id="app"></main>
+<script src="generador.js"></script>
 <footer><div class="wrap">Juegos creados por Ruben Leal · informatica.uy. Uso libre en casa y en el aula; no se permite revenderlos. ¿Sos docente y querés juegos sobre un tema de tu clase? <a href="/contacto/">Escribime</a>.</div></footer>
 <footer class="pie-sitio"><div class="ps-wrap"><div><a class="ps-marca" href="/"><img src="/favicon.svg" alt="" width="30" height="30"><span>informatica<b>.uy</b></span></a><p>Ruben Leal, docente de informática en la educación pública desde 2015. Online o a domicilio en Montevideo.</p><p>WhatsApp 099 337 346 · <a href="mailto:contacto@informatica.uy">contacto@informatica.uy</a></p><p class="ps-redes"><a href="https://www.facebook.com/informatica.uy/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.6 1.6-1.6h1.7V4.4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.4V14h2.7v8z"/></svg>Facebook</a><a href="https://www.instagram.com/informatica_uy" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.2A4.8 4.8 0 1 0 12 16.8 4.8 4.8 0 0 0 12 7.2zm0 7.9a3.1 3.1 0 1 1 0-6.2 3.1 3.1 0 0 1 0 6.2zM17 5.8a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zM12 2c-2.7 0-3.1 0-4.1.1-3.3.2-5.6 2.4-5.8 5.8C2 8.9 2 9.3 2 12s0 3.1.1 4.1c.2 3.3 2.4 5.6 5.8 5.8 1 .1 1.4.1 4.1.1s3.1 0 4.1-.1c3.3-.2 5.6-2.4 5.8-5.8.1-1 .1-1.4.1-4.1s0-3.1-.1-4.1c-.2-3.3-2.4-5.6-5.8-5.8C15.1 2 14.7 2 12 2zm0 1.8c2.7 0 3 0 4 .1 2.4.1 3.9 1.5 4 4 .1 1 .1 1.3.1 4s0 3-.1 4c-.1 2.4-1.5 3.9-4 4-1 .1-1.3.1-4 .1s-3 0-4-.1c-2.5-.1-3.9-1.6-4-4C3.8 15 3.8 14.7 3.8 12s0-3 .1-4c.1-2.4 1.6-3.9 4-4 1-.1 1.3-.1 4-.1z"/></svg>Instagram</a><a href="https://www.youtube.com/@informatica_uy" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1z"/></svg>YouTube</a><a href="https://www.pinterest.com/informaticauy/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a11 11 0 0 0-4 21.2c-.1-.9-.2-2.3 0-3.3l1.4-5.9s-.4-.7-.4-1.8c0-1.7 1-2.9 2.2-2.9 1 0 1.5.8 1.5 1.7 0 1-.7 2.6-1 4-.3 1.2.6 2.2 1.8 2.2 2.2 0 3.8-2.3 3.8-5.6 0-2.9-2.1-5-5.2-5-3.5 0-5.6 2.6-5.6 5.4 0 1.1.4 2.2.9 2.8.1.1.1.2.1.4l-.3 1.4c-.1.2-.2.3-.4.2-1.6-.7-2.5-3-2.5-4.8 0-3.9 2.8-7.5 8.2-7.5 4.3 0 7.6 3.1 7.6 7.2 0 4.3-2.7 7.8-6.5 7.8-1.3 0-2.5-.7-2.9-1.5l-.8 3c-.3 1.1-1 2.4-1.5 3.3A11 11 0 1 0 12 1z"/></svg>Pinterest</a><a href="https://g.page/r/CULlZ_xN5L8yEBM/review" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>Dejame tu reseña en Google</a></p><a class="ps-wa" href="https://wa.me/59899337346?text=Hola%20Ruben%2C%20te%20escribo%20desde%20informatica.uy%0AQuiero%20hacerte%20una%20consulta." target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1.1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>Escribime por WhatsApp</a></div><div><p class="ps-h">Servicios</p><ul><li><a href="/armado-cv/">Armado de CV</a></li><li><a href="/informatica/">Informática y planillas</a></li><li><a href="/ciberseguridad/">Ciberseguridad</a></li><li><a href="/asesoramiento/">Asesoramiento</a></li><li><a href="/clases/">Clases</a></li><li><a href="/redaccion/">Redacción y materiales</a></li><li><a href="/webs-romanticas/">Webs románticas</a></li><li><a href="/herencia-digital/">Herencia digital</a><span class="ps-prox">Próximamente</span></li></ul></div><div><p class="ps-h">Recursos</p><ul><li><a href="/autodiagnostico/">Autodiagnóstico de ciberseguridad</a></li><li><a href="/aguinaldo/">Calculadora de aguinaldo</a></li><li><a href="/taller-ciberseguridad/">Taller: páginas falsas</a></li><li><a href="/ia-emprendimiento/">IA para tu emprendimiento</a></li><li><a href="/ia-sin-regalar-datos/">Usar IA sin regalar tus datos</a></li><li><a href="/excel-paso-a-paso/">Guía de Excel paso a paso</a></li><li><a href="/orientacion-informatica/">Trabajar en informática</a></li><li><a href="/juegos/">Juegos para jugar e imprimir</a></li></ul></div><div><p class="ps-h">El sitio</p><ul><li><a href="/recursos/">Todos los recursos</a></li><li><a href="/escritos/">Escritos</a></li><li><a href="/sobre-mi/">Sobre mí</a></li><li><a href="/proyectos/">Proyectos</a></li><li><a href="/como-trabajo/">Cómo trabajo</a></li><li><a href="/preguntas/">Preguntas frecuentes</a></li><li><a href="/contacto/">Contacto</a></li><li><a href="/privacidad/">Privacidad</a></li></ul></div></div><div class="ps-base"><p>© 2026 Ruben Leal · informatica.uy</p><p>Respondo de lunes a viernes de 10 a 16 y los sábados de 11 a 13. Podés escribirme a cualquier hora.</p></div></footer>
 <script>
@@ -317,6 +349,14 @@ function portada(){
   <h1>Sopas de letras, crucigramas, sudokus y un misterio para resolver</h1>
   <p class="lead">Jugalos desde el celular o imprimilos. Cada juego tiene tres versiones: estándar, lectura fácil y letra grande con alto contraste.</p>
   <ul class="chips"><li>Sin registrarte</li><li>Con solución</li><li>Con cronómetro</li><li>Para casa y para el aula</li></ul></div>${arbol()}</div>
+  <div id="camp-panel"></div>
+  <h2 class="label">JUEGOS SORPRESA</h2>
+  <p class="ayuda" style="margin-top:0">Cada vez que tocás uno, se arma una sopa o un sudoku nuevo que nadie jugó antes. Son los ideales para los campeonatos.</p>
+  <div class="sorpresas">
+  <div><b>Sopa de letras</b><span><button type="button" data-sorpresa="sopa:std">Estándar</button><button type="button" data-sorpresa="sopa:facil">Lectura fácil</button><button type="button" data-sorpresa="sopa:grande">Letra grande</button></span></div>
+  <div><b>Sudoku 9×9</b><span><button type="button" data-sorpresa="sudoku1:std">Fácil</button><button type="button" data-sorpresa="sudoku2:std">Medio</button><button type="button" data-sorpresa="sudoku3:std">Difícil</button></span></div>
+  <div><b>Sudoku 6×6</b><span><button type="button" data-sorpresa="sudoku1:facil">Fácil</button><button type="button" data-sorpresa="sudoku2:facil">Medio</button><button type="button" data-sorpresa="sudoku3:facil">Difícil</button></span></div>
+  </div>
   <h2 class="label">JUEGO DE MISTERIO</h2>
   <div class="grilla-juegos"><a class="tarjeta oro" href="#misterio-pionono"><b>El misterio del pionono desaparecido</b><span>Deducción · 7 pistas</span>${miniMisterio}</a></div>
   <h2 class="label">PISTAS CRÍPTICAS</h2><div class="grilla-juegos"><a class="tarjeta" href="#criptico-guia"><b>Cómo se resuelven</b><span>Guía · 6 trucos</span>${miniGuia}</a>${CRIPTICAS.niveles.map(t => `<a class="tarjeta" href="#criptico-${t.id}"><b>${esc(t.titulo)}</b><span>${t.pistas.length} pistas con trampa</span>${miniCriptica(t.pistas.map(q=>Math.min(q.r.length,9)))}</a>`).join("")}</div>
@@ -324,6 +364,7 @@ function portada(){
   <h2 class="label">CRUCIGRAMAS</h2><div class="grilla-juegos">${c}</div>
   <h2 class="label">SOPAS DE LETRAS</h2><div class="grilla-juegos">${s}</div>
   <div class="nota"><b>Sobre las versiones accesibles.</b> La de <b>lectura fácil</b> tiene menos palabras, letras más separadas y palabras solo hacia la derecha y hacia abajo; en los sudokus, una grilla más chica de 6×6. La de <b>letra grande</b> es en blanco y negro, con alto contraste. Ninguna depende del color para mostrar las respuestas. Están pensadas para facilitar la lectura; cada persona es distinta, así que probá cuál te resulta más cómoda.</div>`;
+  document.dispatchEvent(new Event("portada-lista"));
 }
 
 /* ---------- sopa de letras ---------- */
@@ -551,7 +592,7 @@ function misterio(v){
 /* ---------- cronómetro (común a sudoku, sopa y crucigrama) ---------- */
 const CRONO_HTML = ancho => `<div class="crono"${ancho?` style="max-width:${ancho}px"`:""}><span class="reloj" id="reloj" role="timer" aria-label="Tiempo">00:00</span><span class="mejor" id="mejor"></span></div>`;
 function crono(clave, vivo){
-  let t0=null, fin=null, ayuda=false, tic=null;
+  let t0=null, fin=null, ayuda=false, tic=null, pistas=0;
   const mmss=ms=>{const x=Math.floor(ms/1000);return String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0");};
   const leer=()=>{try{return +localStorage.getItem(clave)||0;}catch(e){return 0;}};
   const verMejor=()=>{const m=leer(); $("#mejor").textContent=m?`Tu mejor tiempo: ${mmss(m)}`:"";};
@@ -560,8 +601,9 @@ function crono(clave, vivo){
   return {
     arrancar(){ if(t0||fin) return; t0=Date.now(); tic=setInterval(pinta,250); },
     parar(resuelto){ if(!t0||fin) return null; fin=Date.now(); clearInterval(tic); pinta();
-      if(resuelto && !ayuda){ const ms=fin-t0, m=leer(); if(!m||ms<m){ try{localStorage.setItem(clave,ms);}catch(e){} } verMejor(); return mmss(ms); } return null; },
+      if(resuelto && !ayuda){ const ms=fin-t0, m=leer(); document.dispatchEvent(new CustomEvent("juego-resuelto",{detail:{clave, ms, pistas}})); if(!m||ms<m){ try{localStorage.setItem(clave,ms);}catch(e){} } verMejor(); return mmss(ms); } return null; },
     ayuda(){ ayuda=true; this.parar(false); },
+    pista(){ pistas++; },
     terminado(){ return !!fin; }
   };
 }
@@ -677,7 +719,7 @@ function criptico(id, v){
         if(ev.key==="ArrowLeft" && I[k-1]){ ev.preventDefault(); I[k-1].focus(); }
       });
     });
-    bt.onclick=()=>{ paso++; cr.arrancar(); ay.hidden=false;
+    bt.onclick=()=>{ paso++; cr.arrancar(); cr.pista(); ay.hidden=false;
       if(paso===1) ay.innerHTML=`<b>Truco:</b> ${esc(q.truco)}`;
       else if(paso===2){ li.querySelector(".texto").classList.add("def"); ay.innerHTML+=". La definición quedó marcada."; bt.textContent="Dame la primera letra"; }
       else { I[0].value=q.r[0]; I[0].parentElement.classList.remove("mal"); bt.hidden=true; if(I[1]) I[1].focus(); revisar(i); } };
@@ -694,6 +736,8 @@ function ruta(){
   const h = decodeURIComponent(location.hash.slice(1));
   const [base, verTxt] = h.split("/"); const v = URL_VER[verTxt] || "std";
   window.scrollTo(0,0);
+  if(window.GENERADOR) GENERADOR.preparar(DATOS, base, v);
+  if(base.startsWith("camp-")){ ponerModo("std"); if(window.campVista) return window.campVista(base.slice(5)); app.innerHTML = `<p class="migas"><a href="#">← Todos los juegos</a></p><p class="estado">Cargando el campeonato…</p>`; return; }
   if(base.startsWith("sopa-")) return sopa(base.slice(5), v);
   if(base.startsWith("cruci-")) return cruci(base.slice(6), v);
   if(base.startsWith("sudoku-")) return sudoku(base.slice(7), v);
@@ -703,10 +747,14 @@ function ruta(){
   portada();
 }
 document.addEventListener("click", ev => { const b=ev.target.closest("[data-ir]"); if(b){ location.hash=b.dataset.ir.slice(1); } });
+document.addEventListener("click", ev => { const b=ev.target.closest("[data-sorpresa]"); if(!b) return;
+  const [t, v] = b.dataset.sorpresa.split(":"), sem = GENERADOR.semillaNueva();
+  location.hash = (t==="sopa" ? `sopa-g${sem}` : `sudoku-g${t.slice(-1)}${sem}`) + "/" + VER_URL[v]; });
 window.addEventListener("hashchange", ruta);
 ruta();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "66b82f7f52a74ceb90970f74ab77c5f8"}'></script><!-- End Cloudflare Web Analytics -->
+<script type="module" src="campeonato.js"></script>
 <script src="/buscador.js" defer></script>
 </body>
 </html>
