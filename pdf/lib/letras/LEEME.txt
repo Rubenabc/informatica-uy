@@ -1,0 +1,2 @@
+Versiones reducidas y renombradas de Liberation Sans, Serif y Mono (Red Hat) y de Carlito (tyPoland Lukasz Dziedzic),
+usadas con la licencia SIL Open Font License 1.1 (LICENCIA-OFL.txt).

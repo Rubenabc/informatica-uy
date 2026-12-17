@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Herramientas de PDF gratis: convertir, firmar y unir · informatica.uy</title>
+<meta content="Pasá Word, Excel o fotos a PDF, firmá y uní documentos, y convertí PDF a Word o Excel. Gratis, sin registrarte y sin subir tus archivos a internet." name="description"/>
+<meta content="website" property="og:type"/>
+<meta content="Herramientas de PDF gratis: convertir, firmar y unir" property="og:title"/>
+<meta content="Pasá Word, Excel o fotos a PDF, firmá y uní documentos, y convertí PDF a Word o Excel. Gratis, sin registrarte y sin subir tus archivos a internet." property="og:description"/>
+<meta content="#14304A" name="theme-color"/>
+<link rel="preload" href="/fonts/SourceSans3.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/estilos.css">
+<style>
+.demo{max-width:980px;padding-top:8px;padding-bottom:24px}
+.migas{margin:24px 0 0;font-size:15px}
+.hero-ad{background:var(--navy);color:#fff;border-radius:12px;padding:clamp(24px,5vw,44px);margin-top:18px}
+.hero-ad .kicker{color:#9cc3ef!important;margin-top:0}
+.hero-ad h1{margin:10px 0 12px;font-size:clamp(28px,5vw,42px);line-height:1.12;color:#fff}
+.hero-ad h1 span{color:#9cc3ef;display:block}
+.hero-ad p{margin:0;color:#DCE6F0;max-width:720px;font-size:18px}
+.chips{list-style:none;padding:0;margin:20px 0 0;display:flex;flex-wrap:wrap;gap:10px}
+.chips li{border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 14px;font-size:15px;color:#fff}
+.chips li::before{content:"✓ ";color:#9cc3ef;font-weight:700}
+h2.sec{margin:44px 0 14px;font-size:clamp(23px,4vw,30px);color:var(--navy)}
+.herr-g{margin:20px 0 8px;font-size:17px;color:var(--navy)}
+.herr{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px}
+.herr a{display:flex;gap:12px;align-items:center;height:100%;min-height:72px;padding:14px 16px;background:#fff;border:2px solid #DCE3EA;border-radius:10px;text-decoration:none;color:var(--text)}
+.herr a:hover{border-color:var(--tc)}
+.herr a[aria-current]{border-color:var(--tc);background:#E8F0FA}
+.herr .vi{width:32px;height:32px}
+.herr b{display:block;color:var(--navy);line-height:1.25}
+.herr a>span>span{display:block;font-size:15px;line-height:1.35;color:var(--grey)}
+#panel{margin-top:16px;background:#fff;border:1px solid #DCE3EA;border-radius:12px;padding:clamp(18px,4vw,30px);scroll-margin-top:90px}
+#panel h2{margin:0 0 4px;color:var(--navy);font-size:24px}
+#panel-d{margin:0 0 18px;color:var(--grey)}
+.zona{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:130px;padding:20px;text-align:center;border:2px dashed #8FA6BD;border-radius:10px;background:var(--bg);cursor:pointer}
+.zona b{font-size:19px;color:var(--tc)}
+.zona span{font-size:15px;color:var(--grey)}
+.zona input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.zona:hover,.zona.sobre,.zona:focus-within{border-color:var(--tc);background:#E8F0FA}
+.zona:focus-within{outline:3px solid var(--tk);outline-offset:2px}
+.lista{list-style:none;margin:16px 0 0;padding:0}
+.lista li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--soft);max-width:none}
+.lista img{width:48px;height:48px;object-fit:cover;border-radius:6px;background:var(--soft);flex:none}
+.l-n{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.3}
+.l-b{display:flex;gap:6px;flex:none}
+.l-b button{width:44px;height:44px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--navy);font:inherit;font-size:18px;line-height:1;cursor:pointer}
+.l-b button:hover:not(:disabled){background:#E8F0FA}
+.l-b button:disabled{opacity:.35;cursor:default}
+.campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:18px 0}
+.campo{display:block;margin:0 0 14px}
+.campos .campo{margin:0}
+.campo>span{display:block;font-weight:600;font-size:15px;color:var(--navy);margin-bottom:4px}
+.campo input,.campo select,.campo textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid #8FA6BD;border-radius:8px;background:#fff;color:var(--text);font:inherit}
+.campo textarea{resize:vertical;line-height:1.5}
+.tilde{display:flex;align-items:center;gap:10px;min-height:44px;margin-bottom:10px;width:fit-content;cursor:pointer}
+.tilde input{width:20px;height:20px;accent-color:var(--tc)}
+.tilde[hidden]{display:none}
+.marca-op{margin:12px 0 0;font-size:15px;color:var(--grey)}
+.cuenta{margin:12px 0;font-size:15px;color:var(--grey)}
+.grilla{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.grilla li{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px;border:1px solid #DCE3EA;border-radius:10px;background:var(--bg)}
+.grilla li.no{background:#fff}
+.grilla li.no img{opacity:.25}
+.hojita{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:150px;cursor:pointer}
+.hojita img{max-width:130px;max-height:130px;min-width:60px;min-height:80px;background:#fff;box-shadow:0 1px 5px rgba(20,48,74,.3)}
+.hojita input{position:absolute;top:0;left:0;z-index:1;width:24px;height:24px;accent-color:var(--tc)}
+.hojita span{position:absolute;right:0;bottom:0;background:var(--navy);color:#fff;border-radius:6px;font-size:13px;font-weight:700;padding:1px 8px}
+button.btn{font:inherit;font-weight:600;cursor:pointer}
+button.btn:disabled{opacity:.5;cursor:default}
+.estado{margin:14px 0 0;min-height:1.55em;color:var(--grey);font-weight:600}
+.estado.mal{color:#B3261E}
+#salida{margin-top:6px;padding:18px 20px;border-radius:10px;background:#E6F4EC;border:1px solid #9CCFB2}
+#salida p{margin:0 0 4px;overflow-wrap:anywhere}
+#salida .row{margin-top:12px}
+.sal-y{border-top:1px solid #9CCFB2;margin-top:14px!important;padding-top:10px;font-size:16px}
+.sal-t{font-weight:700;font-size:19px;color:#14532D}
+.sal-a{font-weight:600;color:#7A4100}
+.priv{display:flex;gap:16px;align-items:flex-start;margin-top:20px}
+.priv .vi{width:36px;height:36px}
+.priv p{margin:0}
+.cierre{background:#fff;border:1px solid #DCE3EA;border-radius:12px;padding:24px 26px;margin-top:28px}
+.cierre h3{margin:0 0 6px;color:var(--navy);font-size:22px}
+.cierre p{margin:0 0 16px}
+.separa{margin-top:16px}
+.separa textarea{font-family:ui-monospace,Consolas,monospace;font-size:15px}
+.paso{margin:22px 0 4px;font-size:19px;color:var(--navy)}
+.pad{display:block;width:100%;max-width:640px;aspect-ratio:900/320;border:2px solid #8FA6BD;border-radius:10px;background:linear-gradient(#C9D2DC,#C9D2DC) 50% 78%/86% 1px no-repeat,#fff;touch-action:none;cursor:crosshair}
+.row.chico{margin-top:12px;align-items:center}
+.row.chico .btn{padding:8px 16px;background:#fff}
+.subir{position:relative;cursor:pointer;overflow:hidden}.subir input{position:absolute;inset:0;opacity:0;cursor:pointer}.subir:focus-within{outline:3px solid var(--tk);outline-offset:2px}
+.tinta select{min-height:44px;font:inherit;border:1px solid #8FA6BD;border-radius:8px;background:#fff;color:var(--text);padding:0 8px}
+.campo input[type=range]{padding:0;border:0;accent-color:var(--tc)}
+.mesa{position:relative;width:100%;max-width:640px;margin:0 auto 12px;border:1px solid #8FA6BD;box-shadow:0 4px 16px rgba(20,48,74,.18);overflow:hidden;background:#fff}
+.mesa>img:first-child{display:block;width:100%}
+.cel{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin-top:14px;padding:16px;border:1px solid #DCE3EA;border-radius:10px;background:var(--bg)}
+.cel[hidden]{display:none}
+.cel canvas{width:210px;height:210px;border-radius:8px;image-rendering:pixelated}
+.cel>div{flex:1 1 240px}
+.cel p{margin:0 0 10px}
+.sal-t2{font-weight:700;color:var(--navy);font-size:19px}
+@media(hover:none),(pointer:coarse){.solo-pc{display:none}}
+.sello img{display:block;width:100%;pointer-events:none}
+.esquina{position:absolute;right:-16px;bottom:-16px;width:32px;height:32px;cursor:nwse-resize;touch-action:none}
+.esquina::after{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--tc);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.escribe{container-type:inline-size;overflow:visible}
+.escribe>img{cursor:text}
+.nota{position:absolute;font-kerning:none;font-variant-ligatures:none}
+.juntos{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}.campos[hidden]{display:none}
+.estilos{display:flex;gap:18px;align-items:end}.estilos .tilde{margin:0}
+.campo input[type=color]{padding:4px;cursor:pointer}
+.escrito{min-width:1.2em;min-height:1.2em;white-space:pre;outline:1px dashed rgba(31,95,168,.6);cursor:text}
+.nota.sel .escrito,.escrito:focus{outline:2px solid var(--tk);background:rgba(255,244,230,.6)}
+.mango{position:absolute;right:calc(100% + 4px);top:50%;transform:translateY(-50%);display:none;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--tc);color:#fff;font:700 18px/1 system-ui;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}
+.nota.sel .mango{display:flex}
+.nota .quitar{right:auto;left:calc(100% + 4px);top:50%;transform:translateY(-50%)}
+.nota.sel .quitar{display:block}
+.tapa>img{cursor:crosshair}
+.negro{position:absolute;background:#000;cursor:move;touch-action:none;outline:2px solid var(--tk)}
+.negro:focus{outline:3px solid var(--tk)}
+.quitar{position:absolute;right:-13px;top:-27px;width:30px;height:30px;padding:0;border-radius:50%;border:2px solid #fff;background:#B3261E;color:#fff;font:700 14px/1 system-ui;cursor:pointer;display:none}
+.negro:focus .quitar,.negro:focus-within .quitar,.negro:hover .quitar{display:block}
+.sello{position:absolute;cursor:move;touch-action:none;outline:2px dashed var(--tk);outline-offset:3px;user-select:none;-webkit-user-select:none}
+.sello[hidden]{display:none}
+.sello:focus-visible{outline:3px solid var(--tc)}
+@media(max-width:560px){.herr{grid-template-columns:1fr 1fr;gap:8px}.herr a{flex-direction:column;align-items:flex-start;gap:6px;padding:12px}.grilla{grid-template-columns:1fr 1fr}.grilla li{padding:8px 4px}}
+</style>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"/><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"/><link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+<meta property="og:image" content="https://informatica.uy/img/og-2.jpg"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:site_name" content="informatica.uy"/><meta property="og:locale" content="es_UY"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:image" content="https://informatica.uy/img/og-2.jpg"/>
+<meta property="og:url" content="https://informatica.uy/pdf/"/><link rel="canonical" href="https://informatica.uy/pdf/"/>
+<style id="tema-color">
+:root{--tc:#1F5FA8;--tk:#F28C28}
+.kicker{color:var(--tc)!important}
+.kicker::before{content:"";display:inline-block;width:22px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--tc) 50%,var(--tk) 50%);margin-right:10px;vertical-align:3px}
+.title::after{content:"";display:block;width:84px;height:6px;border-radius:3px;margin-top:14px;background:linear-gradient(90deg,var(--tc),var(--tk))}
+.btn.solid{background:var(--tc)!important;border-color:var(--tc)!important;color:#fff!important}
+.btn.solid:hover{filter:brightness(.88)}
+.migas a{color:var(--tc)}
+.pager a{transition:border-color .2s,transform .2s}
+.pager a:hover{border-color:var(--tk)!important;transform:translateY(-2px)}
+li::marker{color:var(--tk)}
+blockquote{border-left-color:var(--tc)!important}
+.label{color:var(--tc)!important}
+.label::before{content:"";display:inline-block;width:22px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--tc) 50%,var(--tk) 50%);margin-right:10px;vertical-align:4px}
+</style>
+<style id="comun-sitio">
+nav{display:flex;align-items:center;gap:0}
+details.nav-mas{position:relative;background:none;border:0;border-radius:0;margin:0;padding:0}
+details.nav-mas>summary{list-style:none;display:inline-block;padding:10px 10px;min-height:44px;font-weight:600;font-size:15px;color:var(--blue);border-bottom:3px solid transparent;white-space:nowrap;cursor:pointer}
+details.nav-mas>summary::-webkit-details-marker{display:none}
+details.nav-mas>summary::after{content:"";display:inline-block;margin-left:6px;vertical-align:3px;border:5px solid transparent;border-top-color:currentColor;border-bottom:0}
+details.nav-mas[open]>summary::after{border-top:0;border-bottom:5px solid currentColor;vertical-align:4px}
+details.nav-mas.activo>summary{font-weight:700;color:var(--navy);border-bottom-color:#F28C28}
+.nav-menu{position:absolute;top:100%;left:0;z-index:30;min-width:170px;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(20,48,74,.15);padding:6px 0}
+.nav-menu a{display:block;padding:12px 18px;border-bottom:0!important;border-left:3px solid transparent}
+.nav-menu a[aria-current="page"]{border-left-color:#F28C28;background:var(--bg)}
+nav a[aria-current="page"]{border-bottom-color:#F28C28}
+nav a.nav-cta{margin-left:8px;padding:10px 16px;border:0;border-radius:6px;background:#F28C28;color:#14304A}
+nav a.nav-cta:hover{background:#FFA64D;color:#14304A}
+@media(max-width:640px){nav{display:flex;flex-wrap:nowrap;overflow:visible;margin:0;gap:0;justify-content:space-between}nav a,details.nav-mas>summary{padding:10px 8px;font-size:15px;text-align:left}nav a.nav-cta{margin-left:4px;padding:10px 14px}.nav-menu{left:auto;right:-60px}}
+.vi{width:24px;height:24px;flex:none;color:var(--tc,#1F5FA8);fill:currentColor}.vi .p2{fill:var(--tk,#F28C28)}
+@keyframes subir{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.cab .vi .p2{fill:var(--tk)}
+.migas{margin-bottom:14px}
+/* ===== Cabeceras de sección ===== */
+.cab{position:relative;top:auto;z-index:auto;backdrop-filter:none;border-bottom:0}
+html,body{overflow-x:clip}
+.cab{position:relative;margin:-8px calc(50% - 50vw) 34px;padding:46px calc(50vw - 50%) 48px;color:#fff;display:flex;gap:28px;align-items:center;justify-content:space-between;overflow:hidden;
+ background:radial-gradient(ellipse at 88% 0%,color-mix(in srgb,var(--ac) 55%,transparent),transparent 58%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.09' stroke-width='2'%3E%3Cpath d='M0 60h70l20 20v60'/%3E%3Cpath d='M240 30h-60l-20 20v90l30 30h50'/%3E%3Cpath d='M120 240v-50l-30-30H30'/%3E%3Cpath d='M0 200h40'/%3E%3C/g%3E%3Cg fill='%23fff' fill-opacity='.14'%3E%3Ccircle cx='90' cy='140' r='4'/%3E%3Ccircle cx='190' cy='170' r='4'/%3E%3Ccircle cx='30' cy='160' r='4'/%3E%3Ccircle cx='160' cy='50' r='4'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(125deg,var(--c1) 0%,var(--c2) 115%)}
+.cab::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:linear-gradient(90deg,var(--c2) 0 55%,var(--ac) 55%)}
+.cab-txt{flex:1 1 520px;min-width:0;max-width:760px}
+.cab-kicker{margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--kc)}
+.cab-kicker::before{content:"";display:inline-block;width:22px;height:4px;border-radius:2px;background:var(--ac);margin-right:10px;vertical-align:4px}
+.cab-h{margin:0;font-size:clamp(32px,5.2vw,50px);line-height:1.08;color:#fff;letter-spacing:-.01em}
+.cab-lead{margin:16px 0 0;font-size:clamp(17px,2vw,19px);line-height:1.55;color:rgba(255,255,255,.88)}
+.cab-acc{margin:20px 0 0}
+.cab-btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:999px;background:var(--ac);color:#fff;font-weight:700;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.cab-btn:hover{filter:brightness(1.08);color:#fff}
+.cab-ilus{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,64px);gap:14px;justify-content:end}
+.cab-ilus:has(.ficha:only-child){grid-template-columns:120px}.cab-ilus:has(.ficha:nth-child(4):last-child){grid-template-columns:repeat(2,64px)}
+.ficha{width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:#fff;box-shadow:0 10px 24px rgba(0,0,0,.28),inset 0 -4px 0 var(--tk)}
+.ficha .vi{width:36px;height:36px}
+.cab-ilus:has(.ficha:only-child) .ficha{width:120px;height:120px;border-radius:30px}
+.cab-ilus:has(.ficha:only-child) .ficha .vi{width:70px;height:70px}
+.cab-ilus .ficha:nth-child(even){margin-top:22px}
+@media (prefers-reduced-motion:no-preference){
+ @keyframes flotar{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-9px) rotate(-3deg)}}
+ .ficha{animation:flotar 5s ease-in-out infinite;animation-delay:calc(var(--i) * -.8s)}
+ .page.activa .cab-txt{animation:subir .6s ease both}
+}
+@media(max-width:700px){
+ .cab{flex-direction:column;align-items:flex-start;padding-top:34px;padding-bottom:36px} .cab-txt{flex:none;width:100%}
+ .cab-ilus{order:-1;grid-template-columns:repeat(6,44px);gap:10px}
+ .cab-ilus .ficha:nth-child(even){margin-top:0}
+ .ficha{width:44px;height:44px;border-radius:12px} .ficha .vi{width:26px;height:26px}
+ .cab-ilus:has(.ficha:only-child){grid-template-columns:72px}
+ .cab-ilus:has(.ficha:only-child) .ficha{width:72px;height:72px;border-radius:20px}
+ .cab-ilus:has(.ficha:only-child) .ficha .vi{width:42px;height:42px}
+}
+.hero-ad{background:radial-gradient(ellipse at 88% 0%,color-mix(in srgb,#F28C28 45%,transparent),transparent 58%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.09' stroke-width='2'%3E%3Cpath d='M0 60h70l20 20v60'/%3E%3Cpath d='M240 30h-60l-20 20v90l30 30h50'/%3E%3Cpath d='M120 240v-50l-30-30H30'/%3E%3Cpath d='M0 200h40'/%3E%3C/g%3E%3Cg fill='%23fff' fill-opacity='.14'%3E%3Ccircle cx='90' cy='140' r='4'/%3E%3Ccircle cx='190' cy='170' r='4'/%3E%3Ccircle cx='30' cy='160' r='4'/%3E%3Ccircle cx='160' cy='50' r='4'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(125deg,#14304A,#1F5FA8 115%)!important;position:relative;overflow:hidden}.hero-ad::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:linear-gradient(90deg,#1F5FA8 0 55%,#F28C28 55%)}.hero-ad .kicker{color:#FFC48A!important}.hero-ad h1 span{color:#FFC48A!important}.hero-ad .btn.solid{background:#F28C28!important;border-color:#F28C28!important;color:#fff!important}</style>
+
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "Herramientas de PDF", "url": "https://informatica.uy/pdf/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "inLanguage": "es-UY", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "UYU"}, "author": {"@type": "Person", "name": "Ruben Leal"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Mis archivos se suben a algún lado?", "acceptedAnswer": {"@type": "Answer", "text": "No. Tu navegador hace el trabajo en tu propio celular o computadora. El archivo no llega a informatica.uy ni a otro servidor, y cuando cerrás la página no queda nada guardado."}}, {"@type": "Question", "name": "¿Cómo firmo con el celular un PDF que tengo en la computadora?", "acceptedAnswer": {"@type": "Answer", "text": "Abrí «Firmar PDF» en la computadora y tocá «Firmar con el celular». Escaneás el código QR con la cámara, firmás con el dedo y la firma aparece en la computadora. Viaja solo el dibujo de la firma, cifrado, y se borra al llegar; el PDF no sale de tu computadora."}}, {"@type": "Question", "name": "¿La firma tiene validez legal?", "acceptedAnswer": {"@type": "Answer", "text": "Acá ponés la imagen de tu firma, que alcanza para muchos trámites simples si la otra parte la acepta. La que por ley equivale a una firma en papel certificada es la firma electrónica avanzada (Ley 18.600), que se hace con la cédula con chip o con servicios como TuID de Antel o ID Digital de Abitab. Preguntá antes cuál te piden."}}, {"@type": "Question", "name": "¿Puedo sacar la marca del pie?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Destildá «Con una marca chica de informatica.uy al pie» antes de crear el PDF. Para un contrato o un trámite conviene sacarla; en el resto de los casos, dejarla ayuda a que más gente conozca estas herramientas."}}, {"@type": "Question", "name": "¿Se puede ver lo que tapé?", "acceptedAnswer": {"@type": "Answer", "text": "No. Con otros programas a veces el recuadro negro queda apoyado sobre el texto y alcanza con copiarlo para leerlo. Acá cada página se vuelve a armar como imagen, con el recuadro ya pintado, y el dato deja de estar en el archivo. Guardá el original aparte."}}, {"@type": "Question", "name": "¿Puedo pasar una presentación de PowerPoint a PDF?", "acceptedAnswer": {"@type": "Answer", "text": "Acá no, porque el diseño se desarma. Sale perfecto desde el propio programa: en PowerPoint, Archivo → Guardar como → PDF; en Google Presentaciones, Archivo → Descargar → Documento PDF."}}, {"@type": "Question", "name": "¿El Word queda igual al original?", "acceptedAnswer": {"@type": "Answer", "text": "Si es un documento común (títulos, párrafos, listas, tablas e imágenes), queda muy parecido. Si tiene cuadros de texto, dibujos o letras poco comunes, puede cambiar. En ese caso, guardalo como PDF desde Word."}}, {"@type": "Question", "name": "¿Funciona con un PDF escaneado?", "acceptedAnswer": {"@type": "Answer", "text": "Sí para firmar, unir, separar y convertir a imágenes o PowerPoint. Para pasarlo a Word, Excel o texto no, porque un escaneo es una foto y no tiene letras que se puedan copiar."}}, {"@type": "Question", "name": "¿Y si el PDF tiene contraseña?", "acceptedAnswer": {"@type": "Answer", "text": "No se puede abrir. Si la sabés, abrilo en tu computadora, guardá una copia sin protección y usá esa copia."}}, {"@type": "Question", "name": "¿Puedo modificar un PDF que ya tiene firma digital?", "acceptedAnswer": {"@type": "Answer", "text": "Conviene que no. Cualquier cambio hace que esa firma digital deje de ser válida. Guardá siempre el original."}}]}]</script>
+<script src="/menu-compartir.js" defer></script>
+</head>
+<body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="vi-cv" viewBox="0 0 24 24"><path class="p1" d="M6 2h8l5 5v15H6z"/><path class="p2" d="M9 11h7v2H9zm0 4h7v2H9zM14 2v5h5z"/></symbol><symbol id="vi-xl" viewBox="0 0 24 24"><path class="p1" d="M3 4h18v5H3z"/><path class="p2" d="M3 10h5v4H3zm6 0h5v4H9zm6 0h6v4h-6zM3 15h5v5H3zm6 0h5v5H9zm6 0h6v5h-6z"/></symbol><symbol id="vi-sec" viewBox="0 0 24 24"><path class="p1" d="M12 2l9 3.5V12c0 5.5-3.8 9-9 10-5.2-1-9-4.5-9-10V5.5z"/><path class="p2" d="M10.6 15.8l-3.4-3.4 1.6-1.6 1.8 1.8 4.6-4.6 1.6 1.6z"/></symbol><symbol id="vi-ase" viewBox="0 0 24 24"><path class="p1" d="M12 2a7 7 0 0 0-4.2 12.6c.7.6 1.2 1.4 1.2 2.4h6c0-1 .5-1.8 1.2-2.4A7 7 0 0 0 12 2z"/><path class="p2" d="M9 18h6v2H9zm1 3h4v1.5h-4z"/></symbol><symbol id="vi-cla" viewBox="0 0 24 24"><path class="p1" d="M4 4h16v11H4z"/><path class="p2" d="M2 16h20l-2 4H4zM7 7h7v2H7zm0 3h10v2H7z"/></symbol><symbol id="vi-red" viewBox="0 0 24 24"><path class="p1" d="M14.5 3.5l6 6L9 21H3v-6z"/><path class="p2" d="M3 15l6 6H3zM13 5l6 6 1.5-1.5-6-6z"/></symbol><symbol id="vi-cap" viewBox="0 0 24 24"><path class="p1" d="M12 3L1 9l11 6 9-4.9V17h2V9z"/><path class="p2" d="M5 13.2V17c0 2 3.1 4 7 4s7-2 7-4v-3.8l-7 3.8z"/></symbol><symbol id="vi-adu" viewBox="0 0 24 24"><path class="p1" d="M9 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM1 20c0-3.9 3.6-6 8-6s8 2.1 8 6z"/><path class="p2" d="M17 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm1 9c3 .4 5 2.2 5 6h-4c0-2.4-.4-4.3-1-6z"/></symbol><symbol id="vi-tal" viewBox="0 0 24 24"><path class="p1" d="M2 3h20v13H2z"/><path class="p2" d="M6 17h3l-2 5H4zm9 0h3l2 5h-3zM5 6h9v2H5zm0 4h14v2H5z"/></symbol><symbol id="vi-mat" viewBox="0 0 24 24"><path class="p1" d="M3 4c3-1 6-1 8.5 1v15C9 18 6 18 3 19z"/><path class="p2" d="M21 4c-3-1-6-1-8.5 1v15c2.5-2 5.5-2 8.5-1z"/></symbol></svg>
+<header>
+<div class="wrap">
+<a class="brand marca" href="/"><img src="/favicon.svg" alt="" width="30" height="30"><span>informatica<b>.uy</b></span></a>
+<nav aria-label="Páginas">
+<a data-nav="inicio" href="/">Inicio</a>
+<a data-nav="servicios" href="/servicios/">Servicios</a>
+<a data-nav="pdf" href="/pdf/" aria-current="page">PDF</a>
+<div class="nav-mas"><button class="nav-mas-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu-mas" popovertarget="menu-mas">Más</button><div class="nav-menu" id="menu-mas" popover="auto">
+<a data-nav="recursos" href="/recursos/">Recursos</a>
+<a data-nav="escritos" href="/escritos/">Escritos</a>
+<a data-nav="sobre-mi" href="/sobre-mi/">Sobre mí</a></div></div>
+<a class="nav-cta" data-nav="contacto" href="/contacto/">Contacto</a></nav>
+</div>
+</header>
+<main>
+<article class="wrap demo">
+<section class="hero-ad">
+<p class="kicker">HERRAMIENTAS GRATUITAS</p>
+<h1>Convertir, firmar y unir PDF <span>Sin subir tus archivos a internet.</span></h1>
+<p>Todo se hace en tu celular o computadora: ni yo ni nadie ve tus documentos.</p>
+<ul class="chips">
+<li>Sin registrarte</li>
+<li>Sin límite de archivos</li>
+<li>Desde el celular</li>
+</ul>
+</section>
+
+<h2 class="sec">¿Qué necesitás hacer?</h2>
+<h3 class="herr-g">Pasar a PDF</h3>
+<ul class="herr">
+<li><a href="#word" data-h="word" data-d="Sale con texto de verdad, que se puede buscar y copiar. Dale una mirada antes de enviarlo: un diseño complejo puede correrse."><svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M4 2h10l5 5v15H4z"/><path class="p2" d="M6.500 11h2l1 5 1.200-5h1.600l1.200 5 1-5h2l-2 8h-2l-1-4.200L10.500 19h-2z"/></svg><span><b>Word a PDF</b><span>Documentos .docx</span></span></a></li>
+<li><a href="#excel" data-h="excel" data-d="Pasa todas las hojas visibles y achica las columnas para que entren en A4. Los gráficos no se incluyen."><svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M4 2h10l5 5v15H4z"/><path class="p2" d="M7 10.500h4v2.500H7zm5 0h4v2.500h-4zM7 14h4v2.500H7zm5 0h4v2.500h-4zM7 17.500h4V20H7zm5 0h4V20h-4z"/></svg><span><b>Excel a PDF</b><span>Planillas .xlsx o .csv</span></span></a></li>
+<li><a href="#imagenes" data-h="imagenes" data-d="Para mandar la cédula, un recibo o los deberes en un solo archivo. Cada imagen ocupa una página."><svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M3 4h18v16H3z"/><path class="p2" d="M5 18l5-7 3.500 4.500L16 13l3 5zM15.500 7a1.800 1.800 0 1 1 0 3.600 1.800 1.800 0 0 1 0-3.600z"/></svg><span><b>Imágenes a PDF</b><span>Una o varias en un archivo</span></span></a></li>
+<li><a href="#html" data-h="html" data-d="Para páginas simples: textos, tablas, listas e imágenes incluidas en el archivo. No ejecuta JavaScript, y los estilos tienen que estar dentro del mismo HTML."><svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M4 2h10l5 5v15H4z"/><path class="p2" d="M9.500 10.500L6 14.500l3.500 4 1.400-1.300-2.300-2.700 2.300-2.700zm4 0l-1.400 1.300 2.300 2.700-2.300 2.700 1.400 1.300 3.500-4z"/></svg><span><b>HTML a PDF</b><span>Archivo o código</span></span></a></li>
+<li><a href="#texto" data-h="texto" data-d="Escribí o pegá un texto y guardalo como PDF en hoja A4."><svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M4 2h10l5 5v15H4z"/><path class="p2" d="M7 10h9v2.200h-3.400V19h-2.200v-6.800H7z"/></svg><span><b>Texto a PDF</b><span>Escribir o pegar</span></span></a></li>
+</ul>
+<h3 class="herr-g">Trabajar con un PDF</h3>
+<ul class="herr">
+<li><a href="#firmar" data-h="firmar" data-d="Poné tu firma sobre el documento, sin imprimir ni escanear."><svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M15.500 2.500l6 6L10 20H4v-6z"/><path class="p2" d="M3 21h18v1.800H3zM14 4l6 6-1.500 1.500-6-6z"/></svg><span><b>Firmar PDF</b><span>Con el dedo, el celular o una foto</span></span></a></li>
+<li><a href="#escribir" data-h="escribir" data-d="Tocá la página donde quieras escribir. Podés usar el mismo formato que tiene el PDF o elegir letra, tamaño y color. Después movés el texto adonde va."><svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M4 2h10l5 5v15H4z"/><path class="p2" d="M6.500 10h2v8h-2zM10 10h5v1.800h-5zM10 13.200h5V15h-5z"/><path class="p2" d="M19 12.500l3 3-5.500 5.500h-3v-3z"/></svg><span><b>Escribir en un PDF</b><span>Completar formularios</span></span></a></li>
+<li><a href="#comprimir" data-h="comprimir" data-d="Achica las fotos y los escaneos para poder mandarlo por correo o subirlo a un trámite. El texto queda igual."><svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M5 2h9l5 5v2H5zM5 15h14v7H5z"/><path class="p2" d="M2 11h20v2H2z"/></svg><span><b>Comprimir PDF</b><span>Para que pese menos</span></span></a></li>
+<li><a href="#tapar" data-h="tapar" data-d="Lo que tapás se borra de verdad: cada página sale como imagen y no queda nada debajo. Por eso, en el PDF nuevo el texto no se puede copiar."><svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M4 2h10l5 5v15H4z"/><path class="p2" d="M6.500 10h9v3h-9zM6.500 15h6v3h-6z"/></svg><span><b>Tapar datos</b><span>Cédula, dirección, firma</span></span></a></li>
+<li><a href="#unir" data-h="unir" data-d="Se unen en el orden de la lista: acomodalos con las flechas."><svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M3 3h8v11H3zM13 10h8v11h-8z"/><path class="p2" d="M14 3h3v3h3l-4.500 3.600L11 6h3zM5 16h3v2h3v3H5z"/></svg><span><b>Unir PDF</b><span>Varios en uno</span></span></a></li>
+<li><a href="#paginas" data-h="paginas" data-d="Destildá las páginas que no querés, giralas o cambiales el orden."><svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M3 3h7v8H3zm11 0h7v8h-7zM3 13h7v8H3z"/><path class="p2" d="M14 13h7v8h-7z"/></svg><span><b>Separar y ordenar</b><span>Sacar o girar páginas</span></span></a></li>
+</ul>
+<h3 class="herr-g">Pasar un PDF a otro formato</h3>
+<ul class="herr">
+<li><a href="#aword" data-h="aword" data-d="Conserva las tablas, las imágenes, los colores, el tipo de letra y las columnas, para que sigas editando en Word. Dale una mirada: un diseño muy cargado puede necesitar retoques."><svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M3 3h18v3H3zm0 5h18v3H3zm0 5h9v3H3zm0 5h6v3H3z"/><path class="p2" d="M19 11.500l3 3-7 7h-3v-3z"/></svg><span><b>PDF a Word</b><span>Con tablas, logos y letras</span></span></a></li>
+<li><a href="#aexcel" data-h="aexcel" data-d="Arma las columnas según la posición de los datos. Anda mejor con PDF que tienen tablas simples."><svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M2 3h20v5H2z"/><path class="p2" d="M2 9h6v5H2zm7 0h6v5H9zm7 0h6v5h-6zM2 15h6v6H2zm7 0h6v6H9zm7 0h6v6h-6z"/></svg><span><b>PDF a Excel</b><span>Tablas y listados</span></span></a></li>
+<li><a href="#apresentacion" data-h="apresentacion" data-d="Cada página queda como imagen en una diapositiva: se ve igual, pero el texto no se edita."><svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M2 3h20v13H2z"/><path class="p2" d="M11 16h2v3l4 3h-2.500L12 20l-2.500 2H7l4-3zM9.500 6l6 3.500-6 3.500z"/></svg><span><b>PDF a PowerPoint</b><span>Una página por diapositiva</span></span></a></li>
+<li><a href="#aimagenes" data-h="aimagenes" data-d="Cada página sale como una imagen. Si son varias, las bajás juntas en un ZIP."><svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M3 2h8l4 4v8H3z"/><path class="p2" d="M9 11h12v11H9zm2 9h8l-2.600-4-1.900 2.400-1.200-1.400z" fill-rule="evenodd"/></svg><span><b>PDF a imágenes</b><span>JPG o PNG</span></span></a></li>
+<li><a href="#atexto" data-h="atexto" data-d="Saca el texto del PDF para copiarlo o guardarlo. No conserva el diseño ni las tablas."><svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M3 4h18v2.500H3zm0 5h18v2.500H3z"/><path class="p2" d="M3 14h12v2.500H3zm0 5h8v2.500H3z"/></svg><span><b>PDF a texto</b><span>Para copiar y pegar</span></span></a></li>
+</ul>
+<section id="panel" aria-labelledby="panel-t">
+<h2 id="panel-t">Word a PDF</h2>
+<p id="panel-d"></p>
+<div id="panel-c"><noscript>Para usar estas herramientas hace falta activar JavaScript en el navegador.</noscript></div>
+<label class="tilde marca-op"><input type="checkbox" id="marca" checked>Con una marca chica de informatica.uy al pie</label>
+<p class="estado" id="estado" role="status"></p>
+<div id="salida" hidden></div>
+</section>
+
+<h2 class="sec">Por qué importa que no se suban</h2>
+<div class="priv"><svg class="vi" aria-hidden="true"><use href="#vi-sec"/></svg><p>Una cédula, un recibo de sueldo o un contrato tienen todo lo que hace falta para hacerse pasar por vos. Muchas páginas para convertir PDF te piden subirlos a su servidor; acá el archivo no sale de tu dispositivo. Podés comprobarlo: abrí la herramienta que necesites, procesá un archivo, cortá internet y procesá otro. Sigue funcionando.</p></div>
+
+<h2 class="sec">Preguntas frecuentes</h2>
+<details><summary>¿Mis archivos se suben a algún lado?</summary><div class="art"><p>No. Tu navegador hace el trabajo en tu propio celular o computadora. El archivo no llega a informatica.uy ni a otro servidor, y cuando cerrás la página no queda nada guardado.</p></div></details>
+<details><summary>¿Cómo firmo con el celular un PDF que tengo en la computadora?</summary><div class="art"><p>Abrí «Firmar PDF» en la computadora y tocá «Firmar con el celular». Escaneás el código QR con la cámara, firmás con el dedo y la firma aparece en la computadora. Viaja solo el dibujo de la firma, cifrado, y se borra al llegar; el PDF no sale de tu computadora.</p></div></details>
+<details><summary>¿La firma tiene validez legal?</summary><div class="art"><p>Acá ponés la imagen de tu firma, que alcanza para muchos trámites simples si la otra parte la acepta. La que por ley equivale a una firma en papel certificada es la firma electrónica avanzada (Ley 18.600), que se hace con la cédula con chip o con servicios como TuID de Antel o ID Digital de Abitab. Preguntá antes cuál te piden.</p></div></details>
+<details><summary>¿Puedo sacar la marca del pie?</summary><div class="art"><p>Sí. Destildá «Con una marca chica de informatica.uy al pie» antes de crear el PDF. Para un contrato o un trámite conviene sacarla; en el resto de los casos, dejarla ayuda a que más gente conozca estas herramientas.</p></div></details>
+<details><summary>¿Se puede ver lo que tapé?</summary><div class="art"><p>No. Con otros programas a veces el recuadro negro queda apoyado sobre el texto y alcanza con copiarlo para leerlo. Acá cada página se vuelve a armar como imagen, con el recuadro ya pintado, y el dato deja de estar en el archivo. Guardá el original aparte.</p></div></details>
+<details><summary>¿Puedo pasar una presentación de PowerPoint a PDF?</summary><div class="art"><p>Acá no, porque el diseño se desarma. Sale perfecto desde el propio programa: en PowerPoint, Archivo → Guardar como → PDF; en Google Presentaciones, Archivo → Descargar → Documento PDF.</p></div></details>
+<details><summary>¿El Word queda igual al original?</summary><div class="art"><p>Si es un documento común (títulos, párrafos, listas, tablas e imágenes), queda muy parecido. Si tiene cuadros de texto, dibujos o letras poco comunes, puede cambiar. En ese caso, guardalo como PDF desde Word.</p></div></details>
+<details><summary>¿Funciona con un PDF escaneado?</summary><div class="art"><p>Sí para firmar, unir, separar y convertir a imágenes o PowerPoint. Para pasarlo a Word, Excel o texto no, porque un escaneo es una foto y no tiene letras que se puedan copiar.</p></div></details>
+<details><summary>¿Y si el PDF tiene contraseña?</summary><div class="art"><p>No se puede abrir. Si la sabés, abrilo en tu computadora, guardá una copia sin protección y usá esa copia.</p></div></details>
+<details><summary>¿Puedo modificar un PDF que ya tiene firma digital?</summary><div class="art"><p>Conviene que no. Cualquier cambio hace que esa firma digital deje de ser válida. Guardá siempre el original.</p></div></details>
+
+<div class="cierre">
+<h3>¿El PDF es tu currículum?</h3>
+<p>Te lo armo ordenado, claro y listo para enviar.</p>
+<div class="row"><a class="btn solid" href="/armado-cv/">Ver armado de CV</a><a class="btn" href="https://wa.me/59899337346?text=Hola%20Ruben%2C%20vi%20las%20herramientas%20de%20PDF%20en%20informatica.uy%0AQuiero%20hacerte%20una%20consulta." target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a></div>
+</div>
+
+<div class="pager"><a class="btn" href="/recursos/">← Volver a Recursos</a><a class="btn solid" href="#panel">Usar las herramientas</a></div>
+</article>
+</main>
+<footer class="pie-sitio"><div class="ps-wrap"><div><a class="ps-marca" href="/"><img src="/favicon.svg" alt="" width="30" height="30"><span>informatica<b>.uy</b></span></a><p>Ruben Leal, docente de informática en la educación pública desde 2015. Online o a domicilio en Montevideo.</p><p>WhatsApp 099 337 346 · <a href="mailto:contacto@informatica.uy">contacto@informatica.uy</a></p><p class="ps-redes"><a href="https://www.facebook.com/informatica.uy/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.6 1.6-1.6h1.7V4.4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.4V14h2.7v8z"/></svg>Facebook</a><a href="https://www.instagram.com/informatica_uy" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.2A4.8 4.8 0 1 0 12 16.8 4.8 4.8 0 0 0 12 7.2zm0 7.9a3.1 3.1 0 1 1 0-6.2 3.1 3.1 0 0 1 0 6.2zM17 5.8a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zM12 2c-2.7 0-3.1 0-4.1.1-3.3.2-5.6 2.4-5.8 5.8C2 8.9 2 9.3 2 12s0 3.1.1 4.1c.2 3.3 2.4 5.6 5.8 5.8 1 .1 1.4.1 4.1.1s3.1 0 4.1-.1c3.3-.2 5.6-2.4 5.8-5.8.1-1 .1-1.4.1-4.1s0-3.1-.1-4.1c-.2-3.3-2.4-5.6-5.8-5.8C15.1 2 14.7 2 12 2zm0 1.8c2.7 0 3 0 4 .1 2.4.1 3.9 1.5 4 4 .1 1 .1 1.3.1 4s0 3-.1 4c-.1 2.4-1.5 3.9-4 4-1 .1-1.3.1-4 .1s-3 0-4-.1c-2.5-.1-3.9-1.6-4-4C3.8 15 3.8 14.7 3.8 12s0-3 .1-4c.1-2.4 1.6-3.9 4-4 1-.1 1.3-.1 4-.1z"/></svg>Instagram</a><a href="https://www.youtube.com/@informatica_uy" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1z"/></svg>YouTube</a><a href="https://www.pinterest.com/informaticauy/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a11 11 0 0 0-4 21.2c-.1-.9-.2-2.3 0-3.3l1.4-5.9s-.4-.7-.4-1.8c0-1.7 1-2.9 2.2-2.9 1 0 1.5.8 1.5 1.7 0 1-.7 2.6-1 4-.3 1.2.6 2.2 1.8 2.2 2.2 0 3.8-2.3 3.8-5.6 0-2.9-2.1-5-5.2-5-3.5 0-5.6 2.6-5.6 5.4 0 1.1.4 2.2.9 2.8.1.1.1.2.1.4l-.3 1.4c-.1.2-.2.3-.4.2-1.6-.7-2.5-3-2.5-4.8 0-3.9 2.8-7.5 8.2-7.5 4.3 0 7.6 3.1 7.6 7.2 0 4.3-2.7 7.8-6.5 7.8-1.3 0-2.5-.7-2.9-1.5l-.8 3c-.3 1.1-1 2.4-1.5 3.3A11 11 0 1 0 12 1z"/></svg>Pinterest</a><a href="https://g.page/r/CULlZ_xN5L8yEBM/review" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>Dejame tu reseña en Google</a></p><a class="ps-wa" href="https://wa.me/59899337346?text=Hola%20Ruben%2C%20te%20escribo%20desde%20informatica.uy%0AQuiero%20hacerte%20una%20consulta." target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1.1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>Escribime por WhatsApp</a></div><div><p class="ps-h">Servicios</p><ul><li><a href="/armado-cv/">Armado de CV</a></li><li><a href="/informatica/">Informática y planillas</a></li><li><a href="/ciberseguridad/">Ciberseguridad</a></li><li><a href="/asesoramiento/">Asesoramiento</a></li><li><a href="/clases/">Clases</a></li><li><a href="/redaccion/">Redacción y materiales</a></li><li><a href="/webs-romanticas/">Webs románticas</a></li><li><a href="/herencia-digital/">Herencia digital</a><span class="ps-prox">Próximamente</span></li></ul></div><div><p class="ps-h">Recursos</p><ul><li><a href="/autodiagnostico/">Autodiagnóstico de ciberseguridad</a></li><li><a href="/aguinaldo/">Calculadora de aguinaldo</a></li><li><a href="/pdf/">Herramientas de PDF</a></li><li><a href="/taller-ciberseguridad/">Taller: páginas falsas</a></li><li><a href="/ia-emprendimiento/">IA para tu emprendimiento</a></li><li><a href="/ia-sin-regalar-datos/">Usar IA sin regalar tus datos</a></li><li><a href="/excel-paso-a-paso/">Guía de Excel paso a paso</a></li><li><a href="/orientacion-informatica/">Trabajar en informática</a></li><li><a href="/juegos/">Juegos para jugar e imprimir</a></li></ul></div><div><p class="ps-h">El sitio</p><ul><li><a href="/recursos/">Todos los recursos</a></li><li><a href="/escritos/">Escritos</a></li><li><a href="/sobre-mi/">Sobre mí</a></li><li><a href="/proyectos/">Proyectos</a></li><li><a href="/como-trabajo/">Cómo trabajo</a></li><li><a href="/preguntas/">Preguntas frecuentes</a></li><li><a href="/contacto/">Contacto</a></li><li><a href="/privacidad/">Privacidad</a></li></ul></div></div><div class="ps-base"><p>© 2026 Ruben Leal · informatica.uy</p><p>Respondo de lunes a viernes de 10 a 16 y los sábados de 11 a 13. Podés escribirme a cualquier hora.</p></div></footer>
+<script src="/pdf/herramientas.js"></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "66b82f7f52a74ceb90970f74ab77c5f8"}'></script><!-- End Cloudflare Web Analytics -->
+<script src="/buscador.js" defer></script>
+</body>
+</html>

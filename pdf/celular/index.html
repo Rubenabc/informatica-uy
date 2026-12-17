@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="noindex" name="robots"/>
+<meta content="no-referrer" name="referrer"/>
+<meta content="#14304A" name="theme-color"/>
+<title>Firmar con el dedo · informatica.uy</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+<link rel="stylesheet" href="/css/fuentes.css">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;height:100dvh;padding:12px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));gap:10px;background:#F6F8FA;color:#1B2733;font:17px/1.4 'Source Sans 3',system-ui,sans-serif;overscroll-behavior:none}
+h1{margin:0;font-size:21px;color:#14304A}
+p{margin:0;color:#4A5866}
+#pad{flex:1;min-height:0;width:100%;background:#fff;border:2px solid #8FA6BD;border-radius:12px;touch-action:none;display:block}
+.fila{display:flex;gap:10px}
+button{flex:1;min-height:52px;border-radius:8px;border:2px solid #14304A;background:#fff;color:#14304A;font:inherit;font-weight:700}
+button.si{flex:2;background:#1F5FA8;border-color:#1F5FA8;color:#fff}
+button:disabled{opacity:.5}
+#aviso{min-height:1.4em;font-weight:600}
+#aviso.mal{color:#B3261E}
+.fin{margin:auto;text-align:center;font-size:20px}
+.fin b{display:block;font-size:26px;color:#14532D;margin-bottom:6px}
+@media(max-height:430px){h1,p.ay{display:none}}
+</style>
+</head>
+<body>
+<h1>Firmá con el dedo</h1>
+<p class="ay">Si girás el celular tenés más lugar.</p>
+<canvas id="pad" role="img" aria-label="Espacio para dibujar tu firma"></canvas>
+<p id="aviso" role="status"></p>
+<div class="fila"><button type="button" id="borrar">Borrar</button><button type="button" class="si" id="enviar" disabled>Enviar a la computadora</button></div>
+<script src="/pdf/firma-celular.js"></script>
+<script>
+(function(){
+var F=window.FirmaCelular,m=/^#([0-9a-f]{32})\.([\w-]{22})$/.exec(location.hash),pad=document.getElementById('pad'),g=pad.getContext('2d'),av=document.getElementById('aviso'),en=document.getElementById('enviar'),t=[],act=null,w=0,h=0;
+function decir(s,mal){av.textContent=s;av.className=mal?'mal':'';}
+if(!m){decir('Este enlace está incompleto. Escaneá de nuevo el código QR de la computadora.',true);document.getElementById('borrar').disabled=true;}
+function pintar(){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,pad.width,pad.height);F.pintar(pad,{w:Math.max(w,h),h:h,t:t},'#14307A',devicePixelRatio||1);}
+// Al girar el celular la firma se acomoda al nuevo tamaño en vez de borrarse
+function medir(){var r=pad.getBoundingClientRect(),d=devicePixelRatio||1,nw=r.width,nh=r.height;if(!nw||!nh||(nw===w&&nh===h))return;
+ if(w&&t.length){var k=Math.min(1,nw/w,nh/h),dx=(nw-w*k)/2,dy=(nh-h*k)/2;t=t.map(function(p){return p.map(function(v,i){return Math.round((v*k+(i%2?dy:dx))*10)/10;});});}
+ w=nw;h=nh;pad.width=Math.round(nw*d);pad.height=Math.round(nh*d);act=null;pintar();}
+new ResizeObserver(medir).observe(pad);medir();
+function pt(e){var r=pad.getBoundingClientRect();return [Math.round((e.clientX-r.left)*10)/10,Math.round((e.clientY-r.top)*10)/10];}
+pad.addEventListener('pointerdown',function(e){if(!m||act)return;e.preventDefault();pad.setPointerCapture(e.pointerId);act=pt(e);act.id=e.pointerId;t.push(act);en.disabled=false;decir('');pintar();});
+pad.addEventListener('pointermove',function(e){if(!act||act.id!==e.pointerId)return;e.preventDefault();var q=pt(e),n=act.length;if(Math.hypot(q[0]-act[n-2],q[1]-act[n-1])<1.5)return;act.push(q[0],q[1]);pintar();});
+['pointerup','pointercancel'].forEach(function(x){pad.addEventListener(x,function(){act=null;});});
+document.getElementById('borrar').onclick=function(){t=[];en.disabled=true;decir('');pintar();};
+en.onclick=async function(){
+ en.disabled=true;decir('Enviando…');
+ try{await F.mandar(m[1],m[2],{w:w,h:h,t:t.map(function(p){return Array.from(p);})});
+  history.replaceState(null,'',location.pathname);document.body.innerHTML='<div class="fin"><b>Firma enviada</b>Ya podés seguir en la computadora y cerrar esta página.</div>';
+ }catch(e){console.error(e);en.disabled=false;decir(e.message==='usado'?'Ese código ya se usó. Generá otro en la computadora.':'No se pudo enviar. Revisá tu conexión y probá de nuevo.',true);}
+};
+})();
+</script>
+</body>
+</html>
