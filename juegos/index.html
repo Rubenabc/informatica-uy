@@ -256,6 +256,10 @@ main+footer{border-top:0;margin-top:0;color:#E6EDE6}main+footer a{color:var(--or
 .camp-dlg input,.camp-dlg select{font:inherit;width:100%;padding:10px;min-height:44px;border-radius:8px;border:1px solid rgba(255,255,255,.4);background:#fff;color:#18211C}
 .camp-dlg .checks label{display:flex;gap:8px;align-items:center;font-weight:400;margin:6px 0}.camp-dlg .checks input{width:22px;min-height:22px}
 .camp-dlg .error{color:#FFB4A8;min-height:1.4em}
+.pts-info{margin:10px 0 14px;font-size:15px;color:#E6EDE6;max-width:70ch}.pts-info b{color:var(--oro)}.pts-info a{color:var(--oro)}
+body.grande .pts-info,body.grande .pts-info b,body.grande .pts-info a{color:#000}
+@media print{.pts-info{display:none}}
+.tabla-pts{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}.tabla-pts th,.tabla-pts td{padding:5px 4px;border-bottom:1px solid rgba(255,255,255,.18);text-align:left}.tabla-pts td.num,.tabla-pts th.num{text-align:right}
 .camp-aviso{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;max-width:min(92vw,460px);background:var(--oro);color:#18211C;font-weight:700;padding:12px 18px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 /* letra grande: blanco y negro puro, sin fondo de color */
 body.grande{background:#fff}body.grande::before{background:#fff}
@@ -297,8 +301,13 @@ const plano = w => w.normalize("NFD").replace(/([AEIOU])́/gi,"$1").normalize("N
 
 function ponerModo(v){ document.body.classList.toggle("facil", v==="facil"); document.body.classList.toggle("grande", v==="grande"); }
 
+const PB = (tipo, nivel) => (PUNTOS_JUEGOS.valor(tipo, nivel) || {base:0}).base;
+function lineaPuntos(tipo, id, v){
+  const x = PUNTOS_JUEGOS.valor(tipo, PUNTOS_JUEGOS.nivelDe(DATOS, tipo, id, v)); if(!x) return "";
+  return `<p class="pts-info">🏆 En campeonato vale <b>${x.base} puntos</b> si lo terminás en ${x.min} minutos. Más rápido suma más (hasta ${Math.round(x.base*1.5)}) y más lento, menos (mínimo ${Math.round(x.base*.5)}). <a href="#" data-camp="como-puntos">¿Cómo se calculan?</a></p>`;
+}
 function botonesVersion(tipo, id, v){
-  return `<div class="versiones" role="group" aria-label="Versión">` + ["std","facil","grande"].map(k =>
+  return lineaPuntos(tipo, id, v) + `<div class="versiones" role="group" aria-label="Versión">` + ["std","facil","grande"].map(k =>
     `<button type="button" aria-pressed="${k===v}" data-ir="#${tipo}-${id}/${VER_URL[k]}">${NOMBRE_VER[k]}</button>`).join("") + `</div>`;
 }
 function accionesComunes(extra){ return `<div class="acciones">${extra}<button type="button" onclick="window.print()">Imprimir</button></div>`; }
@@ -341,9 +350,9 @@ function arbol(){
 function portada(){
   ponerModo("std");
   document.title = "Juegos de Navidad para jugar e imprimir: sopas de letras, crucigramas y sudokus · Ruben Leal";
-  const s = DATOS.temasSopa.map(t => `<a class="tarjeta" href="#sopa-${t.id}"><b>${esc(t.titulo)}</b><span>Sopa de letras</span>${miniSopa(t.id)}</a>`).join("");
-  const su = DATOS.temasSudoku.map(t => `<a class="tarjeta azul" href="#sudoku-${t.id}"><b>${esc(t.titulo)}</b><span>Sudoku · ${esc(t.nivel)}</span>${miniSudoku(t.id)}</a>`).join("");
-  const c = DATOS.temasCruci.map(t => `<a class="tarjeta rojo" href="#cruci-${t.id}"><b>${esc(t.titulo)}</b><span>Crucigrama</span>${miniCruci(t.id)}</a>`).join("");
+  const s = DATOS.temasSopa.map(t => `<a class="tarjeta" href="#sopa-${t.id}"><b>${esc(t.titulo)}</b><span>Sopa de letras · ${PB("sopa","std")} pts</span>${miniSopa(t.id)}</a>`).join("");
+  const su = DATOS.temasSudoku.map(t => `<a class="tarjeta azul" href="#sudoku-${t.id}"><b>${esc(t.titulo)}</b><span>Sudoku · ${esc(t.nivel)} · ${PB("sudoku", PUNTOS_JUEGOS.nivelDe(DATOS,"sudoku",t.id,"std"))} pts</span>${miniSudoku(t.id)}</a>`).join("");
+  const c = DATOS.temasCruci.map(t => `<a class="tarjeta rojo" href="#cruci-${t.id}"><b>${esc(t.titulo)}</b><span>Crucigrama · ${PB("cruci","std")} pts</span>${miniCruci(t.id)}</a>`).join("");
   app.innerHTML = `
   <div class="portada-j"><div><p class="kicker">JUEGOS GRATIS · NAVIDAD</p>
   <h1>Sopas de letras, crucigramas, sudokus y un misterio para resolver</h1>
@@ -351,15 +360,15 @@ function portada(){
   <ul class="chips"><li>Sin registrarte</li><li>Con solución</li><li>Con cronómetro</li><li>Para casa y para el aula</li></ul></div>${arbol()}</div>
   <div id="camp-panel"></div>
   <h2 class="label">JUEGOS SORPRESA</h2>
-  <p class="ayuda" style="margin-top:0">Cada vez que tocás uno, se arma una sopa o un sudoku nuevo que nadie jugó antes. Son los ideales para los campeonatos.</p>
+  <p class="ayuda" style="margin-top:0">Cada vez que tocás uno, se arma una sopa o un sudoku nuevo que nadie jugó antes. Son los ideales para los campeonatos. Los puntos son los que suma si lo terminás en el tiempo de referencia. <a href="#" data-camp="como-puntos" style="color:var(--oro)">¿Cómo se calculan?</a></p>
   <div class="sorpresas">
-  <div><b>Sopa de letras</b><span><button type="button" data-sorpresa="sopa:std">Estándar</button><button type="button" data-sorpresa="sopa:facil">Lectura fácil</button><button type="button" data-sorpresa="sopa:grande">Letra grande</button></span></div>
-  <div><b>Sudoku 9×9</b><span><button type="button" data-sorpresa="sudoku1:std">Fácil</button><button type="button" data-sorpresa="sudoku2:std">Medio</button><button type="button" data-sorpresa="sudoku3:std">Difícil</button></span></div>
-  <div><b>Sudoku 6×6</b><span><button type="button" data-sorpresa="sudoku1:facil">Fácil</button><button type="button" data-sorpresa="sudoku2:facil">Medio</button><button type="button" data-sorpresa="sudoku3:facil">Difícil</button></span></div>
+  <div><b>Sopa de letras</b><span><button type="button" data-sorpresa="sopa:std">Estándar · ${PB("sopa","std")} pts</button><button type="button" data-sorpresa="sopa:facil">Lectura fácil · ${PB("sopa","facil")} pts</button><button type="button" data-sorpresa="sopa:grande">Letra grande · ${PB("sopa","grande")} pts</button></span></div>
+  <div><b>Sudoku 9×9</b><span><button type="button" data-sorpresa="sudoku1:std">Fácil · ${PB("sudoku","9-1")} pts</button><button type="button" data-sorpresa="sudoku2:std">Medio · ${PB("sudoku","9-2")} pts</button><button type="button" data-sorpresa="sudoku3:std">Difícil · ${PB("sudoku","9-3")} pts</button></span></div>
+  <div><b>Sudoku 6×6</b><span><button type="button" data-sorpresa="sudoku1:facil">Fácil · ${PB("sudoku","6-1")} pts</button><button type="button" data-sorpresa="sudoku2:facil">Medio · ${PB("sudoku","6-2")} pts</button><button type="button" data-sorpresa="sudoku3:facil">Difícil · ${PB("sudoku","6-3")} pts</button></span></div>
   </div>
   <h2 class="label">JUEGO DE MISTERIO</h2>
-  <div class="grilla-juegos"><a class="tarjeta oro" href="#misterio-pionono"><b>El misterio del pionono desaparecido</b><span>Deducción · 7 pistas</span>${miniMisterio}</a></div>
-  <h2 class="label">PISTAS CRÍPTICAS</h2><div class="grilla-juegos"><a class="tarjeta" href="#criptico-guia"><b>Cómo se resuelven</b><span>Guía · 6 trucos</span>${miniGuia}</a>${CRIPTICAS.niveles.map(t => `<a class="tarjeta" href="#criptico-${t.id}"><b>${esc(t.titulo)}</b><span>${t.pistas.length} pistas con trampa</span>${miniCriptica(t.pistas.map(q=>Math.min(q.r.length,9)))}</a>`).join("")}</div>
+  <div class="grilla-juegos"><a class="tarjeta oro" href="#misterio-pionono"><b>El misterio del pionono desaparecido</b><span>Deducción · 7 pistas · ${PB("misterio","std")} pts</span>${miniMisterio}</a></div>
+  <h2 class="label">PISTAS CRÍPTICAS</h2><div class="grilla-juegos"><a class="tarjeta" href="#criptico-guia"><b>Cómo se resuelven</b><span>Guía · 6 trucos</span>${miniGuia}</a>${CRIPTICAS.niveles.map(t => `<a class="tarjeta" href="#criptico-${t.id}"><b>${esc(t.titulo)}</b><span>${t.pistas.length} pistas con trampa · ${PB("criptico", t.id+"-std")} pts</span>${miniCriptica(t.pistas.map(q=>Math.min(q.r.length,9)))}</a>`).join("")}</div>
   <h2 class="label">SUDOKUS</h2><div class="grilla-juegos">${su}</div>
   <h2 class="label">CRUCIGRAMAS</h2><div class="grilla-juegos">${c}</div>
   <h2 class="label">SOPAS DE LETRAS</h2><div class="grilla-juegos">${s}</div>

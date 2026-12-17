@@ -81,4 +81,31 @@
   }
   const semillaNueva = () => { const a = new Uint32Array(1); (self.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : (a[0] = Math.random() * 4294967296); return a[0].toString(16).padStart(8, "0"); };
   self.GENERADOR = { sopa, sudoku, preparar, semillaNueva };
+
+  /* ---------- puntos de los campeonatos: [base, minutos de referencia] ---------- */
+  const PUNTOS = {
+    "sopa:grande":[30,3], "sopa:facil":[40,4], "sopa:std":[50,5],
+    "cruci:grande":[60,6], "cruci:facil":[80,8], "cruci:std":[100,10],
+    "misterio:grande":[120,12], "misterio:facil":[120,12], "misterio:std":[150,15],
+    "criptico:facil":[100,8], "criptico:medio":[120,10], "criptico:dificil":[150,14],
+    "sudoku:6-1":[60,5], "sudoku:6-2":[80,7], "sudoku:6-3":[100,9],
+    "sudoku:9-1":[100,12], "sudoku:9-2":[150,20], "sudoku:9-3":[200,30]
+  };
+  const NIVEL_NUM = {"fácil":1, "medio":2, "difícil":3};
+  /* nivel con el que se guarda la partida */
+  function nivelDe(datos, tipo, id, v){
+    if(tipo === "sudoku"){ const j = datos.sudokus[`${id}|${v}`]; return j ? `${j.n}-${NIVEL_NUM[j.nivel] || 1}` : "9-1"; }
+    if(tipo === "criptico") return `${id}-${v}`;
+    return v;
+  }
+  /* base y referencia de una partida: {base, min} (base ya con el descuento de las versiones con ayuda) */
+  function valor(tipo, nivel){
+    const k = tipo === "criptico" ? `criptico:${nivel.split("-")[0]}` : `${tipo}:${nivel}`, t = PUNTOS[k]; if(!t) return null;
+    return { base: tipo === "criptico" && !nivel.endsWith("-std") ? Math.round(t[0] * .8) : t[0], min: t[1] };
+  }
+  function puntos(p){
+    const x = valor(p.tipo, p.nivel); if(!x) return 0;
+    return Math.max(0, Math.round(x.base * Math.min(1.5, Math.max(.5, x.min * 60000 / p.ms)) * Math.max(0, 1 - .2 * (p.pistas || 0))));
+  }
+  self.PUNTOS_JUEGOS = { tabla: PUNTOS, nivelDe, valor, puntos };
 })();

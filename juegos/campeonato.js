@@ -12,23 +12,8 @@ const CONFIG = {
 const DOMINIO = "jugadores.informatica.uy";   // los apodos se guardan como correo interno: apodo@jugadores.informatica.uy
 const MAX_JUGADORES = 30;
 
-/* ---------- puntos: base y tiempo de referencia (minutos) ---------- */
-const PUNTOS = {
-  "sopa:grande":[30,3], "sopa:facil":[40,4], "sopa:std":[50,5],
-  "cruci:grande":[60,6], "cruci:facil":[80,8], "cruci:std":[100,10],
-  "misterio:grande":[120,12], "misterio:facil":[120,12], "misterio:std":[150,15],
-  "criptico:facil":[100,8], "criptico:medio":[120,10], "criptico:dificil":[150,14],
-  "sudoku:6-1":[60,5], "sudoku:6-2":[80,7], "sudoku:6-3":[100,9],
-  "sudoku:9-1":[100,12], "sudoku:9-2":[150,20], "sudoku:9-3":[200,30]
-};
 const NOMBRE_TIPO = { sopa:"Sopas de letras", cruci:"Crucigramas", sudoku:"Sudokus", criptico:"Pistas crípticas", misterio:"Misterio" };
-function puntosDe(p){
-  const k = p.tipo === "criptico" ? `criptico:${p.nivel.split("-")[0]}` : `${p.tipo}:${p.nivel}`;
-  const t = PUNTOS[k]; if(!t) return 0;
-  let x = t[0] * Math.min(1.5, Math.max(.5, t[1] * 60000 / p.ms));
-  if(p.tipo === "criptico" && !p.nivel.endsWith("-std")) x *= .8;        // versiones con la definición marcada
-  return Math.max(0, Math.round(x * Math.max(0, 1 - .2 * (p.pistas || 0))));
-}
+const puntosDe = p => PUNTOS_JUEGOS.puntos(p);
 
 /* ---------- utilidades ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -65,7 +50,7 @@ function panel(){
     el.innerHTML = `<section class="camp"><h2>🏆 Campeonatos entre amigos</h2>
       <p>Armá un campeonato con tu familia, tus amigos o tu clase: cada uno juega desde su celular y todos ven la misma tabla de posiciones.</p>
       <p class="chico">Para jugar sin campeonato no hace falta registrarse. Si creás un jugador, solo se guarda tu apodo y tus partidas: <a href="/privacidad/">cómo se usan los datos</a>.</p>
-      <div class="fila-b"><button type="button" class="solid" data-camp="entrar">Entrar con mi apodo</button><button type="button" data-camp="crear-jugador">Crear mi jugador</button></div></section>`;
+      <div class="fila-b"><button type="button" class="solid" data-camp="entrar">Entrar con mi apodo</button><button type="button" data-camp="crear-jugador">Crear mi jugador</button><button type="button" data-camp="como-puntos">¿Cómo se ganan puntos?</button></div></section>`;
     return;
   }
   const mis = perfil.campeonatos || [];
@@ -73,7 +58,8 @@ function panel(){
     ${mis.length ? `<p>Tus campeonatos:</p><ul class="mis">${mis.map(c => `<li><a href="#camp-${esc(c)}"><b>${esc(c)}</b><span>Ver tabla →</span></a></li>`).join("")}</ul>`
       : `<p>Todavía no estás en ningún campeonato.</p>`}
     <p class="chico">Las partidas que termines mientras estás adentro suman en todos tus campeonatos, si ese juego está habilitado en cada uno.</p>
-    <div class="fila-b"><button type="button" class="solid" data-camp="nuevo">Crear campeonato</button><button type="button" data-camp="unirme">Sumarme con un código</button><button type="button" data-camp="salir">Salir</button></div></section>`;
+    <div class="fila-b"><button type="button" class="solid" data-camp="nuevo">Crear campeonato</button><button type="button" data-camp="unirme">Sumarme con un código</button><button type="button" data-camp="como-puntos">¿Cómo se ganan puntos?</button><button type="button" data-camp="salir">Salir</button></div>
+    <p class="chico" style="margin-top:12px"><a href="#" data-camp="borrar-jugador">Borrar mi jugador</a></p></section>`;
 }
 
 /* ---------- diálogos ---------- */
@@ -115,6 +101,25 @@ function dlgJugador(crear, motivo = ""){
         : c.includes("network") ? "Sin conexión. Probá de nuevo." : "No se pudo. Probá de nuevo en un rato.";
     }
   });
+}
+
+function dlgPuntos(){
+  const V = PUNTOS_JUEGOS.valor, fila = (n, x) => `<tr><td>${n}</td><td class="num">${x.base}</td><td class="num">${x.min} min</td></tr>`;
+  const filas = [
+    ["Sopa · letra grande", V("sopa","grande")], ["Sopa · lectura fácil", V("sopa","facil")], ["Sopa · estándar", V("sopa","std")],
+    ["Sudoku 6×6 · fácil", V("sudoku","6-1")], ["Sudoku 6×6 · medio", V("sudoku","6-2")], ["Sudoku 6×6 · difícil", V("sudoku","6-3")],
+    ["Sudoku 9×9 · fácil", V("sudoku","9-1")], ["Sudoku 9×9 · medio", V("sudoku","9-2")], ["Sudoku 9×9 · difícil", V("sudoku","9-3")],
+    ["Crucigrama · letra grande", V("cruci","grande")], ["Crucigrama · lectura fácil", V("cruci","facil")], ["Crucigrama · estándar", V("cruci","std")],
+    ["Pistas crípticas · fácil", V("criptico","facil-std")], ["Pistas crípticas · medio", V("criptico","medio-std")], ["Pistas crípticas · difícil", V("criptico","dificil-std")],
+    ["Misterio · lectura fácil o letra grande", V("misterio","facil")], ["Misterio · estándar", V("misterio","std")]
+  ];
+  dialogo(`<h2>¿Cómo se ganan puntos?</h2>
+    <p>Cada juego tiene una base de puntos y un tiempo de referencia. Si lo terminás justo en ese tiempo, sumás la base.</p>
+    <table class="tabla-pts"><thead><tr><th>Juego</th><th class="num">Base</th><th class="num">Tiempo</th></tr></thead><tbody>${filas.map(([n, x]) => fila(n, x)).join("")}</tbody></table>
+    <p><b>La cuenta:</b> base × tiempo de referencia ÷ tu tiempo. Nunca menos de la mitad de la base ni más de una vez y media.</p>
+    <p class="chico">Ejemplo: una sopa estándar (50 puntos, 5 minutos) terminada en 4 minutos suma 50 × 5 ÷ 4 = 63 puntos.</p>
+    <p class="chico">Cada ayuda descuenta un 20 %, y «Ver solución» deja la partida sin puntos. En las pistas crípticas de lectura fácil y letra grande, la base es un 20 % menor porque la definición ya viene marcada. Las partidas de menos de 15 segundos no suman.</p>
+    <div class="fila-b" style="display:flex"><button type="button" class="solid" onclick="this.closest('dialog').close()">Entendido</button></div>`);
 }
 
 function dlgNuevo(){
@@ -185,6 +190,41 @@ async function unirme(codTxt){
   }catch(e){ console.error(e); return "No se pudo. Probá de nuevo."; }
 }
 
+async function quitarDeMiLista(cod){
+  if(!(perfil?.campeonatos || []).includes(cod)) return;
+  try{ await fb.updateDoc(fb.doc(fb.db, "jugadores", usuario.uid), { campeonatos: fb.arrayRemove(cod) }); perfil.campeonatos = perfil.campeonatos.filter(c => c !== cod); }catch(e){ console.error(e); }
+}
+
+function dlgBorrarJugador(){
+  const d = dialogo(`<form method="dialog"><h2>Borrar mi jugador</h2>
+    <p>Se borran <b>${esc(perfil.apodo)}</b>, todas tus partidas y tu lugar en los campeonatos. Los campeonatos que creaste se eliminan para todos. No se puede deshacer.</p>
+    <label for="cb-pin">Para confirmar, escribí tu PIN</label><input id="cb-pin" type="password" inputmode="numeric" autocomplete="current-password" pattern="[0-9]{6}" maxlength="6" required>
+    ${botonesDlg("Borrar todo")}</form>`);
+  const err = $(".error", d);
+  $("form", d).addEventListener("submit", async ev => {
+    ev.preventDefault(); err.textContent = "Borrando…";
+    try{
+      const u = (await fb.signInWithEmailAndPassword(fb.auth, usuario.email, $("#cb-pin", d).value)).user;
+      for(const cod of perfil.campeonatos || []){
+        try{
+          const ref = fb.doc(fb.db, "campeonatos", cod), c = await fb.getDoc(ref);
+          if(!c.exists()) continue;
+          if(c.data().creador === u.uid) await fb.deleteDoc(ref);
+          else if(c.data().miembros[u.uid]) await fb.updateDoc(ref, { [`miembros.${u.uid}`]: fb.deleteField() });
+        }catch(e){ console.error(e); }
+      }
+      const ps = await fb.getDocs(fb.collection(fb.db, "jugadores", u.uid, "partidas"));
+      await Promise.all(ps.docs.map(x => fb.deleteDoc(x.ref)));
+      await fb.deleteDoc(fb.doc(fb.db, "jugadores", u.uid));
+      await fb.deleteUser(u);
+      d.close(); aviso("Tu jugador quedó borrado.");
+    }catch(e){
+      console.error(e); const c = e.code || "";
+      err.textContent = c.includes("invalid-credential") || c.includes("wrong-password") ? "PIN incorrecto." : c.includes("too-many-requests") ? "Demasiados intentos. Esperá unos minutos." : "No se pudo borrar todo. Probá de nuevo.";
+    }
+  });
+}
+
 /* ---------- tabla del campeonato ---------- */
 function calcular(c, partidasPor){
   const filas = Object.entries(c.miembros).map(([uid, apodo]) => {
@@ -222,7 +262,7 @@ async function vista(cod){
   try{
     const s = await fb.getDoc(fb.doc(fb.db, "campeonatos", cod));
     if(vistaActual !== cod) return;
-    if(!s.exists()){ caja.innerHTML = `<p>No existe un campeonato con ese código.</p>`; return; }
+    if(!s.exists()){ caja.innerHTML = `<p>No existe un campeonato con ese código. Puede que el creador lo haya eliminado.</p>`; quitarDeMiLista(cod); return; }
     const c = s.data(), soy = !!c.miembros[usuario.uid], creador = c.creador === usuario.uid;
     if(!soy){
       caja.innerHTML = `<p>No estás en este campeonato${(perfil.campeonatos || []).includes(cod) ? " (el creador te sacó)" : ""}.</p>
@@ -252,7 +292,7 @@ async function vista(cod){
         ${creador && !terminado ? `<td>${f.uid !== usuario.uid ? `<button type="button" data-camp="sacar" data-uid="${esc(f.uid)}" data-apodo="${esc(f.apodo)}" aria-label="Sacar a ${esc(f.apodo)}" style="min-height:36px;padding:4px 10px">Sacar</button>` : ""}</td>` : ""}</tr>`).join("")}
       </tbody></table>
       <div class="fila-b">${!terminado ? `<button type="button" class="solid" data-camp="compartir" data-cod="${esc(cod)}">Invitar por WhatsApp</button><button type="button" data-camp="copiar" data-cod="${esc(cod)}">Copiar enlace</button>` : ""}
-      <button type="button" data-camp="actualizar">Actualizar tabla</button>${creador && !terminado ? `<button type="button" data-camp="cerrar">Cerrar campeonato</button>` : ""}</div>
+      <button type="button" data-camp="actualizar">Actualizar tabla</button><button type="button" data-camp="como-puntos">¿Cómo se ganan puntos?</button>${creador && !terminado ? `<button type="button" data-camp="cerrar">Cerrar campeonato</button>` : ""}${creador ? `<button type="button" data-camp="eliminar">Eliminar campeonato</button>` : `<button type="button" data-camp="dejar">Salir de este campeonato</button>`}</div>
       <p class="chico">Código para sumarse: <b>${esc(cod)}</b> · Las sopas y sudokus sorpresa son nuevos en cada partida; los demás juegos suman una sola vez por jugador.</p>`;
     caja.dataset.cod = cod;
   }catch(e){ console.error(e); caja.innerHTML = `<p>No se pudo cargar el campeonato. Probá de nuevo.</p><div class="fila-b"><button type="button" data-camp="actualizar">Reintentar</button></div>`; }
@@ -265,9 +305,7 @@ document.addEventListener("juego-resuelto", async ev => {
   const m = /^(sopa|cruci|sudoku|criptico|misterio)-mejor-(.+)$/.exec(clave); if(!m) return;
   const tipo = m[1]; let id, v;
   if(tipo === "misterio"){ id = "pionono"; v = m[2]; } else { const k = m[2].lastIndexOf("-"); id = m[2].slice(0, k); v = m[2].slice(k + 1); }
-  let nivel = v;
-  if(tipo === "sudoku"){ const j = DATOS.sudokus[`${id}|${v}`]; nivel = `${j.n}-${{"fácil":1, "medio":2, "difícil":3}[j.nivel] || 1}`; }
-  if(tipo === "criptico") nivel = `${id}-${v}`;
+  const nivel = PUNTOS_JUEGOS.nivelDe(DATOS, tipo, id, v);
   const p = { tipo, nivel, puzzle: `${id}|${v}`, ms: Math.round(ms), pistas: pistas | 0 };
   const pid = `${tipo}_${id}_${v}`.replace(/[^A-Za-z0-9_-]/g, "");
   if(p.ms < 15000){ aviso("¡Muy rápido! Las partidas de menos de 15 segundos no suman."); return; }
@@ -287,7 +325,19 @@ document.addEventListener("click", async ev => {
   const q = b.dataset.camp;
   if(q === "entrar" || q === "crear-jugador"){ b.closest("dialog")?.close(); if(!listo) return aviso("No se pudo conectar. Recargá la página."); return dlgJugador(q === "crear-jugador"); }
   if(q === "salir"){ await fb.signOut(fb.auth); return; }
+  if(q === "borrar-jugador") return dlgBorrarJugador();
+  if(q === "dejar"){
+    if(!confirm("¿Salir de este campeonato? Tus puntos dejan de aparecer en la tabla. Si el campeonato sigue abierto, podés volver a sumarte con el código.")) return;
+    try{ await fb.updateDoc(fb.doc(fb.db, "campeonatos", vistaActual), { [`miembros.${usuario.uid}`]: fb.deleteField() }); await quitarDeMiLista(vistaActual); location.hash = ""; aviso("Saliste del campeonato."); }catch(e){ console.error(e); aviso("No se pudo."); }
+    return;
+  }
+  if(q === "eliminar"){
+    if(!confirm("¿Eliminar el campeonato para todos? Se borra la tabla y no se puede deshacer. Las partidas de cada jugador no se pierden.")) return;
+    try{ await fb.deleteDoc(fb.doc(fb.db, "campeonatos", vistaActual)); await quitarDeMiLista(vistaActual); location.hash = ""; aviso("Campeonato eliminado."); }catch(e){ console.error(e); aviso("No se pudo."); }
+    return;
+  }
   if(q === "nuevo") return dlgNuevo();
+  if(q === "como-puntos") return dlgPuntos();
   if(q === "unirme") return dlgUnirme();
   if(q === "unirme-a"){ const r = await unirme(b.dataset.cod); if(r !== true) aviso(r); else vista(b.dataset.cod); return; }
   if(q === "actualizar") return vista(vistaActual);
