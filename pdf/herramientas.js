@@ -297,7 +297,7 @@
     }
     return marcar(await pdfLib(), d, logo);
   }
-  async function entregar(partes, nombre, tipo, detalle, aviso) {
+  async function entregar(partes, nombre, tipo, detalle, aviso, nota) {
     var tu = turno; if (tipo === 'application/pdf') { partes = [await conMarca(partes[0])]; if (tu !== turno) return; }
     limpiarSalida();
     var b = new Blob(partes, { type: tipo }), arch = null;
@@ -307,6 +307,7 @@
     if (arch && navigator.canShare && navigator.canShare({ files: [arch] }))
       fila.append(el('button', { type: 'button', class: 'btn', text: 'Compartir', onclick: function () { navigator.share({ files: [arch] }).catch(function () { }); } }));
     $('salida').append(el('p', { class: 'sal-t', text: 'Listo: ' + nombre }), el('p', { class: 'sal-d', text: detalle + ' · ' + tamano(b.size) }));
+    if (nota) $('salida').append(el('p', { class: 'sal-d', text: nota }));
     if (aviso) $('salida').append(el('p', { class: 'sal-a', text: aviso }));
     var quien = document.querySelector('.herr a[aria-current] b'), wa = 'https://wa.me/59899337346?text=' + encodeURIComponent('Hola Ruben, usé «' + (quien ? quien.textContent : 'Herramientas de PDF') + '» en informatica.uy y necesito que me ayudes con un documento.');
     $('salida').append(fila, el('p', { class: 'sal-y' }, ['¿No te quedó como lo necesitás? ', el('a', { href: wa, target: '_blank', rel: 'noopener noreferrer', text: 'Lo hago yo: consultame por WhatsApp' })])); $('salida').hidden = false; estado('');
@@ -550,17 +551,19 @@
     var resto = el('div', { hidden: true }), ta = el('textarea', { rows: 14, spellcheck: 'false' }), base = '';
     var cop = el('button', { type: 'button', class: 'btn solid', text: 'Copiar texto' }), baj = el('button', { type: 'button', class: 'btn', text: 'Guardar como TXT' });
     var fin = unPdf(p, async function (d, f, vale) {
-      var sal = []; base = sinExt(f); resto.hidden = true;
+      var sal = [], leidas = 0, falla = false; base = sinExt(f); resto.hidden = true;
       for (var i = 1; i <= d.numPages; i++) {
         estado('Leyendo página ' + i + ' de ' + d.numPages + '…');
         var pg = await d.getPage(i), tc = await pg.getTextContent(); if (!vale()) return;
-        sal.push(tc.items.map(function (x) { return (x.str || '') + (x.hasEOL ? '\n' : ''); }).join('').replace(/[ \t]+\n/g, '\n').trim()); pg.cleanup();
+        var s = tc.items.map(function (x) { return (x.str || '') + (x.hasEOL ? '\n' : ''); }).join('').replace(/[ \t]+\n/g, '\n').trim();
+        if (!s) { try { var C = await conv(), l = await leerImagen(pg, C, i, true); if (l) { leidas++; s = l.ls.map(function (q) { return q.seg.map(function (z) { return z.s; }).join('   '); }).join('\n'); } } catch (e) { console.error(e); falla = true; } }
+        sal.push(s); pg.cleanup(); if (!vale()) { soltarLector(); return; }
       }
-      var t = sal.filter(Boolean).join('\n\n');
-      if (!t) throw { aviso: 'Este PDF no tiene texto para copiar: sus páginas son imágenes (por ejemplo, un escaneo). Esta herramienta no reconoce texto dentro de fotos.' };
+      soltarLector(); var t = sal.filter(Boolean).join('\n\n');
+      if (!t) throw { aviso: falla ? 'Las páginas son imágenes y no se pudo cargar el lector de texto. Probá de nuevo con buena conexión o con el navegador actualizado.' : 'No se encontró texto en este PDF.' };
       ta.value = t; resto.hidden = false;
       var vacias = sal.filter(function (s) { return !s; }).length;
-      estado(vacias ? (vacias === 1 ? '1 página no tiene texto (es una imagen o está en blanco).' : vacias + ' páginas no tienen texto (son imágenes o están en blanco).') : '');
+      estado([leidas ? (leidas === 1 ? '1 página era una imagen.' : leidas + ' páginas eran imágenes.') + ' Revisá nombres, fechas y números.' : '', vacias ? (vacias === 1 ? 'En 1 página no se encontró texto.' : 'En ' + vacias + ' páginas no se encontró texto.') : ''].filter(Boolean).join(' '));
     });
     p.append(resto); resto.append(campo('Texto del PDF (podés corregirlo acá)', ta), el('div', { class: 'row' }, [cop, baj]));
     cop.onclick = function () {
@@ -639,10 +642,27 @@
     };
   };
 
+  /* Leer el texto de una página que es imagen. Todo pasa en el dispositivo: el lector (Tesseract) se baja recién cuando hace falta */
+  var lect = null;
+  function lector() {
+    if (lect) return lect; var b = '/pdf/lib/ocr/'; estado('Preparando el lector de texto (la primera vez baja unos 6 MB)…');
+    var arch = ['tesseract.min.js', 'worker.min.js', 'tesseract-core-simd-lstm.wasm.js', 'spa.traineddata.gz'].map(function (x) { return fetch(b + x).then(function (r) { if (!r.ok) throw new Error('carga'); return r.arrayBuffer(); }); }); // primero se baja todo: si falta algo, el lector se queda esperando sin avisar
+    return lect = Promise.all(arch).then(function () { return cargar(b + 'tesseract.min.js', 'Tesseract'); }).then(function (T) { return new Promise(function (ok, mal) { setTimeout(function () { mal(new Error('lector')); }, 60000); T.createWorker('spa', 1, { workerPath: location.origin + b + 'worker.min.js', corePath: location.origin + b + 'tesseract-core-simd-lstm.wasm.js', langPath: location.origin + b.slice(0, -1), workerBlobURL: false, gzip: true, errorHandler: function (e) { console.error(e); mal(e); } }).then(ok, mal); }); });
+  }
+  function soltarLector() { var l = lect; lect = null; if (l) l.then(function (w) { w.terminate(); }).catch(function () { }); }
+  async function conTexto(pg) { var tc = await pg.getTextContent(); return tc.items.some(function (x) { return x.str && x.str.trim(); }); }
+  /* Devuelve la página con su texto y la imagen sin él; null si no hay texto que leer */
+  async function leerImagen(pg, C, n, todo) {
+    var w = await lector(), v = pg.getViewport({ scale: 1 }); estado('Leyendo el texto de la página ' + n + ' (es una imagen)…');
+    var c = await dibujar(pg, Math.min(5, 2600 / Math.max(v.width, v.height))), z = C.paraLeer(c), r = await w.recognize(z, {}, { blocks: true, text: false }), ls = []; z.width = z.height = 0;
+    (r.data.blocks || []).forEach(function (b) { b.paragraphs.forEach(function (p) { p.lines.forEach(function (l) { ls.push(l); }); }); });
+    try { return await C.reconocer(c, v.width, v.height, ls, aJpg, todo); } finally { c.width = c.height = 0; }
+  }
+
   /* PDF a Word, Excel y PowerPoint */
-  function desdePdf(p, rotulo, opciones, hacer) {
+  function desdePdf(p, rotulo, opciones, hacer, mirar) {
     var v = null, resto = el('div', { hidden: true }), info = el('p', { class: 'cuenta' }), nom = nombre(''), b = el('button', { type: 'button', class: 'btn solid', text: rotulo });
-    var fin = unPdf(p, function (d, f) { v = d; nom.value = sinExt(f); info.textContent = f.name + ': ' + d.numPages + (d.numPages === 1 ? ' página' : ' páginas'); resto.hidden = false; });
+    var fin = unPdf(p, function (d, f) { v = d; nom.value = sinExt(f); info.textContent = f.name + ': ' + d.numPages + (d.numPages === 1 ? ' página' : ' páginas'); resto.hidden = false; if (mirar) return mirar(d); });
     p.append(resto); resto.append(info, el('div', { class: 'campos' }, opciones.concat([campo('Nombre del archivo', nom)])), b);
     b.onclick = function () {
       tarea(b, async function (vale) {
@@ -654,7 +674,7 @@
           }
           return true;
         }
-        await hacer(C, U, d, pags, n, recorrer);
+        try { await hacer(C, U, d, pags, n, recorrer); } finally { soltarLector(); }
       });
     };
     return fin;
@@ -670,28 +690,32 @@
   }
   H.aword = function (p) {
     var modo = elegir([['auto', 'Automático (recomendado)'], ['lugar', 'Cada bloque fijo en su lugar'], ['corrido', 'Texto seguido, para reescribir']]);
-    return desdePdf(p, 'Convertir a Word', [campo('Cómo armarlo', modo)], async function (C, U, d, pags, n, recorrer) {
-      var J = await pdfJs();
+    var ima = elegir([['leer', 'Leer el texto para editarlo'], ['foto', 'Dejarlas como imagen']]), cIma = campo('Páginas que son una imagen', ima); cIma.hidden = true;
+    return desdePdf(p, 'Convertir a Word', [campo('Cómo armarlo', modo), cIma], async function (C, U, d, pags, n, recorrer) {
+      var J = await pdfJs(), leidas = 0, falla = false;
       if (!await recorrer(async function (pg) {
-        var r = await C.analizar(pg, J, dibujarPara, aJpg); if (r.its.length || r.ts.length) return r;
-        var v = pg.getViewport({ scale: 1 }); return { w: v.width, h: v.height, img: await foto(pg, 2.5) };
+        var r = await C.analizar(pg, J, dibujarPara, aJpg), hay = r.its.length || r.ts.length; if (hay && !(r.grande && r.its.length < 8 && !r.ts.length)) return r; // pocas palabras sobre una foto de página entera: también es un escaneo
+        if (ima.value === 'leer') { try { var l = await leerImagen(pg, C, pg.pageNumber); if (l) { leidas++; return l; } } catch (e) { console.error(e); falla = true; } }
+        if (hay) return r; var v = pg.getViewport({ scale: 1 }); return { w: v.width, h: v.height, img: await foto(pg, 2.5) };
       })) return;
-      estado('Armando el Word…'); var im = pags.filter(function (x) { return x.img; }).length, ra = C.letrasRaras(pags), av = [];
-      if (im) av.push(im === 1 ? '1 página no tiene texto (es un escaneo o está en blanco): quedó como imagen.' : im + ' páginas no tienen texto (son escaneos o están en blanco): quedaron como imagen.');
-      if (ra.length) av.push('Usa letras que no vienen con Word (' + ra.slice(0, 4).join(', ') + (ra.length > 4 ? '…' : '') + '). Si no las tenés instaladas, Word las cambia por otras.');
-      await entregar(zip(C.docxDesde(pags, n, modo.value)), n + '.docx', OF + 'wordprocessingml.document', pags.length === 1 ? '1 página' : pags.length + ' páginas', av.join(' '));
-    });
+      estado('Armando el Word…'); var im = pags.filter(function (x) { return x.img; }).length, re = C.reemplazos(pags), ra = Object.keys(re), av = [], no = '';
+      if (leidas) av.push((leidas === 1 ? '1 página era una imagen: su texto ya se puede editar.' : leidas + ' páginas eran imágenes: su texto ya se puede editar.') + ' Revisá nombres, fechas y números.');
+      if (im) av.push((im === 1 ? '1 página quedó como imagen' : im + ' páginas quedaron como imagen') + (falla ? ': no se pudo cargar el lector de texto. Probá de nuevo con buena conexión o con el navegador actualizado.' : ima.value === 'leer' ? ': no se encontró texto para leer.' : '.'));
+      if (ra.length) no = 'Word no trae ' + (ra.length === 1 ? 'la letra ' : 'estas letras: ') + ra.slice(0, 3).map(function (x) { return x + (ra.length === 1 ? ': quedó en ' : ' → ') + re[x].f; }).join(', ') + (ra.length > 3 ? '…' : '') + (ra.length === 1 ? ', la más parecida, ajustada para ocupar el mismo lugar.' : '. Son las más parecidas, ajustadas para ocupar el mismo lugar.');
+      await entregar(zip(C.docxDesde(pags, n, modo.value)), n + '.docx', OF + 'wordprocessingml.document', pags.length === 1 ? '1 página' : pags.length + ' páginas', av.join(' '), no);
+    }, async function (d) { cIma.hidden = true; for (var i = 1; i <= Math.min(d.numPages, 40); i++) if (!await conTexto(await d.getPage(i))) { cIma.hidden = false; return; } });
   };
   H.aexcel = function (p) {
     var modo = elegir([['una', 'Todo junto en una hoja'], ['varias', 'Una hoja por página']]);
     return desdePdf(p, 'Convertir a Excel', [campo('Cómo ordenarlo', modo)], async function (C, U, d, pags, n, recorrer) {
-      if (!await recorrer(function (pg) { return C.renglones(pg, U, .38); })) return;
+      var leidas = 0, falla = false;
+      if (!await recorrer(async function (pg) { var r = await C.renglones(pg, U, .38); if (r.ls.length) return r; try { var l = await leerImagen(pg, C, pg.pageNumber, true); if (l) { leidas++; r.ls = C.armarRenglones(l.its, .38); } } catch (e) { console.error(e); falla = true; } return r; })) return;
       var con = pags.filter(function (x) { return x.ls.length; });
-      if (!con.length) throw { aviso: 'Este PDF no tiene texto: sus páginas son imágenes (por ejemplo, un escaneo). No hay datos para pasar a Excel.' };
+      if (!con.length) throw { aviso: falla ? 'Las páginas son imágenes y no se pudo cargar el lector de texto. Probá de nuevo con buena conexión o con el navegador actualizado.' : 'No se encontró texto en este PDF, así que no hay datos para pasar a Excel.' };
       var hojas = modo.value === 'una' ? [{ nombre: 'Datos', filas: C.filasJuntas(con.map(function (x) { return x.ls; })) }]
         : pags.map(function (x, i) { return { nombre: 'Página ' + (i + 1), filas: x.ls.length ? C.filasDe(x.ls) : [] }; });
       await entregar(zip(C.xlsxDesde(hojas, n)), n + '.xlsx', OF + 'spreadsheetml.sheet', hojas.length === 1 ? '1 hoja' : hojas.length + ' hojas',
-        'Revisá que cada dato haya quedado en su columna antes de usar la planilla.' + (con.length < pags.length ? ' Hay páginas sin texto que no se pudieron leer.' : ''));
+        'Revisá que cada dato haya quedado en su columna antes de usar la planilla.' + (leidas ? ' ' + (leidas === 1 ? '1 página era una imagen' : leidas + ' páginas eran imágenes') + ': controlá también los números.' : '') + (con.length < pags.length ? ' Hay páginas sin texto que no se pudieron leer.' : ''));
     });
   };
   H.apresentacion = function (p) {
@@ -898,7 +922,7 @@
   };
 
   H.firmar = function (p) {
-    var datos = null, v = null, firma = null, pos = { x: .55, y: .75 }, ancho = .3, prop = .4;
+    var datos = null, v = null, firma = null, pos = { x: .7, y: .8 }, ancho = .3, prop = .4, ang = 0; // pos: centro de la firma; ang: giro en grados, hacia la derecha
     var pad = el('canvas', { class: 'pad', width: 900, height: 320, role: 'img', 'aria-label': 'Espacio para dibujar tu firma' }), cx = pad.getContext('2d'), ult = null;
     var color = elegir([['#14307A', 'Azul'], ['#111111', 'Negro']]), b1 = el('div'), b2 = el('div', { hidden: true });
     cx.lineCap = cx.lineJoin = 'round';
@@ -912,7 +936,7 @@
       });
     });
     ['pointerup', 'pointercancel'].forEach(function (t) { pad.addEventListener(t, function () { if (ult) { ult = null; usar(pad); } }); });
-    function borrar() { cx.clearRect(0, 0, pad.width, pad.height); firma = null; mostrar(); limpiarSalida(); }
+    function borrar() { cx.clearRect(0, 0, pad.width, pad.height); firma = null; ang = 0; mostrar(); limpiarSalida(); }
 
     /* Recorta lo vacío y deja la firma con fondo transparente */
     function usar(c) {
@@ -960,7 +984,7 @@
           if (++fallas > 4) { parar('Se perdió la conexión. Cerrá este cuadro y probá de nuevo.'); return; }
         }
         if (reloj !== yo) return;
-        if (t) { cortar(); cx.clearRect(0, 0, pad.width, pad.height); var m = F.marco(t), k = Math.min(pad.width * .9 / m.w, pad.height * .86 / m.h, 6); cx.save(); cx.translate(pad.width / 2 - m.x * k, pad.height / 2 - m.y * k); F.pintar(pad, t, color.value, k); cx.restore(); estado(usar(pad) ? 'Firma recibida.' : 'La firma llegó vacía. Probá de nuevo.'); return; }
+        if (t) { cortar(); ang = 0; cx.clearRect(0, 0, pad.width, pad.height); var m = F.marco(t), k = Math.min(pad.width * .9 / m.w, pad.height * .86 / m.h, 6); cx.save(); cx.translate(pad.width / 2 - m.x * k, pad.height / 2 - m.y * k); F.pintar(pad, t, color.value, k); cx.restore(); estado(usar(pad) ? 'Firma recibida.' : 'La firma llegó vacía. Probá de nuevo.'); return; }
         if (Date.now() > vence) { parar('El código venció. Cerrá este cuadro y generá otro.'); return; }
         reloj = setTimeout(mirar, 2500);
       }
@@ -971,15 +995,19 @@
       el('div', { class: 'row chico' }, [el('button', { type: 'button', class: 'btn', text: 'Borrar', onclick: borrar }), el('button', { type: 'button', class: 'btn solo-pc', text: 'Firmar con el celular', onclick: conCelular }), el('label', { class: 'btn subir' }, [sub, 'Usar una foto']), el('label', { class: 'tinta' }, ['Tinta ', color])]), cel,
       el('h3', { class: 'paso', text: '2. El documento' }));
 
-    var hoja = el('div', { class: 'mesa' }), fondo = el('img', { alt: 'Página del documento' }), dibujo = el('img', { alt: '', draggable: 'false' }), esquina = el('span', { class: 'esquina' }), sello0 = el('div', { class: 'sello', role: 'group', 'aria-label': 'Tu firma. Movela con las flechas del teclado', tabindex: 0, hidden: true }, [dibujo, esquina]), cual = el('select'), tam = el('input', { type: 'range', min: 8, max: 80, value: 30 });
+    var hoja = el('div', { class: 'mesa' }), fondo = el('img', { alt: 'Página del documento' }), dibujo = el('img', { alt: '', draggable: 'false' }), esquina = el('span', { class: 'esquina' }), giro = el('span', { class: 'giro', 'aria-hidden': 'true', text: '↻' }), sello0 = el('div', { class: 'sello', role: 'group', 'aria-label': 'Tu firma. Movela con las flechas del teclado', tabindex: 0, hidden: true }, [dibujo, giro, esquina]), cual = el('select'), tam = el('input', { type: 'range', min: 8, max: 80, value: 30 }), incl = el('input', { type: 'range', min: -180, max: 180, value: 0 }), grados = el('span', { text: 'Girar la firma' });
     var todas = el('input', { type: 'checkbox' }), nom = nombre(''), b = el('button', { type: 'button', class: 'btn solid', text: 'Crear PDF firmado' });
     hoja.append(fondo, sello0);
     function mostrar() {
       sello0.hidden = !firma; b.disabled = !firma; if (!firma) return;
       if (dibujo.src !== firma) dibujo.src = firma;
-      var r = fondo.getBoundingClientRect(), alto = r.height ? ancho * prop * r.width / r.height : .1;
-      pos.x = Math.max(0, Math.min(1 - ancho, pos.x)); pos.y = Math.max(0, Math.min(Math.max(0, 1 - alto), pos.y));
-      sello0.style.cssText = 'left:' + pos.x * 100 + '%;top:' + pos.y * 100 + '%;width:' + ancho * 100 + '%';
+      var r = fondo.getBoundingClientRect(); if (!r.height) return;
+      var a = ang * Math.PI / 180, co = Math.abs(Math.cos(a)), se = Math.abs(Math.sin(a)), px = ancho * r.width, tope = Math.min(r.width / (co + prop * se), r.height / (se + prop * co)); // girada, tiene que seguir entrando en la hoja
+      if (px > tope) { px = tope; ancho = px / r.width; } var al = px * prop, mx = (px * co + al * se) / 2 / r.width, my = (px * se + al * co) / 2 / r.height;
+      pos.x = Math.max(mx, Math.min(1 - mx, pos.x)); pos.y = Math.max(my, Math.min(1 - my, pos.y));
+      sello0.style.cssText = 'left:' + (pos.x - ancho / 2) * 100 + '%;top:' + (pos.y * r.height - al / 2) / r.height * 100 + '%;width:' + ancho * 100 + '%;transform:rotate(' + ang + 'deg)';
+      var gx = pos.x * r.width + Math.sin(a) * (al / 2 + 30), gy = pos.y * r.height - Math.cos(a) * (al / 2 + 30); giro.classList.toggle('abajo', gx < 14 || gy < 14 || gx > r.width - 14 || gy > r.height - 14);
+      tam.value = ancho * 100; incl.value = ang; grados.textContent = 'Girar la firma' + (ang ? ': ' + ang + '°' : '');
     }
     var arr = null;
     sello0.addEventListener('pointerdown', function (e) { e.preventDefault(); sello0.focus(); sello0.setPointerCapture(e.pointerId); var r = fondo.getBoundingClientRect(); arr = { x: e.clientX - pos.x * r.width, y: e.clientY - pos.y * r.height }; });
@@ -987,9 +1015,15 @@
     ['pointerup', 'pointercancel'].forEach(function (t) { sello0.addEventListener(t, function () { arr = null; limpiarSalida(); }); });
     sello0.addEventListener('keydown', function (e) { var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d) return; e.preventDefault(); pos.x += d[0] * .01; pos.y += d[1] * .01; mostrar(); limpiarSalida(); });
     var agr = null;
-    esquina.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); esquina.setPointerCapture(e.pointerId); agr = e.clientX - ancho * fondo.getBoundingClientRect().width; });
-    esquina.addEventListener('pointermove', function (e) { if (agr === null) return; e.stopPropagation(); ancho = Math.max(.08, Math.min(.8, 1 - pos.x, (e.clientX - agr) / fondo.getBoundingClientRect().width)); tam.value = ancho * 100; mostrar(); });
+    esquina.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); esquina.setPointerCapture(e.pointerId); agr = 1; });
+    esquina.addEventListener('pointermove', function (e) { if (agr === null) return; e.stopPropagation(); var r = fondo.getBoundingClientRect(); ancho = Math.max(.08, Math.min(.8, Math.hypot(e.clientX - r.left - pos.x * r.width, e.clientY - r.top - pos.y * r.height) * 2 / Math.hypot(1, prop) / r.width)); mostrar(); });
     ['pointerup', 'pointercancel'].forEach(function (t) { esquina.addEventListener(t, function () { agr = null; limpiarSalida(); }); });
+    function girar(g) { g = Math.round(g); g = ((g + 180) % 360 + 360) % 360 - 180; var q = Math.round(g / 90) * 90; ang = Math.abs(g - q) < 4 ? q : g; if (ang === -180) ang = 180; mostrar(); limpiarSalida(); }
+    var gira = false;
+    giro.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); giro.setPointerCapture(e.pointerId); gira = giro.classList.contains('abajo') ? 180 : 0; });
+    giro.addEventListener('pointermove', function (e) { if (gira === false) return; e.stopPropagation(); var r = fondo.getBoundingClientRect(), ab = gira; girar(Math.atan2(e.clientX - r.left - pos.x * r.width, pos.y * r.height - e.clientY + r.top) * 180 / Math.PI + ab); });
+    ['pointerup', 'pointercancel'].forEach(function (t) { giro.addEventListener(t, function (e) { e.stopPropagation(); gira = false; }); });
+    incl.oninput = function () { girar(+incl.value); };
     tam.oninput = function () { ancho = tam.value / 100; mostrar(); limpiarSalida(); };
     async function verPagina() {
       var d = v, n = +cual.value, pg = await d.getPage(n), vp = pg.getViewport({ scale: 1 }), c = await dibujar(pg, Math.min(2, 1100 / vp.width)); if (d !== v || n !== +cual.value) return;
@@ -1003,7 +1037,8 @@
       b2.hidden = false; await verPagina(); estado(firma ? '' : 'Falta tu firma: dibujala arriba.');
     });
     p.append(b2);
-    b2.append(el('h3', { class: 'paso', text: '3. Ubicala' }), el('p', { class: 'cuenta', text: 'Arrastrá el recuadro hasta el lugar de la firma. Con la esquina lo agrandás o lo achicás.' }), el('div', { class: 'campos' }, [campo('Página', cual), campo('Tamaño de la firma', tam)]), hoja,
+    b2.append(el('h3', { class: 'paso', text: '3. Ubicala' }), el('p', { class: 'cuenta', text: 'Arrastrá el recuadro hasta el lugar de la firma. Con la esquina lo agrandás o lo achicás, y con la flecha redonda la girás.' }), el('div', { class: 'campos' }, [campo('Página', cual), campo('Tamaño de la firma', tam), el('label', { class: 'campo' }, [grados, incl])]),
+      el('div', { class: 'row chico giros' }, [el('button', { type: 'button', class: 'btn', text: 'Girar 90°', onclick: function () { if (firma) girar(ang + 90); } }), el('button', { type: 'button', class: 'btn', text: 'Enderezar', onclick: function () { girar(0); } })]), hoja,
       el('label', { class: 'tilde' }, [todas, 'Repetirla en todas las páginas']), el('div', { class: 'campos' }, [campo('Nombre del archivo', nom)]), b,
       el('p', { class: 'cuenta', text: 'Es la imagen de tu firma, no una firma electrónica avanzada. Mirá la diferencia en las preguntas de abajo.' }));
     b.onclick = function () {
@@ -1011,9 +1046,9 @@
         estado('Firmando…'); var L = await pdfLib(), doc = await L.PDFDocument.load(datos, { updateMetadata: false }), im = await doc.embedPng(firma), n = limpiarNombre(nom.value, 'firmado');
         var ps = todas.checked ? doc.getPageIndices() : [+cual.value - 1];
         for (var i = 0; i < ps.length; i++) {
-          var vp = (await v.getPage(ps[i] + 1)).getViewport({ scale: 1 }), w = ancho * vp.width, h = w * prop, x = pos.x * vp.width, y = Math.min(pos.y * vp.height, vp.height - h);
-          var q = vp.convertToPdfPoint(x, y + h); // esquina de abajo a la izquierda, tal como se ve
-          doc.getPage(ps[i]).drawImage(im, { x: q[0], y: q[1], width: w, height: h, rotate: L.degrees(vp.rotation) });
+          var vp = (await v.getPage(ps[i] + 1)).getViewport({ scale: 1 }), w = ancho * vp.width, h = w * prop, a = ang * Math.PI / 180, co = Math.cos(a), se = Math.sin(a);
+          var q = vp.convertToPdfPoint(pos.x * vp.width - w / 2 * co - h / 2 * se, pos.y * vp.height - w / 2 * se + h / 2 * co); // esquina de abajo a la izquierda, ya girada alrededor del centro
+          doc.getPage(ps[i]).drawImage(im, { x: q[0], y: q[1], width: w, height: h, rotate: L.degrees(vp.rotation - ang) });
         }
         doc.setTitle(n); var d = await doc.save(); if (!vale()) return;
         await entregar([d], n + '.pdf', 'application/pdf', ps.length === 1 ? 'Firma en la página ' + (ps[0] + 1) : 'Firma en ' + ps.length + ' páginas');

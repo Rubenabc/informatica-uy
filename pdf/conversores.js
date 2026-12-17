@@ -595,21 +595,22 @@
     var n = String(r || '').replace(/^[A-Z]{6}\+/, '').replace(/[-,_](?=[A-Z]?[a-z]*(bold|italic|oblique|regular|light|medium|black|semi|extra|thin|roman|book|heavy|condensed)).*$/i, '').replace(/(PS)?MT$/, '').replace(/(Bold|Italic|Oblique|Regular)+$/, '').replace(/PS$/, '');
     var k = n.toLowerCase().replace(/[^a-z0-9]/g, '');
     if (!k || /^(g_d|f\d|tt\d|cidfont|type3|c\d_)/.test(k)) return /serif/.test(generica) && !/sans/.test(generica) ? 'Times New Roman' : /mono/.test(generica) ? 'Courier New' : 'Arial';
-    return COMUNES[k] || n.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[-_]+/g, ' ').trim();
+    return COMUNES[k] || n.replace(/^DejaVu/, 'Dejavu').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^Dejavu/, 'DejaVu').replace(/[-_]+/g, ' ').trim();
   }
+  function clase(r, gen) { return /mono|courier|consol|code/i.test(r) || /mono/.test(gen) ? 'm' : /sans|gothic|grotes|roboto|lato|poppins|inter\b|nunito|raleway|oswald|ubuntu/i.test(r) ? 'a' : /serif|roman|garamond|playfair|merriweather|lora|baskerville|bodoni|didot|caslon|palatino|century|bookman|minion/i.test(r) || (/serif/.test(gen) && !/sans/.test(gen)) ? 's' : 'a'; }
   async function leerTextos(pag, Util) {
     await pag.getOperatorList(); // deja disponibles los nombres de las letras
     var vp = pag.getViewport({ scale: 1 }), tc = await pag.getTextContent(), its = [], fam = {};
     function info(n) {
       if (fam[n]) return fam[n]; var r = '', o = null; try { o = pag.commonObjs.get(n); r = o.name || ''; } catch (e) { /* sin nombre */ }
-      return fam[n] = { b: !!(o && (o.bold || o.black)) || /bold|black|heavy|semibold|demi|-b\b|,b/i.test(r), i: !!(o && o.italic) || /italic|oblique/i.test(r), f: nombreLetra(r, (tc.styles[n] || {}).fontFamily || '') };
+      return fam[n] = { b: !!(o && (o.bold || o.black)) || /bold|black|heavy|semibold|demi|-b\b|,b/i.test(r), i: !!(o && o.italic) || /italic|oblique/i.test(r), f: nombreLetra(r, (tc.styles[n] || {}).fontFamily || ''), cl: clase(r, (tc.styles[n] || {}).fontFamily || '') };
     }
     tc.items.forEach(function (it) {
       if (!it.str || !it.str.trim()) return;
       var m = Util.transform(vp.transform, it.transform), t = Math.hypot(m[2], m[3]), i = info(it.fontName);
       if (Math.abs(m[1]) > Math.abs(m[0])) return; // texto vertical
       var simb = /symbol|wingdings|dingbats/i.test(i.f), tx = it.str.replace(/[\ue000-\uf8ff]/g, function (c) { return VINETA[c] || '•'; });
-      its.push({ s: tx, x: m[4], y: m[5], w: it.width, t: t, b: i.b, i: i.i, f: simb ? 'Arial' : i.f, c: '000000', u: false });
+      its.push({ s: tx, x: m[4], y: m[5], w: it.width, t: t, b: i.b, i: i.i, f: simb ? 'Arial' : i.f, c: '000000', u: false, cl: i.cl });
     });
     return its;
   }
@@ -628,7 +629,7 @@
         else if (hueco > l.t * .4 && s.r.length === 1 && /^\s*([•●▪■◦○‣·–▸►✓○-]|\(?\w{1,3}[.)])\s*$/.test(s.r[0].s)) { s.r[0].s = s.r[0].s.trim() + '\t'; s.tab = i.x; }
         else if (hueco > l.t * .14 && !/\s$/.test(s.r[s.r.length - 1].s) && !/^\s/.test(i.s)) s.r[s.r.length - 1].s += ' ';
         var u = s.r[s.r.length - 1];
-        if (u && u.b === i.b && u.i === i.i && u.f === i.f && u.c === i.c && u.u === i.u && Math.abs(u.t - i.t) < .4) u.s += i.s; else s.r.push({ s: i.s, b: i.b, i: i.i, f: i.f, t: i.t, c: i.c, u: i.u });
+        if (u && u.b === i.b && u.i === i.i && u.f === i.f && u.c === i.c && u.u === i.u && u.e === i.e && Math.abs(u.t - i.t) < .4) u.s += i.s; else s.r.push({ s: i.s, b: i.b, i: i.i, f: i.f, t: i.t, c: i.c, u: i.u, e: i.e });
         if (i.t > s.t) { s.t = i.t; s.y = i.y; } // dos columnas pueden tener renglones a distinta altura
         s.x2 = Math.max(s.x2, i.x + i.w);
       });
@@ -753,6 +754,120 @@
     return cache[k] = { f: f, si: new Set(f.getCharacterSet()), base: (1.2 - al) / 2 + me.ascent / u }; // base: del borde de arriba a la línea del texto, con interlineado 1.2
   }
 
+  /* ---- Letras que Word no trae: se cambian por la más parecida que sí trae, estirada o angostada para ocupar lo mismo ---- */
+
+  // Ancho de cada letra (normal y negrita), en hexadecimal, en 1/200 del tamaño
+  var LETRAS = ' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~áéíóúüñÁÉÍÓÚÜÑ¿¡°ºª–—“”‘’…•€';
+  var ANCHOS = { 'Arial': ['3838476f6fb2852643434e75384338386f6f6f6f6f6f6f6f6f6f38387575756fcb85859090857a9c903864856fa7909c859c90857a9085bd85857a3838385e6f436f6f646f6f386f6f2c2c642ca76f6f6f6f4364386f6490646464433443756f6f386f6f6f6f8585389c9090907a4350494a6fc843432c2cc8466f', '38435f6f6fb2903043434e75384338386f6f6f6f6f6f6f6f6f6f43437575757ac390909090857a9c90386f907aa7909c859c90857a9085bd85857a433843756f436f7a6f7a6f437a7a38386f38b27a7a7a7a4e6f437a6f9c6f6f644e384e756f6f387a7a7a7a9085389c9090907a4350494a6fc864643838c8466f'], 'Calibri': ['2d415064658f882c3d3d6464323d324d6565656565656565656536366464645db3746d6b7b625c7e7d32406854ab818467876d5c618071b268615e3d4d3d64643a60695569643d5e692e305b2ea069696969464e43695a8f575b4f3f5c3f6460642e69696969746232848080815d4144545064b5545432328a6465', '2d41586465928d2f3e3e6464343d35566565656565656565656537376464645db479706a7e625c7f7e35426d55af84876a89715f638376b56e686041564164643c636b546b653f5f6b31336031a36b6c6b6b4750456b5f955c5f4f455f45646365316c6b6b6b796235878383845d4144575364b5575734348e6465'], 'Times New Roman': ['3243526464a79c24434364713243323864646464646464646464383871717159b8908585907a6f9090434e907ab290906f90856f7a9090bd90907a4338435e64435964596459436464383864389c64646464434e386464906464596028606c59593864646464907a43909090905943503e3764c859594343c84664', '32436f6464c8a738434364723243323864646464646464646464434372727264ba90859090857a9c9c4e649c85bd909c7a9c906f859090c8909085433843746443646f596f5943646f38436f38a76f646f6f594e436f64906464594f2c4f68645938646f6f6f90854e9c909090644350423c64c864644343c84664'], 'Cambria': ['2c394f7c65b2892f4c4c556f2942296267485e5c625f5e5e616035356f6f6f54b17874687d6c666c8b453d7e64b28b786b787b5b6f8978b2726f654662466f4a1e5e685468583f5c6f37336936a3706068644f4e416d5e906160564d3f4d8e5e5837606d6d70786c457889898b54394b565364c84b4b2c2c96597e', '2c43547c6dc3943252525b762e3e2e656b5c65666f686c636f6b38387676765ab8837f6e85706b75904844886ca989817781805f758b7ec07b756f4a654a764a2569725a72674366783e3b763eb2796a73705b59497a689c69685d4f404f7669673e6a7a7a79837048818b8b895a434c575464c850502f2f9a5980'], 'Georgia': ['304252817aa38e2b4b4b5e81364b365e7b56706e716a716477713e3e81818160ba86838096837891a34e688b79b999957a958c707c9785c38e7b784b5e4b81816465705b73614166743b3a6b39b0766c7270525645736393656259564b568165613b6c73737686834e95979799604254646481ab52522d2da14f80', '334b668d80b0a0365959608d424c425e8c627d7d8278826f878249498d8d8d6ec198978fa79086a1b75977a389cda8a48ca49f8289a798e1a2928a595e598d8d6477816a85724f738847457e45cb8a7f848268674f8771ad767069644e648d7772477f87878a989059a4a7a7a86e4b546e6e8dba68683636bc588f'], 'Verdana': ['40505ca87fbe9c374e4e64a8404840437f7f7f7f7f7f7f7f7f7f4343a8a8a86ac889898c9a7e739b963b3b836fad969d799d8b7f7a9289c6897a894e434ea864647b7f6e7f7b467f7f38387438c37f7a7f7f52684e7f76a47676697f437fa87b7b387a7f7f7f897e3b9d9292966a50645e5e64c868684040c8767f', '465b68a88bc8ae3d5b5b69a84c534c498b8b8b8b8b8b8b8b8b8b5050a8a8a874c89b9893a68989a4a74a4a9b7fc7a7aa93aa9a9088a29bdd9a91915b495ba86464878f778f88578f8e45458545d08e898f8f6377608e82b98182748e498ea8878845898e8e8e9b894aaaa2a2a7745b64717164c883834c4cc8808b'] };
+  function anchoEn(f, b, s) { var t = ANCHOS[f][b ? 1 : 0], r = 0; Array.from(s).forEach(function (c) { var i = LETRAS.indexOf(c); if (i < 0) i = LETRAS.indexOf('n'); r += parseInt(t.substr(i * 2, 2), 16) / 200; }); return r; }
+  var PARECIDAS = { dejavuserif: 'Georgia', bitstreamveraserif: 'Georgia', dejavusans: 'Verdana', bitstreamverasans: 'Verdana', dejavusansmono: 'Courier New' };
+  /* med: {letra: {cl: 's' con remate | 'a' sin remate | 'm' ancho fijo, r: [ancho real por tamaño, texto], b: [ídem negrita]}} */
+  function reemplazos(pags) {
+    var si = new Set(Object.keys(COMUNES).map(function (k) { return COMUNES[k]; })), j = {}, sal = {};
+    pags.forEach(function (p) { Object.keys(p.med || {}).forEach(function (f) { if (si.has(f)) return; var m = p.med[f], o = j[f] = j[f] || { cl: m.cl, r: [0, ''], b: [0, ''] }; ['r', 'b'].forEach(function (z) { if (o[z][1].length < 4000) { o[z][0] += m[z][0]; o[z][1] += m[z][1]; } }); }); });
+    Object.keys(j).forEach(function (f) {
+      var m = j[f], k = f.toLowerCase().replace(/[^a-z]/g, ''), fijo = PARECIDAS[k] || (m.cl === 'm' ? 'Courier New' : '');
+      function e(n, z) { if (!ANCHOS[n] || !m[z][1]) return 1; return m[z][0] / anchoEn(n, z === 'b', m[z][1]); }
+      var prin = m.r[1].length >= m.b[1].length ? 'r' : 'b', n = fijo || (m.cl === 's' ? ['Cambria', 'Georgia', 'Times New Roman'] : ['Calibri', 'Arial', 'Verdana']).sort(function (a, b) { return Math.abs(Math.log(e(a, prin))) - Math.abs(Math.log(e(b, prin))); })[0];
+      function pc(x) { x = Math.round(x * 100); return x < 70 || x > 135 ? 100 : x; }
+      sal[f] = { f: n, r: pc(e(n, 'r')), b: pc(e(n, 'b')) };
+    });
+    return sal;
+  }
+
+  /* ---- Páginas que son una imagen: con lo que devuelve el lector de texto, cada renglón vuelve a ser texto y se borra de la imagen ---- */
+
+  /* Copia de la página para el lector: sin las rayas de las tablas y con el papel parejo */
+  function paraLeer(c) {
+    var W = c.width, A = c.height, o = document.createElement('canvas'); o.width = W; o.height = A; var g = o.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0);
+    var D = g.getImageData(0, 0, W, A), d = D.data, B = 32, cw = Math.ceil(W / B), ch = Math.ceil(A / B), pap = new Float32Array(cw * ch), l = new Uint8ClampedArray(W * A), osc = new Uint8Array(W * A), ray = new Uint8Array(W * A), x, y, i, q;
+    for (y = 0; y < A; y++) for (x = 0; x < W; x++) { i = y * W + x; l[i] = d[i * 4] * .3 + d[i * 4 + 1] * .59 + d[i * 4 + 2] * .11; q = ((y / B) | 0) * cw + ((x / B) | 0); if (l[i] > pap[q]) pap[q] = l[i]; }
+    for (y = 0; y < A; y++) for (x = 0; x < W; x++) { i = y * W + x; if (l[i] < pap[((y / B) | 0) * cw + ((x / B) | 0)] * .78) osc[i] = 1; }
+    var largo = Math.max(60, Math.round(Math.max(W, A) / 32)), fino = Math.max(5, Math.round(Math.max(W, A) / 320));
+    function buscar(n, m, paso, cruz) { // recorre n líneas de m puntos
+      for (var a = 0; a < n; a++) for (var b = 0; b < m;) {
+        var p = a * cruz + b * paso; if (!osc[p]) { b++; continue; } var e = b; while (e < m && osc[a * cruz + e * paso]) e++;
+        if (e - b >= largo) for (var z = b; z < e; z++) { var r = a, s = a; while (r > 0 && a - r <= fino && osc[(r - 1) * cruz + z * paso]) r--; while (s < n - 1 && s - a <= fino && osc[(s + 1) * cruz + z * paso]) s++; if (s - r < fino) { for (var t = Math.max(0, r - 1); t <= Math.min(n - 1, s + 1); t++) ray[t * cruz + z * paso] = 1; } }
+        b = e;
+      }
+    }
+    buscar(A, W, 1, W); buscar(W, A, W, 1);
+    // Papel parejo: se compensan las sombras y el gris del escaneo. Una zona oscura de verdad (un título sobre azul) queda oscura
+    var piso = medio(Array.from(pap)) * .6, su = new Float32Array(cw * ch);
+    for (y = 0; y < ch; y++) for (x = 0; x < cw; x++) { var sm = 0, n = 0; for (var v = -1; v <= 1; v++) for (var u = -1; u <= 1; u++) if (pap[(y + v) * cw + x + u] !== undefined && x + u >= 0 && x + u < cw) { sm += Math.max(piso, pap[(y + v) * cw + x + u]); n++; } su[y * cw + x] = sm / n; }
+    for (y = 0; y < A; y++) {
+      var fy = Math.max(0, Math.min(ch - 1.001, y / B - .5)), y0 = fy | 0, ky = fy - y0, y1 = Math.min(ch - 1, y0 + 1);
+      for (x = 0; x < W; x++) {
+        var fx = Math.max(0, Math.min(cw - 1.001, x / B - .5)), x0 = fx | 0, kx = fx - x0, x1 = Math.min(cw - 1, x0 + 1), pa = (su[y0 * cw + x0] * (1 - kx) + su[y0 * cw + x1] * kx) * (1 - ky) + (su[y1 * cw + x0] * (1 - kx) + su[y1 * cw + x1] * kx) * ky;
+        i = y * W + x; d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = ray[i] ? 255 : Math.max(0, Math.min(255, (l[i] / pa - .25) / .6 * 255));
+      }
+    }
+    g.putImageData(D, 0, 0); return o;
+  }
+  function medio(l) { l.sort(function (a, b) { return a - b; }); return l.length ? l[l.length >> 1] : 255; }
+  async function reconocer(c, w, h, lineas, aBytes, todo) { // todo: acepta también lo que el lector leyó con dudas (para Excel y texto, donde no queda la imagen atrás)
+    var W = c.width, A = c.height, k = W / w, g = c.getContext('2d', { willReadFrequently: true }), D = g.getImageData(0, 0, W, A), d = D.data, segs = [], fams = [['a', 'Arial'], ['s', 'Times New Roman'], ['c', 'Calibri']];
+    await Promise.all(fams.map(function (f) { return usarLetra(f[0]); }));
+    lineas.forEach(function (l) {
+      var u = null, alto = l.bbox.y1 - l.bbox.y0;
+      l.words.forEach(function (p) {
+        var t = p.text.trim().replace(/gii(?=[eé])/g, 'gü').replace(/GII(?=[EÉ])/g, 'GÜ'), q = p.bbox, cf = t === p.text.trim() ? p.confidence : 80; if (!t || (cf < (todo ? 15 : 60) && !(todo && /^\p{L}{4,}$/u.test(t))) || q.x1 - q.x0 < 2 || (!/[\p{L}\p{N}]/u.test(t) && (!u || t.length > 2))) { u = null; return; }
+        if (u && q.x0 - u.x2 < alto * 1.1) { u.s += ' ' + t; u.x2 = q.x1; u.y = Math.min(u.y, q.y0); u.y2 = Math.max(u.y2, q.y1); u.n++; u.cf += cf; } else segs.push(u = { s: t, x: q.x0, x2: q.x1, y: q.y0, y2: q.y1, n: 1, cf: cf });
+      });
+    });
+    var lz = document.createElement('canvas'), gl = lz.getContext('2d', { willReadFrequently: true }), votos = { a: 0, s: 0, c: 0 };
+    segs = segs.filter(function (s) {
+      if (!todo && (s.cf / s.n < 70 || (s.s.replace(/[^\p{L}\p{N}]/gu, '').length < 2 && s.cf / s.n < 90))) return false;
+      // El fondo es el color que rodea al texto; lo que se aparta del fondo es tinta
+      var a = Math.max(0, s.x - 2), b = Math.max(0, s.y - 2), x2 = Math.min(W - 1, s.x2 + 2), y2 = Math.min(A - 1, s.y2 + 2), R = [[], [], []], x, y, i, j;
+      for (x = a; x <= x2; x++) [b, y2].forEach(function (y) { i = (y * W + x) * 4; R[0].push(d[i]); R[1].push(d[i + 1]); R[2].push(d[i + 2]); });
+      var F = R.map(medio), an = x2 - a + 1, al = y2 - b + 1, m = new Float32Array(an * al), mx = 0;
+      for (y = 0; y < al; y++) for (x = 0; x < an; x++) { i = ((y + b) * W + x + a) * 4; j = Math.abs(d[i] - F[0]) + Math.abs(d[i + 1] - F[1]) + Math.abs(d[i + 2] - F[2]); m[y * an + x] = j; if (j > mx) mx = j; }
+      if (mx < 60) return false;
+      var lim = mx * .75, n = 0, S = [0, 0, 0], Q = [0, 0, 0], bx = an, by = al, bx2 = -1, by2 = -1;
+      for (y = 0; y < al; y++) for (x = 0; x < an; x++) {
+        var v = m[y * an + x] = Math.min(1, m[y * an + x] / lim); if (v > .4) { if (x < bx) bx = x; if (x > bx2) bx2 = x; if (y < by) by = y; if (y > by2) by2 = y; }
+        if (v === 1) { i = ((y + b) * W + x + a) * 4; n++; for (j = 0; j < 3; j++) { S[j] += d[i + j]; Q[j] += d[i + j] * d[i + j]; } }
+      }
+      if (!n || by2 - by < 4) return false;
+      S = S.map(function (v) { return v / n; }); if (Q.some(function (v, j) { return Math.sqrt(Math.max(0, v / n - S[j] * S[j])) > 48; })) return false; // letras de varios colores: es un logo
+      s.c = Math.max.apply(null, S) < 48 ? '000000' : Math.min.apply(null, S) > 240 ? 'FFFFFF' : S.map(function (v) { return Math.round(v).toString(16).padStart(2, '0'); }).join('').toUpperCase();
+      s.bx = a + bx; s.bw = bx2 - bx + 1; s.by = b + by; s.bh = by2 - by + 1; s.cand = {};
+      // Se dibuja el mismo texto con cada letra y se elige la que más se parece
+      var H = Math.min(40, s.bh), L = Math.min(900, Math.round(s.bw * H / s.bh)); if (L < 2) return false;
+      fams.forEach(function (f) {
+        [400, 700].forEach(function (ng) {
+          gl.font = ng + ' 100px UY-' + f[0]; var me = gl.measureText(s.s), at = me.actualBoundingBoxAscent + me.actualBoundingBoxDescent, aw = me.actualBoundingBoxLeft + me.actualBoundingBoxRight; if (!at || !aw) return;
+          lz.width = L; lz.height = H; gl.font = ng + ' 100px UY-' + f[0]; gl.setTransform(L / aw, 0, 0, H / at, 0, 0); gl.fillText(s.s, me.actualBoundingBoxLeft, me.actualBoundingBoxAscent);
+          var z = gl.getImageData(0, 0, L, H).data, er = 0, t = s.bh / at * 100; gl.setTransform(1, 0, 0, 1, 0, 0);
+          for (var y = 0; y < H; y++) for (var x = 0; x < L; x++) er += Math.abs(z[(y * L + x) * 4 + 3] / 255 - m[(by + Math.min(s.bh - 1, ((y + .5) * s.bh / H) | 0)) * an + bx + Math.min(s.bw - 1, ((x + .5) * s.bw / L) | 0)]);
+          er = er / (L * H) * (1 + Math.abs(Math.log(s.bw / (aw * t / 100))) * .8); var o = s.cand[f[0]]; if (!o || er < o.er) s.cand[f[0]] = { er: er, b: ng === 700, t: t / k, des: me.actualBoundingBoxDescent / 100, iz: me.actualBoundingBoxLeft / 100, av: me.width / 100, raz: s.bw / aw * 100 };
+        });
+        if (s.cand[f[0]]) votos[f[0]] += s.cand[f[0]].er * s.s.length;
+      });
+      return Object.keys(s.cand).length === 3;
+    });
+    if (!segs.length) return null;
+    var gana = ['a', 's', 'c'].sort(function (a, b) { return votos[a] - votos[b]; })[0];
+    segs.forEach(function (s) { var f = gana; ['a', 's', 'c'].forEach(function (z) { if (s.cand[z].er < s.cand[f].er * (f === gana ? .85 : 1)) f = z; }); s.f = f; Object.assign(s, s.cand[f]); });
+    // Tamaños casi iguales son el mismo tamaño
+    segs.slice().sort(function (a, b) { return a.t - b.t; }).reduce(function (gr, s) { var u = gr[gr.length - 1]; if (u && s.t < u[0].t * 1.1) u.push(s); else gr.push([s]); return gr; }, []).forEach(function (u) { var n = 0, t = u.reduce(function (a, s) { n += s.s.length; return a + s.t * s.s.length; }, 0) / n; u.forEach(function (s) { s.tf = Math.max(4, Math.round(t * 2) / 2); }); });
+    var its = segs.map(function (s) {
+      var e = s.raz / k / s.tf; // ancho real sobre el ancho normal de esa letra
+      return { s: s.s, x: s.bx / k + s.iz * s.tf * e, y: (s.by + s.bh) / k - s.des * s.t, w: s.av * s.tf * e, t: s.tf, b: s.b, i: false, f: fams.find(function (f) { return f[0] === s.f; })[1], c: s.c, u: false, e: Math.max(60, Math.min(150, Math.round(e * 100))) };
+    });
+    // Se tapa cada texto con el color que tiene arriba y abajo, por tramos
+    segs.forEach(function (s) {
+      var m = Math.max(2, Math.round(s.bh * .06)), a = Math.max(0, s.bx - m), b = Math.max(0, s.by - m), x2 = Math.min(W, s.bx + s.bw + m), y2 = Math.min(A, s.by + s.bh + m), paso = Math.max(8, s.bh * 2 | 0);
+      for (var x0 = a; x0 < x2; x0 += paso) {
+        var x1 = Math.min(x2, x0 + paso), bor = [Math.max(0, b - 1), Math.min(A - 1, y2)].map(function (y) { var R = [[], [], []]; for (var x = x0; x < x1; x++) { var i = (y * W + x) * 4; R[0].push(d[i]); R[1].push(d[i + 1]); R[2].push(d[i + 2]); } return R.map(medio); });
+        for (var y = b; y < y2; y++) { var q = (y - b) / Math.max(1, y2 - b); for (var x = x0; x < x1; x++) { var i = (y * W + x) * 4; for (var j = 0; j < 3; j++) d[i + j] = bor[0][j] * (1 - q) + bor[1][j] * q; } }
+      }
+    });
+    g.putImageData(D, 0, 0);
+    return { w: w, h: h, its: its, ls: armarRenglones(its), ts: [], dibs: [], fotos: [{ x: 0, y: 0, w: w, h: h, d: await aBytes(c, 'image/jpeg', .88) }], leida: true };
+  }
+
   /* dib(pag, sinTexto) → canvas. Devuelve textos con color, tablas, imágenes y dibujos por separado */
   async function analizar(pag, J, dib, aBytes) {
     var vp = pag.getViewport({ scale: 1 }), its = await leerTextos(pag, J.Util), G = geometria(await pag.getOperatorList(), J.OPS, J.Util, vp);
@@ -767,6 +882,7 @@
     var area = vp.width * vp.height, escaneo = its.length > 5 && invis > its.length * .8; // escaneo con texto reconocido
     if (!escaneo) its = its.filter(function (t) { return !t.inv; });
 
+    var med = {}; its.forEach(function (i) { var m = med[i.f] = med[i.f] || { cl: i.cl, r: [0, ''], b: [0, ''] }, z = m[i.b ? 'b' : 'r']; z[0] += i.w / i.t; z[1] += i.s; });
     function borrar(x, y, x2, y2) { var a = Math.floor(x * k + .01), b = Math.floor(y * k + .01); gS.clearRect(a, b, Math.ceil(x2 * k - .01) - a, Math.ceil(y2 * k - .01) - b); }
     // Imágenes: se recortan de la página ya dibujada, así salen con sus transparencias y recortes
     var ims = []; G.im.filter(function (q) { return (q.x2 - q.x) * (q.y2 - q.y) < area * .6; }).sort(function (a, b) { return (b.x2 - b.x) * (b.y2 - b.y) - (a.x2 - a.x) * (a.y2 - a.y); }).forEach(function (q) {
@@ -823,7 +939,7 @@
       }; })(cj[n])));
     }
     cS.width = cS.height = 0;
-    return { w: vp.width, h: vp.height, its: its, ls: armarRenglones(its), ts: ts, fotos: fotos, dibs: dibs, escaneo: escaneo };
+    return { w: vp.width, h: vp.height, its: its, ls: armarRenglones(its), ts: ts, fotos: fotos, dibs: dibs, escaneo: escaneo, med: med, grande: !escaneo && G.im.some(function (q) { return (q.x2 - q.x) * (q.y2 - q.y) > area * .6; }) };
   }
 
   /* Junta renglones en bloques que se leen seguidos */
@@ -876,18 +992,18 @@
   /* pags: lo que devuelve analizar(), o {w, h, img} cuando la página es solo una imagen.
      modo: 'lugar' (cada bloque en su sitio), 'corrido' (texto seguido) o 'auto' (según tenga columnas) */
   function docxDesde(pags, titulo, modo) {
-    var tw = function (p) { return Math.round(p * 20); }, emu = function (p) { return Math.round(p * 12700); }, med = [], rel = [['styles', 'styles.xml']], nid = 0;
+    var tw = function (p) { return Math.round(p * 20); }, emu = function (p) { return Math.round(p * 12700); }, med = [], rel = [['styles', 'styles.xml']], nid = 0, rem = reemplazos(pags);
     function foto(d, png) { var n = med.length + 1, ext = png ? 'png' : 'jpg'; med.push(arch('word/media/image' + n + '.' + ext, d)); rel.push(['image', 'media/image' + n + '.' + ext]); return 'rId' + rel.length; }
     function grafico(id, cx, cy) { return '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="' + nid + '" name="Imagen ' + nid + '"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="' + id + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic>'; }
     function anclado(x, y, w, h, dentro, detras, rv) {
       nid++; return '<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="' + (nid + (detras ? 0 : 100000)) + '" behindDoc="' + (detras ? 1 : 0) + '" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>' + emu(x) + '</wp:posOffset></wp:positionH><wp:positionV relativeFrom="' + (rv || 'page') + '"><wp:posOffset>' + emu(y) + '</wp:posOffset></wp:positionV><wp:extent cx="' + Math.max(1, emu(w)) + '" cy="' + Math.max(1, emu(h)) + '"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="' + nid + '" name="Objeto ' + nid + '"/><wp:cNvGraphicFramePr/>' + dentro() + '</wp:anchor></w:drawing></w:r>';
     }
     function fotoEn(f, detras, rv, y) { return anclado(f.x, y === undefined ? f.y : y, f.w, f.h, function () { return grafico(foto(f.d, f.png), emu(f.w), emu(f.h)); }, detras, rv); }
-    function tramos(rs) { return rs.map(function (r) { return '<w:r><w:rPr><w:rFonts w:ascii="' + esc(r.f) + '" w:hAnsi="' + esc(r.f) + '" w:eastAsia="' + esc(r.f) + '" w:cs="' + esc(r.f) + '"/>' + (r.b ? '<w:b/>' : '') + (r.i ? '<w:i/>' : '') + '<w:color w:val="' + (r.c || '000000') + '"/><w:sz w:val="' + Math.max(2, Math.round(r.t * 2)) + '"/>' + (r.u ? '<w:u w:val="single"/>' : '') + '</w:rPr>' + r.s.split('\t').map(function (z, i) { return (i ? '<w:tab/>' : '') + (z ? '<w:t xml:space="preserve">' + esc(z) + '</w:t>' : ''); }).join('') + '</w:r>'; }).join(''); }
+    function tramos(rs) { return rs.map(function (r) { var z = rem[r.f], e = r.e || (z ? z[r.b ? 'b' : 'r'] : 100); if (z) r = Object.assign({}, r, { f: z.f }); return '<w:r><w:rPr><w:rFonts w:ascii="' + esc(r.f) + '" w:hAnsi="' + esc(r.f) + '" w:eastAsia="' + esc(r.f) + '" w:cs="' + esc(r.f) + '"/>' + (r.b ? '<w:b/>' : '') + (r.i ? '<w:i/>' : '') + '<w:color w:val="' + (r.c || '000000') + '"/>' + (e !== 100 ? '<w:w w:val="' + e + '"/>' : '') + '<w:sz w:val="' + Math.max(2, Math.round(r.t * 2)) + '"/>' + (r.u ? '<w:u w:val="single"/>' : '') + '</w:rPr>' + r.s.split('\t').map(function (z, i) { return (i ? '<w:tab/>' : '') + (z ? '<w:t xml:space="preserve">' + esc(z) + '</w:t>' : ''); }).join('') + '</w:r>'; }).join(''); }
     function sangria(tab, px, ref) { return '<w:ind w:left="' + Math.max(0, tw(tab - ref)) + '" w:hanging="' + Math.max(0, Math.min(tw(tab - px), tw(tab - ref))) + '"/>'; }
     function pegar(a, b) { // une dos renglones del mismo párrafo
       var q = a[a.length - 1]; if (/[a-záéíóúñ]-\s*$/i.test(q.s) && /^[a-záéíóúñ]/.test(b[0].s)) q.s = q.s.replace(/-\s*$/, ''); else if (!/\s$/.test(q.s)) q.s += ' ';
-      b.forEach(function (r) { var u = a[a.length - 1]; if (u.b === r.b && u.i === r.i && u.f === r.f && u.c === r.c && u.u === r.u && Math.abs(u.t - r.t) < .4) u.s += r.s; else a.push(Object.assign({}, r)); });
+      b.forEach(function (r) { var u = a[a.length - 1]; if (u.b === r.b && u.i === r.i && u.f === r.f && u.c === r.c && u.u === r.u && u.e === r.e && Math.abs(u.t - r.t) < .4) u.s += r.s; else a.push(Object.assign({}, r)); });
     }
     var copia = function (r) { return r.map(function (x) { return Object.assign({}, x); }); };
     /* Párrafos de un bloque, con interlineado exacto para que cada renglón caiga donde estaba */
@@ -961,7 +1077,7 @@
         var mx = Math.max.apply(null, q.f), jus = q.n > 2 && q.f.slice(0, -1).filter(function (v) { return mx - v < 2; }).length >= (q.n - 1) * .6, rg = q.n > 1 ? ' w:right="' + Math.max(0, tw(p.w - mr - mx - (jus ? 0 : Math.min(8, (mx - q.x) * .02)))) + '"' : '';
         var L = q.n > 1 ? (q.ult - q.y) / (q.n - 1) : q.t * 1.2, ar = arriba(q.y, L, q.t), bef = Math.max(0, ar - fin), d = anclas(ar + L, ar - bef);
         var tabs = q.seg.slice(1).map(function (s) { return '<w:tab w:val="left" w:pos="' + tw(s.x - mi) + '"/>'; }).join(''), iz = Math.max(0, tw(q.x - mi)), pr = tw(q.px - q.x);
-        cu.push('<w:p><w:pPr>' + (salto ? '<w:pageBreakBefore/>' : '') + (tabs ? '<w:tabs>' + tabs + '</w:tabs>' : '') + '<w:spacing w:before="' + tw(bef) + '" w:after="0" w:line="' + tw(L) + '" w:lineRule="exact"/>' + (q.cen ? '<w:jc w:val="center"/>' : q.tab ? sangria(q.tab, q.px, mi).replace('/>', rg + '/>') : '<w:ind w:left="' + iz + '"' + rg + (pr > 20 ? ' w:firstLine="' + pr + '"' : pr < -20 ? ' w:hanging="' + Math.min(-pr, iz) + '"' : '') + '/>') + (jus ? '<w:jc w:val="both"/>' : '') + '</w:pPr>' + d + q.seg.map(function (s, i) { return (i ? '<w:r><w:tab/></w:r>' : '') + tramos(s.r); }).join('') + '</w:p>');
+        cu.push('<w:p><w:pPr>' + (salto ? '<w:pageBreakBefore/>' : '') + (tabs ? '<w:tabs>' + tabs + '</w:tabs>' : '') + '<w:spacing w:before="' + tw(bef) + '" w:after="0" w:line="' + tw(L) + '" w:lineRule="exact"/>' + (q.cen ? (Math.abs(mi - mr) > 1 ? '<w:ind w:right="' + tw(mi - mr) + '"/>' : '') + '<w:jc w:val="center"/>' : q.tab ? sangria(q.tab, q.px, mi).replace('/>', rg + '/>') : '<w:ind w:left="' + iz + '"' + rg + (pr > 20 ? ' w:firstLine="' + pr + '"' : pr < -20 ? ' w:hanging="' + Math.min(-pr, iz) + '"' : '') + '/>') + (jus ? '<w:jc w:val="both"/>' : '') + '</w:pPr>' + d + q.seg.map(function (s, i) { return (i ? '<w:r><w:tab/></w:r>' : '') + tramos(s.r); }).join('') + '</w:p>');
         salto = false; fin = q.ult + L - (q.y - ar);
       });
       function anclas(hasta) { var r = fijas; fijas = ''; while (sueltos.length && sueltos[0].y < hasta) { var f = sueltos.shift(); r += fotoEn(f, true); } return r; }
@@ -972,7 +1088,7 @@
 
     var sec = function (p, mi) { return '<w:sectPr><w:type w:val="nextPage"/><w:pgSz w:w="' + tw(p.w) + '" w:h="' + tw(p.h) + '"' + (p.w > p.h ? ' w:orient="landscape"' : '') + '/><w:pgMar w:top="720" w:right="' + tw(Math.min(mi, 30)) + '" w:bottom="300" w:left="' + tw(mi) + '" w:header="200" w:footer="200" w:gutter="0"/></w:sectPr>'; };
     var cuerpo = '', gr = [];
-    pags.forEach(function (p) { var m = p.img ? 'foto' : modo === 'lugar' || (modo !== 'corrido' && enColumnas(p)) ? 'lugar' : 'corrido', g = gr[gr.length - 1]; if (!g || Math.abs(g.p.w - p.w) > 1 || Math.abs(g.p.h - p.h) > 1) gr.push(g = { p: p, l: [] }); g.l.push([p, m]); });
+    pags.forEach(function (p) { if (p.leida && modo === 'corrido') p = Object.assign({}, p, { fotos: [] }); var m = p.img ? 'foto' : modo === 'lugar' || (p.leida && modo !== 'corrido') || (modo !== 'corrido' && enColumnas(p)) ? 'lugar' : 'corrido', g = gr[gr.length - 1]; if (!g || Math.abs(g.p.w - p.w) > 1 || Math.abs(g.p.h - p.h) > 1) gr.push(g = { p: p, l: [] }); g.l.push([p, m]); });
     gr.forEach(function (g, k) {
       var mi = 56, xs = []; g.l.forEach(function (q) { if (q[1] === 'corrido') { q[0].ls.forEach(function (l) { xs.push(l.x); }); q[0].ts.forEach(function (t) { xs.push(t.x); }); } }); if (xs.length) mi = Math.max(14, Math.min(90, Math.min.apply(null, xs)));
       g.l.forEach(function (q, i) { cuerpo += q[1] === 'foto' ? soloFoto(q[0], i > 0) : q[1] === 'lugar' ? enLugar(q[0], i > 0) : corrido(q[0], i > 0, mi); });
@@ -982,8 +1098,6 @@
     var est = XML + '<w:styles xmlns:w="' + W + '"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="22"/><w:lang w:val="es-UY"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>';
     return [arch('[Content_Types].xml', tipos(JPG + '<Default Extension="png" ContentType="image/png"/>', [['/word/document.xml', 'wordprocessingml.document.main'], ['/word/styles.xml', 'wordprocessingml.styles']])), arch('_rels/.rels', raizRel('word/document.xml')), arch('docProps/core.xml', core(titulo)), arch('word/document.xml', doc), arch('word/styles.xml', est), arch('word/_rels/document.xml.rels', relac(rel))].concat(med);
   }
-  /* Letras que no vienen con Word: si faltan en la computadora, Word pone otra */
-  function letrasRaras(pags) { var si = new Set(Object.keys(COMUNES).map(function (k) { return COMUNES[k]; })), r = new Set(); pags.forEach(function (p) { (p.its || []).forEach(function (i) { if (!si.has(i.f)) r.add(i.f); }); }); return Array.from(r); }
 
   /* ================= PDF a Excel ================= */
 
@@ -1083,6 +1197,6 @@
     return sal;
   }
 
-  var api = { formatear: formatear, aNumero: aNumero, leerCsv: leerCsv, filasDe: filasDe, filasJuntas: filasJuntas, docxDesde: docxDesde, xlsxDesde: xlsxDesde, pptxDesde: pptxDesde, renglones: renglones, analizar: analizar, tablasDe: tablasDe, nombreLetra: nombreLetra, letrasRaras: letrasRaras, textosConFormato: textosConFormato, usarLetra: usarLetra, incrustar: incrustar, FAM: FAM, wordAPdf: wordAPdf, excelAPdf: excelAPdf, htmlAPdf: htmlAPdf };
+  var api = { formatear: formatear, aNumero: aNumero, leerCsv: leerCsv, filasDe: filasDe, filasJuntas: filasJuntas, docxDesde: docxDesde, xlsxDesde: xlsxDesde, pptxDesde: pptxDesde, renglones: renglones, analizar: analizar, tablasDe: tablasDe, nombreLetra: nombreLetra, reemplazos: reemplazos, reconocer: reconocer, paraLeer: paraLeer, armarRenglones: armarRenglones, textosConFormato: textosConFormato, usarLetra: usarLetra, incrustar: incrustar, FAM: FAM, wordAPdf: wordAPdf, excelAPdf: excelAPdf, htmlAPdf: htmlAPdf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.ConversoresPdf = api;
 })(typeof window !== 'undefined' ? window : globalThis);
