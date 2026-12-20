@@ -105,7 +105,8 @@ service cloud.firestore {
       match /manos/{uid} {
         allow read: if conectado() && request.auth.uid == uid;
       }
-      // Chat de la mesa: solo los que están sentados, con su apodo
+      // Chat de la mesa: solo los que están sentados, con su apodo.
+      // Los stickers (":st:...") son solo para quien los compró o es socio.
       match /chat/{msg} {
         allow read: if conectado();
         allow create: if conectado()
@@ -114,9 +115,24 @@ service cloud.firestore {
           && request.resource.data.txt is string
           && request.resource.data.txt.size() >= 1 && request.resource.data.txt.size() <= 200
           && request.resource.data.t == request.time
-          && request.resource.data.apodo == get(/databases/$(database)/documents/truco_mesas/$(mesa)).data.apodos[request.auth.uid];
+          && request.resource.data.apodo == get(/databases/$(database)/documents/truco_mesas/$(mesa)).data.apodos[request.auth.uid]
+          && (!request.resource.data.txt.matches('^:st:.*') || tieneStickers());
       }
     }
-    // truco_priv (el mazo y las cartas de todos) no tiene reglas: nadie la puede leer desde la web.
+    function tieneStickers() {
+      let j = /databases/$(database)/documents/truco_jugadores/$(request.auth.uid);
+      return exists(j) && (get(j).data.get('cosmeticos', []).hasAny(['stickers']) || get(j).data.get('socioHasta', 0) > request.time.toMillis());
+    }
+    // Imagen de perfil: la ven todos los conectados. Una foto nueva entra acá recién cuando un administrador la aprueba
+    // (mientras tanto queda en truco_fotos_pendientes, que nadie puede leer desde la web).
+    match /truco_avatares/{uid} {
+      allow read: if conectado();
+    }
+    // Lo que compró cada jugador: lo ve solo él y lo escribe solo el servidor
+    match /truco_jugadores/{uid} {
+      allow read: if conectado() && request.auth.uid == uid;
+    }
+    // truco_priv (el mazo y las cartas de todos) y truco_compras (el registro de ventas) no tienen reglas:
+    // nadie los puede leer desde la web, solo el servidor.
   }
 }

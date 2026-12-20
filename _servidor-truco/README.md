@@ -24,3 +24,13 @@ Si pregunta cuántos días guardar las imágenes de los contenedores, respondé 
 - `functions/index.js`: la función `truco` (crear mesas, sentarse, jugar, IA, turnos vencidos).
 - `firestore.rules`: reglas de los campeonatos (sin cambios, salvo que los anónimos no crean jugadores)
   y las del truco: cada jugador solo puede leer sus propias cartas.
+
+## Tienda (Mercado Pago)
+
+- La clave de Mercado Pago (Access Token) se guarda como secreto del servidor, nunca en la web ni en GitHub:
+  `npx -y firebase-tools@latest functions:secrets:set MP_TOKEN --project informatica-uy-juegos`
+  y después se vuelve a publicar con el comando de deploy de arriba.
+- Aviso automático de pagos (webhook): en Mercado Pago Developers → la aplicación → Configuración de webhooks,
+  URL `https://southamerica-east1-informatica-uy-juegos.cloudfunctions.net/mpAviso`, eventos «Order (Mercado Pago)» y «Planes y suscripciones».
+- El Socio es una suscripción con débito automático (`truco_suscripciones`); se cancela desde la tienda o desde Mercado Pago.
+- Las compras quedan en la colección `truco_compras` (registro de ventas) y lo que tiene cada jugador en `truco_jugadores`.

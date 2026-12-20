@@ -2,7 +2,9 @@
 // Una sola función ("truco") que recibe todas las jugadas. El servidor reparte, guarda las cartas
 // en secreto y juega por la IA. Cada jugador solo puede leer sus propias cartas.
 'use strict';
-const { onCall, HttpsError } = require('firebase-functions/v2/https');
+const { onCall, onRequest, HttpsError } = require('firebase-functions/v2/https');
+const { defineSecret } = require('firebase-functions/params');
+const crypto = require('crypto');
 const { setGlobalOptions } = require('firebase-functions/v2');
 const admin = require('firebase-admin');
 const { crearMotor } = require('./motor');
@@ -13,7 +15,46 @@ try { db.settings({ ignoreUndefinedProperties: true }); } catch (e) { }
 setGlobalOptions({ region: 'southamerica-east1', maxInstances: 10, memory: '256MiB' });
 
 const ESPERA_MS = 3 * 60 * 1000;   // la mesa espera 3 minutos
-const TURNO_MS = 45 * 1000;        // tiempo para jugar
+const ESPERA_SOCIO_MS = 10 * 60 * 1000;   // mesas privadas de un socio: 10 minutos
+const MP_TOKEN = defineSecret('MP_TOKEN');   // Access Token de Mercado Pago (se guarda en el servidor, nunca en la web)
+const DIA = 24 * 60 * 60 * 1000;
+// ---------- Tienda: nada de esto da porotos ni ventajas en el juego ----------
+const PRODUCTOS = {
+  pano_azul: { t: 'Paño azul', p: 60, da: ['pano_azul'] },
+  pano_bordo: { t: 'Paño bordó', p: 60, da: ['pano_bordo'] },
+  pano_negro: { t: 'Paño negro', p: 60, da: ['pano_negro'] },
+  pano_madera: { t: 'Mesa de madera', p: 60, da: ['pano_madera'] },
+  pack_panos: { t: 'Los 4 paños', p: 150, da: ['pano_azul', 'pano_bordo', 'pano_negro', 'pano_madera'] },
+  dorso_rl: { t: 'Dorso informatica.uy', p: 60, da: ['dorso_rl'] },
+  dorso_celeste: { t: 'Dorso celeste', p: 60, da: ['dorso_celeste'] },
+  dorso_bordo: { t: 'Dorso bordó', p: 60, da: ['dorso_bordo'] },
+  dorso_mate: { t: 'Dorso mate', p: 60, da: ['dorso_mate'] },
+  marco_oro: { t: 'Marco dorado', p: 80, da: ['marco_oro'] },
+  marco_plata: { t: 'Marco plateado', p: 80, da: ['marco_plata'] },
+  marco_mate: { t: 'Marco matero', p: 80, da: ['marco_mate'] },
+  stickers: { t: 'Stickers del truco', p: 80, da: ['stickers'] },
+  avatar_foto: { t: 'Foto de perfil propia', p: 80, da: ['avatar_foto'] },
+  socio: { t: 'Socio del truco (30 días)', p: 99, socio: 30 }
+};
+const jugRef = uid => db.collection('truco_jugadores').doc(uid);
+// ---------- Porotos ----------
+// Son los tantos del partido: una mesa a 24 se juega por 24. Cada día que entrás te dan 100 (se acumulan).
+// No se compran ni se venden: solo se ganan jugando, con el diario, el anticipo o si te los da el administrador.
+const DIARIO = 100;
+const ADMIN_APODOS = ['ruben2026', 'nati2026'];   // apodos (sin tildes, en minúscula) que pueden usar el panel de administrador
+const normApodo = a => String(a || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const esAdmin = auth => !!auth && !(auth.token.firebase && auth.token.firebase.sign_in_provider === 'anonymous') && ADMIN_APODOS.some(a => (auth.token.email || '') === a + '@jugadores.informatica.uy');
+const diaUY = ms => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Montevideo' }).format(new Date(ms));
+const logRef = () => db.collection('truco_admin_log').doc();
+const compraRef = id => db.collection('truco_compras').doc(id);
+const esSocio = j => !!(j && j.socioHasta && j.socioHasta > Date.now());
+async function extrasDe(uid) {
+  const s = await jugRef(uid).get(); const j = s.exists ? s.data() : {};
+  const marco = j.equipado && j.equipado.marco;
+  const tiene = k => esSocio(j) || (j.cosmeticos || []).includes(k);
+  return { marco: marco && tiene(marco) ? marco : null, socio: esSocio(j) };
+}
+const TURNO_MS = 30 * 1000;        // tiempo para jugar: si se pasa, pierde la mano (se va al mazo o no quiere)
 const ENTRE_MS = 6 * 1000;         // pausa entre manos
 const IA_NOMBRES = ['Pocho', 'Tito', 'Beto', 'Nacho', 'Coco', 'Lalo', 'Pepe', 'Chola', 'Mirta', 'Tota', 'Cacho', 'Nené'];
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -47,6 +88,28 @@ function validarCfg(d) {
   return { n, target, var: v, nivel };
 }
 
+// Al empezar, cada uno con apodo en una mesa con porotos pone lo que se juega (el ganador recupera el doble).
+// Necesita leer los saldos antes de escribir nada en la transacción.
+async function reservarPorotos(tx, mesa) {
+  if (!mesa.apuesta) return;
+  const t = mesa.cfg.target, quienes = mesa.asientos.map((a, i) => a && a.uid && a.reg ? i : -1).filter(i => i >= 0);
+  const snaps = await Promise.all(quienes.map(i => tx.get(jugRef(mesa.asientos[i].uid))));
+  quienes.forEach((i, k) => { const p = snaps[k].exists ? snaps[k].data().porotos || 0 : 0; mesa.asientos[i].apuesta = p >= t; });
+  quienes.forEach(i => { if (mesa.asientos[i].apuesta) tx.set(jugRef(mesa.asientos[i].uid), { porotos: admin.firestore.FieldValue.increment(-t) }, { merge: true }); });
+}
+// Al terminar: porotos y estadísticas de los que tienen apodo.
+function liquidar(tx, mesa, ganador) {
+  const t = mesa.cfg.target, inc = admin.firestore.FieldValue.increment, mk = 'm' + mesa.cfg.n / 2;
+  mesa.asientos.forEach((a, i) => {
+    if (!a || !a.uid || !a.reg) return;
+    const gano = i % 2 === ganador;
+    const st = { jugados: inc(1), [gano ? 'ganados' : 'perdidos']: inc(1), [mk + 'j']: inc(1) };
+    if (gano) st[mk + 'g'] = inc(1);
+    const upd = { stats: st };
+    if (a.apuesta) { if (gano) { upd.porotos = inc(2 * t); st.porotosGanados = inc(t); } else st.porotosPerdidos = inc(t); }
+    tx.set(jugRef(a.uid), upd, { merge: true });
+  });
+}
 // Guarda todo después de una jugada: estado secreto, lo público y las cartas de cada persona.
 function guardar(tx, id, mesa, m, strikes, now) {
   const pub = m.publico();
@@ -59,7 +122,7 @@ function guardar(tx, id, mesa, m, strikes, now) {
   else if (m.esHumanoActor()) limite = now + TURNO_MS + Math.min(nuevos.length, 10) * 900;
   const estado = m.E.over ? 'fin' : 'jugando';
   const upd = { pub, ev, seq, limite, estado, t: now, actualizado: admin.firestore.FieldValue.serverTimestamp(), asientos: mesa.asientos };
-  if (m.E.over && mesa.estado !== 'fin') upd.resultado = { ganador: m.E.ganador, score: m.E.score, fin: now };
+  if (m.E.over && mesa.estado !== 'fin') { upd.resultado = { ganador: m.E.ganador, score: m.E.score, fin: now }; liquidar(tx, mesa, m.E.ganador); }
   tx.update(mesaRef(id), upd);
   tx.set(privRef(id), { E: m.E, F: m.F, strikes: strikes || {} });
   mesa.asientos.forEach((a, s) => {
@@ -81,10 +144,14 @@ async function crearMesa(auth, d) {
     if (!(await mesaRef(id).get()).exists) break;
   }
   const asientos = Array(cfg.n).fill(null);
-  asientos[equipo] = { uid: auth.uid, apodo };
+  const ex = esAnonimo(auth) ? { marco: null, socio: false } : await extrasDe(auth.uid);
+  const apuesta = d.apuesta === true && !esAnonimo(auth);
+  if (d.apuesta === true && esAnonimo(auth)) falla('Las mesas con porotos son para jugadores con apodo. Entrá con tu apodo o creá una mesa sin porotos.');
+  if (apuesta) { const j = (await jugRef(auth.uid).get()).data() || {}; if ((j.porotos || 0) < cfg.target) falla(`Para una mesa a ${cfg.target} necesitás ${cfg.target} porotos y tenés ${j.porotos || 0}. Elegí menos puntos, pedí el anticipo o jugá sin porotos.`); }
+  asientos[equipo] = { uid: auth.uid, apodo, reg: !esAnonimo(auth), ...ex };
   await mesaRef(id).set({
-    codigo: id, estado: 'espera', publica, creador: auth.uid, creadorApodo: apodo, creada: now, empieza: now + ESPERA_MS,
-    cfg, asientos, uids: [auth.uid], apodos: { [auth.uid]: apodo }, pub: null, ev: [], seq: 0, limite: null, t: now,
+    codigo: id, estado: 'espera', publica, creador: auth.uid, creadorApodo: apodo, creada: now, empieza: now + (!publica && ex.socio ? ESPERA_SOCIO_MS : ESPERA_MS),
+    cfg, apuesta, asientos, uids: [auth.uid], apodos: { [auth.uid]: apodo }, pub: null, ev: [], seq: 0, limite: null, t: now,
     actualizado: admin.firestore.FieldValue.serverTimestamp()
   });
   return { mesa: id };
@@ -94,6 +161,7 @@ async function sentarse(auth, d) {
   const id = String(d.mesa || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
   if (!id) falla('Falta el código de la mesa.', 'invalid-argument');
   const apodo = await apodoDe(auth);
+  const ex = esAnonimo(auth) ? { marco: null, socio: false } : await extrasDe(auth.uid);
   return db.runTransaction(async tx => {
     const s = await tx.get(mesaRef(id));
     if (!s.exists) falla('Esa mesa no existe.', 'not-found');
@@ -101,11 +169,16 @@ async function sentarse(auth, d) {
     const ya = mesa.asientos.findIndex(a => a && a.uid === auth.uid);
     if (ya >= 0) return { mesa: id, asiento: ya };
     if (mesa.estado !== 'espera') falla('La mesa ya empezó.');
+    if (mesa.apuesta) {
+      if (esAnonimo(auth)) falla('Esta mesa es con porotos: entrá con tu apodo para jugarla.');
+      const js = await tx.get(jugRef(auth.uid)); const pj = js.exists ? js.data().porotos || 0 : 0;
+      if (pj < mesa.cfg.target) falla(`Esta mesa se juega por ${mesa.cfg.target} porotos y tenés ${pj}. Pedí el anticipo o buscá una mesa a menos puntos.`);
+    }
     const libres = mesa.asientos.map((a, i) => a ? -1 : i).filter(i => i >= 0);
     if (!libres.length) falla('La mesa está completa.');
     const pref = d.equipo === 0 || d.equipo === 1 ? libres.filter(i => i % 2 === d.equipo) : [];
     const asiento = (pref.length ? pref : libres)[0];
-    mesa.asientos[asiento] = { uid: auth.uid, apodo };
+    mesa.asientos[asiento] = { uid: auth.uid, apodo, reg: !esAnonimo(auth), ...ex };
     tx.update(mesaRef(id), {
       asientos: mesa.asientos, uids: admin.firestore.FieldValue.arrayUnion(auth.uid),
       [`apodos.${auth.uid}`]: apodo, t: Date.now()
@@ -140,6 +213,7 @@ async function empezar(auth, d) {
     const nombres = IA_NOMBRES.slice().sort(() => Math.random() - .5);
     let k = 0;
     mesa.asientos = mesa.asientos.map(a => a || { uid: null, apodo: nombres[k++] + ' (IA)', ia: true });
+    await reservarPorotos(tx, mesa);
     const m = crearMotor(null, cfgDe(mesa));
     m.nuevo(); m.correrIA();
     mesa.estado = 'jugando';
@@ -162,7 +236,8 @@ async function accion(auth, d) {
 
     if (op === 'revancha') {
       if (mesa.estado !== 'fin') falla('El partido todavía no terminó.');
-      mesa.asientos = mesa.asientos.map(a => a && a.uid ? { uid: a.uid, apodo: a.apodo } : a);
+      mesa.asientos = mesa.asientos.map(a => a && a.uid ? { uid: a.uid, apodo: a.apodo, reg: !!a.reg, marco: a.marco || null, socio: !!a.socio } : a);
+      await reservarPorotos(tx, mesa);
       const m = crearMotor(null, cfgDe(mesa)); m.nuevo(); m.correrIA();
       mesa.estado = 'jugando'; guardar(tx, id, mesa, m, {}, now);
       tx.update(mesaRef(id), { resultado: admin.firestore.FieldValue.delete() });
@@ -192,8 +267,9 @@ async function accion(auth, d) {
         if (m.F.ended) { m.siguiente(null); break; }
         const a = m.actor(); if (a === null || !m.esHumanoActor()) return { ya: true };
         strikes[a] = (strikes[a] || 0) + 1;
-        m.jugarPor(a);
-        if (strikes[a] >= 2 && mesa.asientos[a]) { mesa.asientos[a].auto = true; m.setHumanos(cfgDe(mesa).humanos); }
+        m.vencer(a);
+        // después de 3 veces seguidas sin jugar, la IA ocupa su lugar para no arruinarle el partido a los demás
+        if (strikes[a] >= 3 && mesa.asientos[a]) { mesa.asientos[a].auto = true; m.setHumanos(cfgDe(mesa).humanos); }
         break;
       }
       case 'volver': m.setHumanos(cfgDe(mesa).humanos); break;
@@ -231,7 +307,265 @@ async function salirEspera(auth, d) {
   function accionSalirEnJuego() { return { enJuego: true }; }
 }
 
-exports.truco = onCall({ cors: [/informatica\.uy$/, /localhost(:\d+)?$/, /127\.0\.0\.1(:\d+)?$/] }, async req => {
+// ---------- Tienda: comprar, acreditar, equipar ----------
+async function mp(path, opts = {}) {
+  const r = await fetch('https://api.mercadopago.com' + path, {
+    ...opts, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + MP_TOKEN.value(), ...(opts.headers || {}) }
+  });
+  const txt = await r.text(); let j = null; try { j = JSON.parse(txt); } catch (e) { }
+  if (!r.ok) { console.error('Mercado Pago', r.status, txt.slice(0, 500)); throw new Error('mp ' + r.status); }
+  return j;
+}
+async function comprar(auth, d) {
+  if (esAnonimo(auth)) falla('Para comprar tenés que entrar con tu apodo y clave, así lo que comprás queda guardado en tu jugador.');
+  const prod = PRODUCTOS[d.producto]; if (!prod) falla('Ese producto no existe.', 'invalid-argument');
+  const j = (await jugRef(auth.uid).get()).data() || {};
+  if (prod.da && !prod.socio && prod.da.every(k => (j.cosmeticos || []).includes(k))) falla('Eso ya lo tenés.');
+  const apodo = await apodoDe(auth), now = Date.now();
+  const id = now.toString(36) + crypto.randomBytes(6).toString('hex');
+  await compraRef(id).set({ uid: auth.uid, apodo, producto: d.producto, titulo: prod.t, monto: prod.p, estado: 'creada', creada: now });
+  let order;
+  try {
+    order = await mp('/v1/orders', {
+      method: 'POST', headers: { 'X-Idempotency-Key': id },
+      body: JSON.stringify({
+        type: 'online', processing_mode: 'manual', capture_mode: 'automatic_async',
+        total_amount: String(prod.p), external_reference: id, description: prod.t,
+        items: [{ title: prod.t, quantity: 1, unit_price: String(prod.p), external_code: d.producto }],
+        config: { online: {
+          success_url: 'https://informatica.uy/truco/?compra=ok', failure_url: 'https://informatica.uy/truco/?compra=error',
+          pending_url: 'https://informatica.uy/truco/?compra=pendiente', auto_return: 'approved' } }
+      })
+    });
+  } catch (e) { await compraRef(id).update({ estado: 'error' }); falla('Mercado Pago no respondió. Probá de nuevo en un rato.', 'unavailable'); }
+  await compraRef(id).update({ mpOrder: order.id || null });
+  if (!order.checkout_url) falla('Mercado Pago no devolvió el enlace de pago.', 'unavailable');
+  return { url: order.checkout_url };
+}
+// Le pregunta a Mercado Pago por la order y, si está pagada, le acredita la compra al jugador (una sola vez).
+async function acreditarOrder(orderId) {
+  const o = await mp('/v1/orders/' + encodeURIComponent(orderId));
+  const id = o && o.external_reference; if (!id) return false;
+  const pagada = o.status === 'processed' && (o.status_detail === 'accredited' || !o.status_detail);
+  return db.runTransaction(async tx => {
+    const s = await tx.get(compraRef(id)); if (!s.exists) return false;
+    const c = s.data(); if (c.estado === 'pagada') return true;
+    if (!pagada) { if (['canceled', 'failed', 'expired', 'refunded'].includes(o.status)) tx.update(compraRef(id), { estado: o.status }); return false; }
+    if (Number(o.total_paid_amount || o.total_amount) < c.monto) { tx.update(compraRef(id), { estado: 'monto_incorrecto' }); return false; }
+    const prod = PRODUCTOS[c.producto]; const js = await tx.get(jugRef(c.uid)); const j = js.exists ? js.data() : {};
+    const upd = { compras: admin.firestore.FieldValue.increment(1), actualizado: Date.now() };
+    if (prod.da) upd.cosmeticos = admin.firestore.FieldValue.arrayUnion(...prod.da);
+    if (prod.socio) upd.socioHasta = Math.max(Date.now(), j.socioHasta || 0) + prod.socio * DIA;
+    tx.set(jugRef(c.uid), upd, { merge: true });
+    const pago = o.transactions && o.transactions.payments && o.transactions.payments[0];
+    tx.update(compraRef(id), { estado: 'pagada', pagada: Date.now(), mpOrder: o.id, mpPago: pago ? (pago.reference && pago.reference.id) || pago.id : null, medio: pago && pago.payment_method ? pago.payment_method.type + ' ' + pago.payment_method.id : null });
+    return true;
+  });
+}
+// ---------- Socio: suscripción con débito automático (Mercado Pago Suscripciones) ----------
+const SOCIO_MES = 99;
+const subRef = id => db.collection('truco_suscripciones').doc(id);
+async function suscribir(auth, d) {
+  if (esAnonimo(auth)) falla('Para hacerte socio tenés que entrar con tu apodo.');
+  const email = String(d.email || '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120) falla('Escribí el correo de tu cuenta de Mercado Pago.', 'invalid-argument');
+  const j = (await jugRef(auth.uid).get()).data() || {};
+  if (j.socioSub && j.socioSub.estado === 'authorized') falla('Ya tenés la suscripción de socio activa.');
+  const apodo = await apodoDe(auth), now = Date.now();
+  const id = 's' + now.toString(36) + crypto.randomBytes(5).toString('hex');
+  await subRef(id).set({ uid: auth.uid, apodo, email, monto: SOCIO_MES, estado: 'creada', creada: now });
+  let pre;
+  try {
+    pre = await mp('/preapproval', { method: 'POST', body: JSON.stringify({
+      reason: 'Socio del truco · informatica.uy', external_reference: id, payer_email: email,
+      auto_recurring: { frequency: 1, frequency_type: 'months', transaction_amount: SOCIO_MES, currency_id: 'UYU' },
+      back_url: 'https://informatica.uy/truco/?compra=socio', status: 'pending' }) });
+  } catch (e) { await subRef(id).update({ estado: 'error' }); falla('Mercado Pago no respondió. Revisá el correo y probá de nuevo.', 'unavailable'); }
+  await subRef(id).update({ mpId: pre.id || null });
+  if (!pre.init_point) falla('Mercado Pago no devolvió el enlace para suscribirte.', 'unavailable');
+  return { url: pre.init_point };
+}
+// Pregunta a Mercado Pago cómo está la suscripción y actualiza al jugador. Se puede llamar muchas veces sin duplicar nada.
+async function actualizarSub(preId, cobroFecha) {
+  const p = await mp('/preapproval/' + encodeURIComponent(preId));
+  const id = p && p.external_reference; if (!id) return false;
+  return db.runTransaction(async tx => {
+    const s = await tx.get(subRef(id)); if (!s.exists) return false;
+    const sub = s.data(); const js = await tx.get(jugRef(sub.uid)); const j = js.exists ? js.data() : {};
+    const upd = { socioSub: { id, mpId: p.id, estado: p.status } };
+    // Cada cobro aprobado da 32 días (el mes más unos días de margen por si el débito se atrasa).
+    const ult = cobroFecha || (p.summarized && p.summarized.last_charged_date);
+    if (p.status === 'authorized' || cobroFecha) {
+      const t = ult ? Date.parse(ult) : NaN;
+      if (!isNaN(t)) { const hasta = t + 32 * DIA; if (hasta > (j.socioHasta || 0)) upd.socioHasta = hasta; }
+    }
+    tx.set(jugRef(sub.uid), upd, { merge: true });
+    tx.update(subRef(id), { estado: p.status, mpId: p.id, actualizado: Date.now(), ...(ult ? { ultimoCobro: ult } : {}) });
+    return true;
+  });
+}
+async function cobroSub(apId) {
+  const a = await mp('/authorized_payments/' + encodeURIComponent(apId));
+  if (!a || !a.preapproval_id) return;
+  const ok = a.status === 'processed' || (a.payment && a.payment.status === 'approved');
+  await actualizarSub(a.preapproval_id, ok ? (a.date_created || a.debit_date || new Date().toISOString()) : null);
+}
+async function cancelarSocio(auth) {
+  const j = (await jugRef(auth.uid).get()).data() || {};
+  if (!j.socioSub || !j.socioSub.mpId) falla('No tenés una suscripción de socio.');
+  try { await mp('/preapproval/' + encodeURIComponent(j.socioSub.mpId), { method: 'PUT', body: JSON.stringify({ status: 'cancelled' }) }); }
+  catch (e) { falla('Mercado Pago no respondió. Probá de nuevo o cancelala desde tu cuenta de Mercado Pago.', 'unavailable'); }
+  await actualizarSub(j.socioSub.mpId);
+  return { ok: true, hasta: j.socioHasta || 0 };
+}
+
+// Por si el aviso de Mercado Pago se demora: revisa las compras sin confirmar del jugador.
+async function revisarCompras(auth) {
+  const j = (await jugRef(auth.uid).get()).data() || {};
+  if (j.socioSub && j.socioSub.mpId) { try { await actualizarSub(j.socioSub.mpId); } catch (e) { console.error(e); } }
+  else {
+    const qs = await db.collection('truco_suscripciones').where('uid', '==', auth.uid).where('estado', '==', 'creada').limit(5).get();
+    for (const d of qs.docs) { const s = d.data(); if (s.mpId) { try { await actualizarSub(s.mpId); } catch (e) { console.error(e); } } }
+  }
+  const q = await db.collection('truco_compras').where('uid', '==', auth.uid).where('estado', '==', 'creada').limit(10).get();
+  let nuevas = 0;
+  for (const d of q.docs) {
+    const c = d.data();
+    if (!c.mpOrder) continue;
+    try { if (await acreditarOrder(c.mpOrder)) nuevas++; } catch (e) { console.error(e); }
+    if (Date.now() - c.creada > 2 * DIA) await d.ref.update({ estado: 'vencida' }).catch(() => { });
+  }
+  return { nuevas };
+}
+async function equipar(auth, d) {
+  if (esAnonimo(auth)) falla('Entrá con tu apodo para usar lo que compraste.');
+  const k = d.marco || null;
+  if (k) { const s = await jugRef(auth.uid).get(); const j = s.exists ? s.data() : {}; if (!esSocio(j) && !(j.cosmeticos || []).includes(k)) falla('Ese marco no lo tenés.'); }
+  await jugRef(auth.uid).set({ equipado: { marco: k } }, { merge: true });
+  return { ok: true };
+}
+
+// ---------- Porotos del día, anticipo y panel del administrador ----------
+async function diario(auth) {
+  if (esAnonimo(auth)) return { anon: true };
+  const apodo = await apodoDe(auth), hoy = diaUY(Date.now());
+  return db.runTransaction(async tx => {
+    const s = await tx.get(jugRef(auth.uid)); const j = s.exists ? s.data() : {};
+    const base = { apodo, apodoN: normApodo(apodo) };
+    if (j.dia === hoy) { tx.set(jugRef(auth.uid), base, { merge: true }); return { porotos: j.porotos || 0, anticipo: !!j.anticipo, sumados: 0, admin: esAdmin(auth) }; }
+    const sumados = j.anticipo ? 0 : DIARIO, porotos = (j.porotos || 0) + sumados;
+    tx.set(jugRef(auth.uid), { ...base, porotos, anticipo: false, dia: hoy }, { merge: true });
+    return { porotos, anticipo: false, sumados, usasteAnticipo: !!j.anticipo, admin: esAdmin(auth) };
+  });
+}
+async function anticipo(auth) {
+  if (esAnonimo(auth)) falla('Los porotos son para jugadores con apodo.');
+  return db.runTransaction(async tx => {
+    const s = await tx.get(jugRef(auth.uid)); const j = s.exists ? s.data() : {};
+    if (j.anticipo) falla('Ya pediste el anticipo: mañana no vas a recibir los 100 del día. Pasado mañana podés pedir otro.');
+    tx.set(jugRef(auth.uid), { porotos: (j.porotos || 0) + DIARIO, anticipo: true }, { merge: true });
+    return { porotos: (j.porotos || 0) + DIARIO };
+  });
+}
+async function uidDeApodo(apodo) {
+  const id = normApodo(apodo); if (!id) falla('Escribí un apodo.', 'invalid-argument');
+  try { return { uid: (await admin.auth().getUserByEmail(id + '@jugadores.informatica.uy')).uid, id }; }
+  catch (e) { falla('No hay ningún jugador con ese apodo.', 'not-found'); }
+}
+async function adminOp(auth, d) {
+  if (!esAdmin(auth)) falla('Solo el administrador puede hacer esto.', 'permission-denied');
+  const sub = String(d.sub || ''), now = Date.now(), quien = await apodoDe(auth);
+  const log = (accion, extra) => logRef().set({ quien, accion, ...extra, t: now });
+  if (sub === 'buscar') {
+    const { uid, id } = await uidDeApodo(d.apodo);
+    const [js, ps, cs] = await Promise.all([jugRef(uid).get(), db.collection('jugadores').doc(uid).get(), db.collection('truco_compras').where('uid', '==', uid).limit(30).get()]);
+    const compras = cs.docs.map(x => x.data()).filter(c => c.estado === 'pagada').sort((a, b) => b.pagada - a.pagada).map(c => ({ titulo: c.titulo, monto: c.monto, pagada: c.pagada }));
+    return { uid, apodo: (ps.exists && ps.data().apodo) || id, j: js.exists ? js.data() : {}, compras };
+  }
+  const uid = String(d.uid || ''); if (!uid && !['ventas', 'log', 'avatares'].includes(sub)) falla('Falta el jugador.', 'invalid-argument');
+  if (sub === 'porotos') {
+    const n = Math.trunc(Number(d.cantidad)); if (!n || Math.abs(n) > 100000) falla('Cantidad inválida.', 'invalid-argument');
+    const motivo = String(d.motivo || '').slice(0, 120);
+    const r = await db.runTransaction(async tx => { const s = await tx.get(jugRef(uid)); const p = Math.max(0, (s.exists ? s.data().porotos || 0 : 0) + n); tx.set(jugRef(uid), { porotos: p }, { merge: true }); return p; });
+    await log('porotos', { uid, cantidad: n, motivo, queda: r });
+    return { porotos: r };
+  }
+  if (sub === 'stats') {
+    const ok = ['jugados', 'ganados', 'perdidos', 'porotosGanados', 'porotosPerdidos', 'm1j', 'm1g', 'm2j', 'm2g', 'm3j', 'm3g'], st = {};
+    for (const k of ok) if (d.stats && d.stats[k] !== undefined) { const v = Math.trunc(Number(d.stats[k])); if (!(v >= 0)) falla('Los números tienen que ser 0 o más.', 'invalid-argument'); st[k] = v; }
+    await jugRef(uid).set({ stats: st }, { merge: true });
+    await log('estadisticas', { uid, stats: st, motivo: String(d.motivo || '').slice(0, 120) });
+    return { ok: true };
+  }
+  if (sub === 'regalar') {
+    const upd = {};
+    if (d.producto) { const p = PRODUCTOS[d.producto]; if (!p || !p.da) falla('Ese cosmético no existe.', 'invalid-argument'); upd.cosmeticos = admin.firestore.FieldValue.arrayUnion(...p.da); }
+    if (d.dias) { const n = Math.trunc(Number(d.dias)); if (!(n > 0 && n <= 366)) falla('Días inválidos.', 'invalid-argument'); const j = (await jugRef(uid).get()).data() || {}; upd.socioHasta = Math.max(now, j.socioHasta || 0) + n * DIA; }
+    if (!Object.keys(upd).length) falla('Elegí qué regalar.', 'invalid-argument');
+    await jugRef(uid).set(upd, { merge: true });
+    await log('regalo', { uid, producto: d.producto || null, dias: d.dias || null, motivo: String(d.motivo || '').slice(0, 120) });
+    return { ok: true };
+  }
+  if (sub === 'ventas') {
+    const q = await db.collection('truco_compras').where('estado', '==', 'pagada').limit(300).get();
+    const v = q.docs.map(x => x.data()).sort((a, b) => b.pagada - a.pagada);
+    const porMes = {}; for (const c of v) { const m = diaUY(c.pagada).slice(0, 7); porMes[m] = (porMes[m] || 0) + c.monto; }
+    return { ventas: v.slice(0, 60).map(c => ({ apodo: c.apodo, titulo: c.titulo, monto: c.monto, pagada: c.pagada, mpPago: c.mpPago || null })), porMes };
+  }
+  if (sub === 'avatares') {
+    const q = await db.collection('truco_fotos_pendientes').limit(30).get();
+    return { pendientes: q.docs.map(x => ({ uid: x.id, apodo: x.data().apodo || '', foto: x.data().foto })) };
+  }
+  if (sub === 'avatarOk') {
+    const p = await pendRef(uid).get();
+    if (d.ok && p.exists) await avRef(uid).set({ foto: p.data().foto, t: now }, { merge: true });
+    await pendRef(uid).delete().catch(() => { });
+    await jugRef(uid).set({ fotoAviso: d.ok ? 'aprobada' : 'rechazada' }, { merge: true });
+    await log(d.ok ? 'foto aprobada' : 'foto rechazada', { uid });
+    return { ok: true };
+  }
+  if (sub === 'log') {
+    const q = await db.collection('truco_admin_log').orderBy('t', 'desc').limit(40).get();
+    return { log: q.docs.map(x => x.data()) };
+  }
+  falla('Acción desconocida.', 'invalid-argument');
+}
+
+// ---------- Imagen de perfil: íconos gratis o foto propia (de pago; gratis para socios y administradores) ----------
+const ICONOS = ['🧉', '🐴', '🐂', '🌵', '⚽', '🎸', '🦉', '🐕', '🐓', '🌞', '🃏', '🍖', '🚜', '🎩', '🐟', '⛵', '🦜', '🐢', '🍷', '🎲'];
+const avRef = uid => db.collection('truco_avatares').doc(uid);
+const pendRef = uid => db.collection('truco_fotos_pendientes').doc(uid);
+async function avatar(auth, d) {
+  if (d.icono !== undefined) {
+    if (!ICONOS.includes(d.icono)) falla('Ese ícono no está disponible.', 'invalid-argument');
+    await avRef(auth.uid).set({ icono: d.icono, t: Date.now() }, { merge: true });
+    return { ok: true };
+  }
+  if (d.quitarFoto) { await avRef(auth.uid).set({ foto: admin.firestore.FieldValue.delete() }, { merge: true }); await pendRef(auth.uid).delete().catch(() => { }); return { ok: true }; }
+  if (esAnonimo(auth)) falla('Para subir una foto tenés que entrar con tu apodo.');
+  const img = String(d.foto || '');
+  if (!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(img) || img.length > 45000) falla('La foto no es válida o es muy grande.', 'invalid-argument');
+  const j = (await jugRef(auth.uid).get()).data() || {};
+  if (!esAdmin(auth) && !esSocio(j) && !(j.cosmeticos || []).includes('avatar_foto')) falla('Subir una foto propia se compra en la tienda.');
+  // La foto queda guardada aparte, donde nadie la ve, hasta que un administrador la aprueba.
+  if (esAdmin(auth)) { await avRef(auth.uid).set({ foto: img, t: Date.now() }, { merge: true }); return { estado: 'aprobada' }; }
+  await pendRef(auth.uid).set({ foto: img, apodo: await apodoDe(auth), t: Date.now() });
+  return { estado: 'pendiente' };
+}
+
+// Aviso automático de Mercado Pago cuando cambia una order (se configura en el panel de Mercado Pago).
+exports.mpAviso = onRequest({ secrets: [MP_TOKEN], cors: false }, async (req, res) => {
+  try {
+    const id = (req.query && (req.query['data.id'] || req.query.id)) || (req.body && req.body.data && req.body.data.id);
+    const tipo = (req.query && (req.query.type || req.query.topic)) || (req.body && (req.body.type || req.body.topic));
+    if (id && tipo === 'subscription_preapproval') await actualizarSub(String(id));
+    else if (id && tipo === 'subscription_authorized_payment') await cobroSub(String(id));
+    else if (id && (!tipo || tipo === 'order')) await acreditarOrder(String(id));
+  } catch (e) { console.error('mpAviso', e); }
+  res.status(200).send('ok');
+});
+
+exports.truco = onCall({ cors: [/informatica\.uy$/, /localhost(:\d+)?$/, /127\.0\.0\.1(:\d+)?$/], secrets: [MP_TOKEN] }, async req => {
   const auth = req.auth; if (!auth) falla('Tenés que entrar para jugar online.', 'unauthenticated');
   const d = req.data || {};
   switch (d.op) {
@@ -239,6 +573,15 @@ exports.truco = onCall({ cors: [/informatica\.uy$/, /localhost(:\d+)?$/, /127\.0
     case 'sentarse': return sentarse(auth, d);
     case 'equipo': return cambiarEquipo(auth, d);
     case 'empezar': return empezar(auth, d);
+    case 'comprar': return comprar(auth, d);
+    case 'diario': return diario(auth);
+    case 'suscribir': return suscribir(auth, d);
+    case 'cancelarSocio': return cancelarSocio(auth);
+    case 'avatar': return avatar(auth, d);
+    case 'anticipo': return anticipo(auth);
+    case 'admin': return adminOp(auth, d);
+    case 'revisarCompras': return revisarCompras(auth);
+    case 'equipar': return equipar(auth, d);
     case 'salir': {
       const r = await salirEspera(auth, d);
       if (r.enJuego) return accion(auth, d);

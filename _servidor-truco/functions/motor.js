@@ -326,6 +326,16 @@ function handWinner(r,mano){
     if(!o.includes(a))return 'Esa jugada no está permitida ahora.';
     tmAct(s,a);return null;
   }
+  // Se le terminó el tiempo: si le cantaron algo, no quiere; si le tocaba jugar, se va al mazo (pierde la mano).
+  function vencer(s){
+    const p=F.pending;
+    if(p&&p.to===s){
+      if(p.type==='perros'){tmLog(`${tmName(s)} no respondió a tiempo.`);tmPerros({tanto:false,truco:false});return true}
+      if(p.type==='flor'){tmLog(`${tmName(s)} no respondió a tiempo.`);tmAct(s,p.stage==='flor'?'achico':'noquiero');return true}
+      tmLog(`${tmName(s)} no respondió a tiempo.`);tmAct(s,'noquiero');return true}
+    if(!p&&F.turn===s&&!F.ended){tmLog(`${tmName(s)} no jugó a tiempo.`);tmAct(s,'mazo');return true}
+    return false;
+  }
   // La IA juega una vez por una persona que se quedó sin tiempo.
   function jugarPor(s){const antes=H.has(s);H.delete(s);const ok=tmAiAct();if(antes)H.add(s);return ok}
   function siguiente(perros){E.mano=(E.mano+1)%E.n;E.cyc++;
@@ -353,7 +363,7 @@ function handWinner(r,mano){
     return {seat:s,cards:act?F.cards[s]:[],tanto:act?tanto(F.orig[s],F.muestra):null,flor:act&&F.flor[s].has?F.flor[s].val:null,
       opciones:opciones(s),maxTantos:maxTantos(),senas,miSena:F.hsena[s]||null,manoN:E.mano_n};
   }
-  return {nuevo:tmNew,jugar,jugarPor,correrIA,siguiente,sena,pedido,publico,privado,actor,opciones,
+  return {nuevo:tmNew,jugar,jugarPor,vencer,correrIA,siguiente,sena,pedido,publico,privado,actor,opciones,
     get E(){return E},get F(){return F},ev:EV,evp,esHumanoActor:()=>{const a=actor();return a!==null&&H.has(a)},setHumanos:h=>{H=new Set(h)}};
 }
 module.exports={crearMotor};
