@@ -1,0 +1,122 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Firmas con el celular: se guardan cifradas y se borran al recibirlas
+    match /firmas/{id} {
+      allow get, delete: if true;
+      allow create: if id.matches('^[0-9a-f]{32}$')
+        && request.resource.data.keys().hasOnly(['d'])
+        && request.resource.data.d is string
+        && request.resource.data.d.size() < 100000;
+    }
+    function conectado() { return request.auth != null; }
+    // Con apodo y clave (no anónimo): los anónimos del truco no crean jugadores ni campeonatos
+    function registrado() { return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
+    function cambia(campos) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos); }
+
+    // Jugadores: cada uno escribe solo su propio perfil
+    match /jugadores/{uid} {
+      allow read: if conectado();
+      allow create: if registrado() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['apodo', 'creado', 'campeonatos'])
+        && request.resource.data.apodo is string
+        && request.resource.data.apodo.size() >= 1 && request.resource.data.apodo.size() <= 15
+        && request.resource.data.campeonatos is list && request.resource.data.campeonatos.size() == 0;
+      allow update: if registrado() && request.auth.uid == uid
+        && cambia(['campeonatos'])
+        && request.resource.data.campeonatos is list && request.resource.data.campeonatos.size() <= 50;
+      allow delete: if registrado() && request.auth.uid == uid;
+
+      // Partidas: solo se agregan, nunca se cambian ni se borran
+      match /partidas/{pid} {
+        allow read: if conectado();
+        allow create: if registrado() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['tipo', 'nivel', 'puzzle', 'ms', 'pistas', 'fin'])
+          && request.resource.data.tipo in ['sopa', 'cruci', 'sudoku', 'criptico', 'misterio']
+          && request.resource.data.nivel is string && request.resource.data.nivel.size() <= 20
+          && request.resource.data.puzzle is string && request.resource.data.puzzle.size() <= 40
+          && request.resource.data.ms is int
+          && request.resource.data.ms >= 15000 && request.resource.data.ms <= 7200000
+          && request.resource.data.pistas is int
+          && request.resource.data.pistas >= 0 && request.resource.data.pistas <= 50
+          && request.resource.data.fin == request.time;
+        allow delete: if registrado() && request.auth.uid == uid;
+      }
+    }
+
+    // Campeonatos
+    match /campeonatos/{cod} {
+      allow read: if conectado();
+
+      allow create: if registrado()
+        && cod.size() <= 20
+        && request.resource.data.keys().hasOnly(['nombre', 'creador', 'modo', 'meta', 'inicio', 'fin', 'minutosDia', 'juegos', 'miembros', 'cerrado'])
+        && request.resource.data.creador == request.auth.uid
+        && request.resource.data.miembros.keys().hasOnly([request.auth.uid])
+        && request.resource.data.cerrado == false
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 40
+        && request.resource.data.modo in ['puntos', 'meta']
+        && request.resource.data.meta is int && request.resource.data.meta >= 0 && request.resource.data.meta <= 100000
+        && request.resource.data.minutosDia is int
+        && request.resource.data.minutosDia >= 5 && request.resource.data.minutosDia <= 240
+        && request.resource.data.juegos is list && request.resource.data.juegos.size() >= 1 && request.resource.data.juegos.size() <= 5
+        && request.resource.data.inicio is int
+        && request.resource.data.inicio > request.time.toMillis() - 600000
+        && request.resource.data.inicio < request.time.toMillis() + 600000
+        && request.resource.data.fin is int
+        && request.resource.data.fin > request.resource.data.inicio
+        && request.resource.data.fin - request.resource.data.inicio <= 2592000000;
+
+      // Sumarse: cada jugador solo se agrega a sí mismo, hasta 30, mientras está abierto
+      allow update: if registrado()
+        && resource.data.cerrado == false
+        && request.time.toMillis() < resource.data.fin
+        && cambia(['miembros'])
+        && request.resource.data.miembros.diff(resource.data.miembros).affectedKeys().hasOnly([request.auth.uid])
+        && request.auth.uid in request.resource.data.miembros
+        && request.resource.data.miembros[request.auth.uid] is string
+        && request.resource.data.miembros[request.auth.uid].size() <= 15
+        && request.resource.data.miembros.size() <= 30;
+
+      // Salir: cada jugador solo se quita a sí mismo (el creador no puede salir, solo eliminar)
+      allow update: if registrado()
+        && resource.data.creador != request.auth.uid
+        && cambia(['miembros'])
+        && request.resource.data.miembros.diff(resource.data.miembros).affectedKeys().hasOnly([request.auth.uid])
+        && !(request.auth.uid in request.resource.data.miembros);
+
+      // El creador: puede eliminar el campeonato
+      allow delete: if registrado() && resource.data.creador == request.auth.uid;
+
+      // El creador: puede sacar jugadores y cerrar, pero no cambiar las reglas
+      allow update: if registrado()
+        && resource.data.creador == request.auth.uid
+        && cambia(['miembros', 'cerrado'])
+        && resource.data.miembros.keys().hasAll(request.resource.data.miembros.keys())
+        && request.auth.uid in request.resource.data.miembros
+        && (request.resource.data.cerrado == resource.data.cerrado || request.resource.data.cerrado == true);
+    }
+
+    // ---------- Truco online ----------
+    // Las mesas y las cartas las escribe solo el servidor (Cloud Functions).
+    match /truco_mesas/{mesa} {
+      allow read: if conectado();
+      // Cada uno ve solo sus propias cartas
+      match /manos/{uid} {
+        allow read: if conectado() && request.auth.uid == uid;
+      }
+      // Chat de la mesa: solo los que están sentados, con su apodo
+      match /chat/{msg} {
+        allow read: if conectado();
+        allow create: if conectado()
+          && request.resource.data.keys().hasOnly(['uid', 'apodo', 'txt', 't'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.txt is string
+          && request.resource.data.txt.size() >= 1 && request.resource.data.txt.size() <= 200
+          && request.resource.data.t == request.time
+          && request.resource.data.apodo == get(/databases/$(database)/documents/truco_mesas/$(mesa)).data.apodos[request.auth.uid];
+      }
+    }
+    // truco_priv (el mazo y las cartas de todos) no tiene reglas: nadie la puede leer desde la web.
+  }
+}

@@ -375,6 +375,7 @@ async function alEntrar(){
   try{
     await cargarFirebase();
     fb.onAuthStateChanged(fb.auth, async u => {
+      if(u && u.isAnonymous) u = null;            // los anónimos del truco online no cuentan como jugadores
       usuario = u;
       try{ await cargarPerfil(); }catch(e){ console.error(e); perfil = null; }
       listo = true;
