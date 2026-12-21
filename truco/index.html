@@ -131,6 +131,12 @@ body.pano-navidad{background:radial-gradient(circle at 20% 30%,rgba(255,255,255,
 .nieve{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1}.nieve i{position:absolute;top:-24px;color:#fff;opacity:.55;font-style:normal;font-size:14px;animation:nieve linear infinite}
 @keyframes nieve{to{transform:translateY(105vh) rotate(200deg)}}
 @media (prefers-reduced-motion:reduce){.nieve{display:none}}
+.cuenta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:8px 10px;font-size:14px}.cuenta>span{display:flex;align-items:center;gap:6px}.cuenta .btn{padding:6px 12px;font-size:14px}
+.yo-menu{font-size:13px;margin-top:6px;color:#fff}.lnk{background:none;border:0;color:var(--gold);text-decoration:underline;font:inherit;cursor:pointer;padding:0}
+.grp.mias{border:2px solid var(--gold)}.mias .mt{font-size:13px;opacity:.85;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:72px;padding:6px 8px;border-radius:10px;border:2px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:#fff;font-family:inherit;font-size:13px;font-weight:600;line-height:1.2;cursor:pointer}
+.chip.on{border-color:var(--gold);background:rgba(242,193,78,.18)}.chip small{color:var(--gold);font-size:11px}.chip .pv{width:56px;height:24px;border-radius:6px;display:block}.chip img{width:30px;height:46px;image-rendering:pixelated}.chip .dc{font-size:34px;line-height:46px}
+.pv-verde{background:radial-gradient(circle,#1a7a4a,#0b3d24)}
 .dijo{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--gold);color:#1b1b1b;font-size:12px;font-weight:700;white-space:nowrap}
 .foot{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:var(--dim);margin-top:auto}
 .foot img,.logo{border-radius:6px;display:inline-block;vertical-align:middle}
@@ -734,7 +740,8 @@ function menuHTML(){
   <h1>${FIESTAS?'🎄 ':''}Truco uruguayo</h1>${FIESTAS?'<p class="fiestas">¡Felices fiestas! Este diciembre, el truco viene con <b>diseño navideño</b> en la tienda 🎁</p>':''}
   <div class="hero">${hero.map(c=>cardHTML(c,{notag:1})).join('')}</div>
   <p>Con muestra, piezas y flor. Cantá, mentí y ganale a la máquina.</p>
-  <div class="grp online"><h3>Online con amigos</h3><p style="color:#fff;opacity:.9;font-size:14px">Cada uno desde su celular: 1 vs 1, 2 vs 2 o 3 vs 3. Armá una mesa, mandá el enlace y los lugares que nadie ocupe los completa la IA.</p><button class="btn" data-a="online">Jugar online</button></div>
+  <div class="grp online"><h3>Online con amigos</h3><p style="color:#fff;opacity:.9;font-size:14px">Cada uno desde su celular: 1 vs 1, 2 vs 2 o 3 vs 3. Armá una mesa, mandá el enlace y los lugares que nadie ocupe los completa la IA.</p><button class="btn" data-a="online">Jugar online</button>${OL.user&&!OL.anon?`<p class="yo-menu">👤 Jugás como <b>${esc(OL.apodo)}</b> · <button type="button" class="lnk" data-a="cambiar">Cambiar</button></p>`:''}</div>
+  <div class="row">${OL_OK?'<button class="btn alt" data-a="tienda" style="flex:1">🛍️ Tienda</button>':''}<button class="btn alt" data-a="regla" style="flex:1">📖 Reglamento</button></div>
   <div class="grp"><h3>Modo</h3><div class="row">${[[1,'1 vs 1','vos contra la IA'],[2,'2 vs 2','con un compa IA'],[3,'3 vs 3','con pico a pico']].map(([k,l,d])=>`<button class="btn opt ${S.mode===k?'':'alt'}" data-mode="${k}">${l}<small>${d}</small></button>`).join('')}</div><p style="font-size:12px;opacity:.75;margin-top:6px">En este celular, con compañeros y rivales de la IA. Para jugar con tus amigos, tocá Jugar online.</p></div>
   <div class="grp"><h3>Variante</h3><div class="row"><button class="btn opt ${S.var!=='ar'?'':'alt'}" data-var="uy">Uruguayo<small>con muestra y piezas</small></button><button class="btn opt ${S.var==='ar'?'':'alt'}" data-var="ar">Argentino<small>sin muestra</small></button></div></div>
   <div class="grp"><h3>Nivel de la IA</h3><div class="row">${L.map(([k,l,d])=>`<button class="btn opt ${S.level===k?'':'alt'}" data-lv="${k}">${l}<small>${d}</small></button>`).join('')}</div></div>
@@ -743,11 +750,10 @@ function menuHTML(){
   ${typeof DORSOS!=='undefined'?`<div class="grp"><h3>Dorso de las cartas</h3><div class="dorsos">${DORSOS.map((u,i)=>`<button type="button" data-dorso="${i}" class="${!S.dorsoX&&S.dorso===i?'on':''}" aria-label="Dorso ${i+1}"><img src="${u}" alt=""></button>`).join('')}${[...TIENDA.dorso,['dorso_navidad','Dorso navideño']].filter(([k])=>tengo(k)).map(([k,t])=>`<button type="button" data-dx="${k}" class="${S.dorsoX===k?'on':''}" aria-label="${t}"><img src="${DX[k]}" alt=""></button>`).join('')}</div></div>`:''}
   ${[...TIENDA.pano,['pano_navidad']].some(([k])=>tengo(k))?`<div class="grp"><h3>Paño de la mesa</h3><div class="row">${Object.entries(PANOS).filter(([k])=>k==='verde'||tengo(k)).map(([k,l])=>`<button class="btn opt ${(S.pano||'verde')===k?'':'alt'}" data-pano="${k}">${l}</button>`).join('')}</div></div>`:''}
   <button class="btn" data-a="start" style="font-size:19px;padding:14px">Empezar a jugar</button>
-  <div class="row"><button class="btn alt" data-a="regla" style="flex:1">📖 Reglamento</button><button class="btn alt" data-a="help" style="flex:1">Orden de las cartas</button></div>
-  ${OL_OK?'<button class="btn alt" data-a="tienda">🛍️ Tienda: paños, dorsos, marcos y Socio</button>':''}
+  <button class="btn alt" data-a="help">Orden de las cartas</button>
   <div class="grp apoyo"><h3>Apoyá el truco</h3><p>Este juego es gratis y sin publicidad. Si te gusta, podés apoyarlo con una donación voluntaria: ayuda a mantenerlo, a pagar el servidor del juego online y a seguir sumando novedades. La donación no da porotos ni ventajas en el juego.</p><p><b>¡Gracias a todos los que colaboran!</b> Cada aporte, por chico que sea, hace que el truco siga creciendo.</p><a class="btn" href="${donarHref()}" target="_blank" rel="noopener">Quiero apoyar</a><p style="font-size:13px;opacity:.85;text-align:center">Vos elegís el monto: con $100, $200, $300 o lo que quieras, ya ayudás. Podés pagar con tarjeta, débito o saldo de Mercado Pago.</p><div class="transf"><p><b>También podés transferir</b> en pesos a mi cuenta de Mercado Pago:</p><p class="cta">N.º ${CUENTA_MP}<br><small>Titular: Ruben Leal Ferreira</small></p><button class="btn alt" data-a="copiarcuenta">${copiado?'¡Número copiado!':'Copiar número de cuenta'}</button></div></div>
   <p style="font-size:12px;opacity:.75;text-align:center">Cartas: <a href="https://jcanabal.itch.io/spanish-deck-pixel-art" target="_blank" rel="noopener" style="color:inherit">Spanish Deck Pixel Art</a>, de jcanabal.</p>
-  ${help?helpHTML():''}${regla?reglaHTML():''}
+  ${help?helpHTML():''}
   <a class="foot" href="https://informatica.uy/"><img src="${LOGO}" alt="Logo RL" width="28" height="28"><span>informatica.uy</span></a></div>`;
 }
 function helpHTML(){
@@ -1395,11 +1401,18 @@ function olCuentaHTML(){
   return `<div class="grp"><h3>Tu jugador</h3>${OL.anon?`<p>Estás jugando como <b>${esc(OL.apodo)}</b>. Para que te reconozcan tus amigos, entrá con tu apodo.</p><div class="row"><button class="btn alt" data-ol="login">Entrar con mi apodo</button><button class="btn alt" data-ol="registro">Crear mi jugador</button></div>`
     :`<p>Jugás como <b>${esc(OL.apodo)}</b>.</p><div class="row"><button class="btn alt" data-ol="logout">Salir de mi cuenta</button></div>`}</div>${caja}`;
 }
+// Barra de cuenta: siempre arriba, para ver con qué jugador estás y cambiarlo con un toque.
+function cuentaBarHTML(){
+  if(!OL.user)return '';
+  return `<div class="cuenta">${OL.anon?`<span>👤 Jugás como <b>invitado</b></span><span class="row"><button class="btn" data-ol="login">Entrar con mi apodo</button><button class="btn alt" data-ol="registro">Crear jugador</button></span>`
+    :`<span>${avatarHTML(avDe(OL.user.uid))} Jugás como <b>${esc(OL.apodo)}</b></span><button class="btn alt" data-ol="cambiar">Cambiar de jugador</button>`}</div>`;
+}
 function olLobbyHTML(){
   const f=OL.form,o=(k,v,l,d)=>`<button class="btn opt ${f[k]===v?'':'alt'}" data-olf="${k}:${v}">${l}${d?`<small>${d}</small>`:''}</button>`;
   const mias=OL.mias.length?`<div class="grp"><h3>Tus mesas</h3>${OL.mias.map(m=>`<div class="ol-mesa"><span><b>${m.codigo}</b> · ${m.cfg.n/2} vs ${m.cfg.n/2} · ${m.estado==='espera'?'esperando':'jugando'}</span><button class="btn" data-olabrir="${m.codigo}">Volver</button></div>`).join('')}</div>`:'';
   const pub=OL.mesas.filter(m=>!m.uids.includes(OL.user.uid));
-  return `<p style="color:var(--dim)">Cada uno juega desde su celular. Armá una mesa, mandá el enlace y los lugares que nadie ocupe los completa la IA.</p>
+  return `${cuentaBarHTML()}<p style="color:var(--dim)">Cada uno juega desde su celular. Armá una mesa, mandá el enlace y los lugares que nadie ocupe los completa la IA.</p>
+  <div class="row"><button class="btn alt" data-ol="tienda" style="flex:1">🛍️ Tienda</button><button class="btn alt" data-a="regla" style="flex:1">📖 Reglamento</button></div>
   ${mias}
   <div class="grp"><h3>Crear una mesa</h3>
     <div class="row">${o('n',2,'1 vs 1')}${o('n',4,'2 vs 2')}${o('n',6,'3 vs 3','pico a pico')}</div>
@@ -1591,6 +1604,7 @@ function olClick(d){
     case 'entrar':olLogin(false);return true;
     case 'crearjug':olLogin(true);return true;
     case 'logout':fbx.signOut(fbx.auth);return true;
+    case 'cambiar':OL.login={crear:false,err:''};fbx.signOut(fbx.auth);render();return true;
   }
   return false;
 }
@@ -1660,7 +1674,7 @@ function olTiendaHTML(){
     return on?`<button class="btn alt" data-oluse="${tipo}:">Dejar de usar</button>`:`<button class="btn alt" data-oluse="${tipo}:${k}">Usar</button>`};
   const socio=esSocioYo();
   const cuenta=OL.anon?`<div class="grp"><p>Para comprar tenés que <b>entrar con tu apodo</b>, así lo que comprás queda en tu jugador y lo tenés en cualquier celular.</p><div class="row"><button class="btn" data-ol="login">Entrar con mi apodo</button><button class="btn alt" data-ol="registro">Crear mi jugador</button></div></div>`:'';
-  return `${top}${aviso}${cuenta}
+  return `${top}${aviso}${cuenta}${misCosasHTML()}
   <p style="color:var(--dim);font-size:14px">Todo es para que el truco se vea a tu gusto. Nada de esto da porotos ni ventajas en el juego: es una forma de apoyar el truco.</p>
   <div class="grp socio"><h3>⭐ Socio del truco · $99 por mes</h3>
     <ul class="ben"><li>Todos los paños, dorsos, marcos, stickers y la foto de perfil propia mientras seas socio</li><li>La insignia ⭐ al lado de tu apodo</li><li>Mesas privadas que esperan hasta 10 minutos en lugar de 3</li><li>Estadísticas completas: partidos por modo y porotos ganados y perdidos</li></ul>
@@ -1676,6 +1690,22 @@ function olTiendaHTML(){
   <p style="font-size:13px;color:var(--dim)">Los pagos se hacen con Mercado Pago. Si tuviste un problema con una compra, <a href="https://wa.me/59899337346?text=${encodeURIComponent('Hola Ruben, tuve un problema con una compra en el truco')}" style="color:var(--gold)">escribime</a>.</p>
   <button class="btn alt" data-ol="lobby">Volver</button>
   ${OL.login?olCuentaHTML().replace(/^[\s\S]*?(<div class="ov">)/,'$1'):''}`;
+}
+// «Lo tuyo»: todo lo que tenés, arriba de la tienda, para elegir con un toque qué usar.
+const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+function misCosasHTML(){
+  if(OL.anon)return '';
+  const panos=[['verde','Verde'],...[...TIENDA.pano,...TIENDA.navidad.filter(x=>x[3]==='pano')].filter(([k])=>tengo(k)).map(([k,t])=>[k,cap(t.replace(/^Paño /,'').replace('Mesa de madera','Madera'))])];
+  const dorsos=[...TIENDA.dorso,...TIENDA.navidad.filter(x=>x[3]==='dorso')].filter(([k])=>tengo(k));
+  const marcos=[...TIENDA.marco,...TIENDA.navidad.filter(x=>x[3]==='marco')].filter(([k])=>tengo(k));
+  if(panos.length<2&&!dorsos.length&&!marcos.length)return '';
+  const pa=S.pano&&tengo(S.pano)?S.pano:'verde',da=S.dorsoX&&tengo(S.dorsoX)?S.dorsoX:'',ma=S.marco||'';
+  const chip=(tipo,k,html,on)=>`<button type="button" class="chip${on?' on':''}" data-oluse="${tipo}:${k==='verde'?'':k}">${html}${on?'<small>en uso</small>':''}</button>`;
+  return `<div class="grp mias"><h3>🎨 Lo tuyo · tocá para usar</h3>
+    ${panos.length>1?`<p class="mt">Paño</p><div class="chips">${panos.map(([k,t])=>chip('pano',k,`<span class="pv pv-${k==='verde'?'verde':k.slice(5)}"></span>${t}`,pa===k)).join('')}</div>`:''}
+    ${dorsos.length?`<p class="mt">Dorso de las cartas</p><div class="chips">${chip('dorso','','<span class="dc">🂠</span>Clásico',!da)}${dorsos.map(([k,t])=>chip('dorso',k,`<img src="${DX[k]}" alt="">${cap(t.replace(/^Dorso /,''))}`,da===k)).join('')}</div>`:''}
+    ${marcos.length?`<p class="mt">Marco del apodo</p><div class="chips">${chip('marco','','Sin marco',!ma)}${marcos.map(([k])=>chip('marco',k,nombreMarco({marco:k},OL.apodo),ma===k)).join('')}</div>`:''}
+  </div>`;
 }
 function navidadHTML(btn,usar){
   const pv=([k,t,p,tipo])=>tipo==='pano'?'<div class="pv pv-navidad"></div>':tipo==='dorso'?`<img class="pvd" src="${DX[k]}" alt="${t}">`:`<div class="pvm">${nombreMarco({marco:k},OL.anon?'Tu apodo':OL.apodo)}</div>`;
@@ -1862,7 +1892,7 @@ function adFotosHTML(){
 }
 
 function render(){const a=document.getElementById('app');const f=document.activeElement,fid=f&&f.id&&f.id.startsWith('ol-')?f.id:null,ss=fid?[f.selectionStart,f.selectionEnd]:null;
-  a.innerHTML=(screen==='menu'?menuHTML():screen==='online'?olHTML():screen==='game2'?gameHTML2():gameHTML())+jrAvisoHTML();
+  a.innerHTML=(screen==='menu'?menuHTML():screen==='online'?olHTML():screen==='game2'?gameHTML2():gameHTML())+(regla?reglaHTML():'')+jrAvisoHTML();
   const ch=a.querySelector('.ol-chat');if(ch)ch.scrollTop=ch.scrollHeight;
   if(fid){const n=document.getElementById(fid);if(n){n.focus();try{n.setSelectionRange(ss[0],ss[1])}catch(e){}}}}
 
@@ -1903,6 +1933,7 @@ document.addEventListener('click',e=>{
     case 'closeregla':regla=false;render();break;
     case 'menu':clearTimeout(aiTimer);clearTimeout(tmTimer);if(screen==='online'){const id=OL.mesaId;olCerrarTodo();if(id)try{sessionStorage.setItem('truco_mesa',id)}catch(e){}}screen='menu';render();break;
     case 'online':olEntrar();break;
+    case 'cambiar':olEntrar().then(()=>{OL.login={crear:false,err:''};fbx.signOut(fbx.auth);render()});break;
     case 'tienda':olEntrar().then(()=>{OL.vista='tienda';olChequeoCompras();render()});break;
     case 'copiarcuenta':try{navigator.clipboard.writeText(CUENTA_MP)}catch(e){}copiado=true;render();setTimeout(()=>{copiado=false;render()},2500);break;
     case 'again':newGame();break;
