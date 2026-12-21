@@ -25,6 +25,10 @@ const PRODUCTOS = {
   pano_negro: { t: 'Paño negro', p: 60, da: ['pano_negro'] },
   pano_madera: { t: 'Mesa de madera', p: 60, da: ['pano_madera'] },
   pack_panos: { t: 'Los 4 paños', p: 150, da: ['pano_azul', 'pano_bordo', 'pano_negro', 'pano_madera'] },
+  pano_navidad: { t: 'Paño navideño', p: 60, da: ['pano_navidad'] },
+  dorso_navidad: { t: 'Dorso navideño', p: 60, da: ['dorso_navidad'] },
+  marco_navidad: { t: 'Marco navideño', p: 80, da: ['marco_navidad'] },
+  pack_navidad: { t: 'Diseño navideño completo', p: 150, da: ['pano_navidad', 'dorso_navidad', 'marco_navidad'] },
   dorso_rl: { t: 'Dorso informatica.uy', p: 60, da: ['dorso_rl'] },
   dorso_celeste: { t: 'Dorso celeste', p: 60, da: ['dorso_celeste'] },
   dorso_bordo: { t: 'Dorso bordó', p: 60, da: ['dorso_bordo'] },
@@ -36,17 +40,23 @@ const PRODUCTOS = {
   avatar_foto: { t: 'Foto de perfil propia', p: 80, da: ['avatar_foto'] },
   socio: { t: 'Socio del truco (30 días)', p: 99, socio: 30 }
 };
+const TODO_COSM = [...new Set(Object.values(PRODUCTOS).flatMap(p => p.da || []))];   // todos los cosméticos (para los administradores)
 const jugRef = uid => db.collection('truco_jugadores').doc(uid);
 // ---------- Porotos ----------
 // Son los tantos del partido: una mesa a 24 se juega por 24. Cada día que entrás te dan 100 (se acumulan).
 // No se compran ni se venden: solo se ganan jugando, con el diario, el anticipo o si te los da el administrador.
 const DIARIO = 100;
+// Juego responsable: cada uno puede pausar sus mesas con porotos (1, 7 o 30 días). No se puede acortar.
+const enPausa = j => !!(j && j.pausaHasta && j.pausaHasta > Date.now());
+const fechaUY = t => new Date(t).toLocaleDateString('es-UY', { timeZone: 'America/Montevideo', day: 'numeric', month: 'numeric', year: 'numeric' });
+const msgPausa = j => `Pediste una pausa de las mesas con porotos hasta el ${fechaUY(j.pausaHasta)}. Mientras tanto podés jugar sin porotos.`;
 const ADMIN_APODOS = ['ruben2026', 'nati2026'];   // apodos (sin tildes, en minúscula) que pueden usar el panel de administrador
 const normApodo = a => String(a || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const esAdmin = auth => !!auth && !(auth.token.firebase && auth.token.firebase.sign_in_provider === 'anonymous') && ADMIN_APODOS.some(a => (auth.token.email || '') === a + '@jugadores.informatica.uy');
 const diaUY = ms => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Montevideo' }).format(new Date(ms));
 const logRef = () => db.collection('truco_admin_log').doc();
 const compraRef = id => db.collection('truco_compras').doc(id);
+const ADMIN_HASTA = Date.UTC(2100, 0, 1);   // los administradores son socios "para siempre"
 const esSocio = j => !!(j && j.socioHasta && j.socioHasta > Date.now());
 async function extrasDe(uid) {
   const s = await jugRef(uid).get(); const j = s.exists ? s.data() : {};
@@ -94,7 +104,7 @@ async function reservarPorotos(tx, mesa) {
   if (!mesa.apuesta) return;
   const t = mesa.cfg.target, quienes = mesa.asientos.map((a, i) => a && a.uid && a.reg ? i : -1).filter(i => i >= 0);
   const snaps = await Promise.all(quienes.map(i => tx.get(jugRef(mesa.asientos[i].uid))));
-  quienes.forEach((i, k) => { const p = snaps[k].exists ? snaps[k].data().porotos || 0 : 0; mesa.asientos[i].apuesta = p >= t; });
+  quienes.forEach((i, k) => { const jj = snaps[k].exists ? snaps[k].data() : {}; mesa.asientos[i].apuesta = (jj.porotos || 0) >= t && !enPausa(jj); });
   quienes.forEach(i => { if (mesa.asientos[i].apuesta) tx.set(jugRef(mesa.asientos[i].uid), { porotos: admin.firestore.FieldValue.increment(-t) }, { merge: true }); });
 }
 // Al terminar: porotos y estadísticas de los que tienen apodo.
@@ -106,7 +116,7 @@ function liquidar(tx, mesa, ganador) {
     const st = { jugados: inc(1), [gano ? 'ganados' : 'perdidos']: inc(1), [mk + 'j']: inc(1) };
     if (gano) st[mk + 'g'] = inc(1);
     const upd = { stats: st };
-    if (a.apuesta) { if (gano) { upd.porotos = inc(2 * t); st.porotosGanados = inc(t); } else st.porotosPerdidos = inc(t); }
+    if (a.apuesta) { if (gano) { upd.porotos = inc(2 * t); st.porotosGanados = inc(t); upd.racha = 0; } else { st.porotosPerdidos = inc(t); upd.racha = inc(1); } }
     tx.set(jugRef(a.uid), upd, { merge: true });
   });
 }
@@ -147,7 +157,7 @@ async function crearMesa(auth, d) {
   const ex = esAnonimo(auth) ? { marco: null, socio: false } : await extrasDe(auth.uid);
   const apuesta = d.apuesta === true && !esAnonimo(auth);
   if (d.apuesta === true && esAnonimo(auth)) falla('Las mesas con porotos son para jugadores con apodo. Entrá con tu apodo o creá una mesa sin porotos.');
-  if (apuesta) { const j = (await jugRef(auth.uid).get()).data() || {}; if ((j.porotos || 0) < cfg.target) falla(`Para una mesa a ${cfg.target} necesitás ${cfg.target} porotos y tenés ${j.porotos || 0}. Elegí menos puntos, pedí el anticipo o jugá sin porotos.`); }
+  if (apuesta) { const j = (await jugRef(auth.uid).get()).data() || {}; if (enPausa(j)) falla(msgPausa(j)); if ((j.porotos || 0) < cfg.target) falla(`Para una mesa a ${cfg.target} necesitás ${cfg.target} porotos y tenés ${j.porotos || 0}. Elegí menos puntos, pedí el anticipo o jugá sin porotos.`); }
   asientos[equipo] = { uid: auth.uid, apodo, reg: !esAnonimo(auth), ...ex };
   await mesaRef(id).set({
     codigo: id, estado: 'espera', publica, creador: auth.uid, creadorApodo: apodo, creada: now, empieza: now + (!publica && ex.socio ? ESPERA_SOCIO_MS : ESPERA_MS),
@@ -171,7 +181,7 @@ async function sentarse(auth, d) {
     if (mesa.estado !== 'espera') falla('La mesa ya empezó.');
     if (mesa.apuesta) {
       if (esAnonimo(auth)) falla('Esta mesa es con porotos: entrá con tu apodo para jugarla.');
-      const js = await tx.get(jugRef(auth.uid)); const pj = js.exists ? js.data().porotos || 0 : 0;
+      const js = await tx.get(jugRef(auth.uid)); const jd = js.exists ? js.data() : {}; if (enPausa(jd)) falla(msgPausa(jd)); const pj = jd.porotos || 0;
       if (pj < mesa.cfg.target) falla(`Esta mesa se juega por ${mesa.cfg.target} porotos y tenés ${pj}. Pedí el anticipo o buscá una mesa a menos puntos.`);
     }
     const libres = mesa.asientos.map((a, i) => a ? -1 : i).filter(i => i >= 0);
@@ -452,6 +462,8 @@ async function diario(auth) {
   return db.runTransaction(async tx => {
     const s = await tx.get(jugRef(auth.uid)); const j = s.exists ? s.data() : {};
     const base = { apodo, apodoN: normApodo(apodo) };
+    // Los administradores tienen todo lo de la tienda y el Socio, sin pagar y sin vencimiento.
+    if (esAdmin(auth)) { base.socioHasta = ADMIN_HASTA; base.cosmeticos = TODO_COSM; }
     if (j.dia === hoy) { tx.set(jugRef(auth.uid), base, { merge: true }); return { porotos: j.porotos || 0, anticipo: !!j.anticipo, sumados: 0, admin: esAdmin(auth) }; }
     const sumados = j.anticipo ? 0 : DIARIO, porotos = (j.porotos || 0) + sumados;
     tx.set(jugRef(auth.uid), { ...base, porotos, anticipo: false, dia: hoy }, { merge: true });
@@ -465,6 +477,16 @@ async function anticipo(auth) {
     if (j.anticipo) falla('Ya pediste el anticipo: mañana no vas a recibir los 100 del día. Pasado mañana podés pedir otro.');
     tx.set(jugRef(auth.uid), { porotos: (j.porotos || 0) + DIARIO, anticipo: true }, { merge: true });
     return { porotos: (j.porotos || 0) + DIARIO };
+  });
+}
+async function pausa(auth, d) {
+  if (esAnonimo(auth)) falla('Los porotos son para jugadores con apodo.');
+  const dias = Math.trunc(Number(d.dias)); if (![1, 7, 30].includes(dias)) falla('Elegí 1, 7 o 30 días.', 'invalid-argument');
+  return db.runTransaction(async tx => {
+    const s = await tx.get(jugRef(auth.uid)); const j = s.exists ? s.data() : {};
+    const hasta = Math.max(j.pausaHasta || 0, Date.now() + dias * DIA);
+    tx.set(jugRef(auth.uid), { pausaHasta: hasta }, { merge: true });
+    return { hasta };
   });
 }
 async function uidDeApodo(apodo) {
@@ -579,6 +601,7 @@ exports.truco = onCall({ cors: [/informatica\.uy$/, /localhost(:\d+)?$/, /127\.0
     case 'cancelarSocio': return cancelarSocio(auth);
     case 'avatar': return avatar(auth, d);
     case 'anticipo': return anticipo(auth);
+    case 'pausa': return pausa(auth, d);
     case 'admin': return adminOp(auth, d);
     case 'revisarCompras': return revisarCompras(auth);
     case 'equipar': return equipar(auth, d);

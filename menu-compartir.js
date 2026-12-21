@@ -77,3 +77,6 @@
     });
   });
 })();
+
+/* NAVIDAD 2026 — música navideña (borrar esta línea en enero) */
+(function(){var s=document.createElement("script");s.src="/navidad-musica.js";s.defer=true;document.head.appendChild(s);})();

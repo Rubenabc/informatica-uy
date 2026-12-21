@@ -329,3 +329,56 @@ nav .nav-mas.activo .nav-mas-toggle{font-weight:700;color:var(--navy);border-bot
 /* Menú con la pestaña PDF: logo alineado y, en celulares angostos, Contacto en la fila del logo */
 .brand.marca{display:inline-flex;align-items:center;gap:10px}
 @media(max-width:411px){body>header .wrap{position:relative}body>header nav{justify-content:flex-start;gap:0 4px}nav a.nav-cta{position:absolute;top:8px;right:24px;margin:0}}
+
+/* portada: franja de datos y aviso «En preparación» (faltaban en estilos.css) */
+.datos-hero{display:flex;flex-wrap:wrap;gap:12px 30px;margin:26px 0 0}
+.datos-hero a{display:flex;flex-direction:column;color:#fff;text-decoration:none;border-left:3px solid #F28C28;padding:2px 0 2px 12px}
+.datos-hero b{font-size:clamp(22px,2.6vw,30px);font-weight:800;line-height:1.1}
+.datos-hero span{font-size:15px;opacity:.88}
+.datos-hero a:hover b{text-decoration:underline;text-decoration-color:#F28C28}
+.revision .rv-btn,.proximo .rv-btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;background:#F28C28;color:#14304A;font-weight:700;text-decoration:none;white-space:nowrap}
+.revision .rv-btn:hover,.proximo .rv-btn:hover{filter:brightness(1.06)}
+.revision .rv-btn svg,.proximo .rv-btn svg{width:20px;height:20px;fill:currentColor}
+.proximo{margin:30px 0;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;background:#fff;border:2px dashed #8DA3B8;border-radius:14px;padding:18px 22px;position:relative}
+.proximo .px-txt{flex:1 1 380px;min-width:0}
+.proximo .px-k{display:inline-block;font-size:12px;letter-spacing:.12em;font-weight:700;color:#fff;background:#46607A;border-radius:999px;padding:3px 10px;margin:0 0 8px}
+.proximo .px-t{margin:0 0 4px;font-size:21px;font-weight:800;color:#14304A;line-height:1.25}
+.proximo .px-t a{color:inherit;text-decoration:none}
+.proximo .px-t a::after{content:"";position:absolute;inset:0}
+.proximo p{margin:0;color:#4A5866}
+.proximo .px-fl{position:relative;z-index:1;font-weight:700;color:#46607A;white-space:nowrap}
+.proximo:hover{border-color:#46607A}
+
+/* ===== NAVIDAD 2026 — temporal: para sacarlo después de Reyes, borrar este bloque del final de estilos.css ===== */
+/* guirnalda de luces debajo del menú */
+header{position:sticky}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:12px;pointer-events:none;z-index:1;
+  background:
+    radial-gradient(circle at 8px 7px,#D7263D 0 3.2px,transparent 3.8px) 0 0/64px 12px repeat-x,
+    radial-gradient(circle at 24px 7px,#F2B705 0 3.2px,transparent 3.8px) 0 0/64px 12px repeat-x,
+    radial-gradient(circle at 40px 7px,#2E8B57 0 3.2px,transparent 3.8px) 0 0/64px 12px repeat-x,
+    radial-gradient(circle at 56px 7px,#3A86FF 0 3.2px,transparent 3.8px) 0 0/64px 12px repeat-x,
+    radial-gradient(ellipse 34px 6px at 16px -1px,transparent 5px,#2F4F3E 5.2px 6.2px,transparent 6.4px) 0 0/32px 12px repeat-x;
+  animation:nav-luces 2.4s ease-in-out infinite alternate}
+@keyframes nav-luces{from{filter:brightness(.8) saturate(.9)}to{filter:brightness(1.25) saturate(1.15)}}
+/* gorrito en el logo */
+.marca{position:relative}
+.marca::before{content:"";position:absolute;left:-7px;top:1px;width:24px;height:18px;pointer-events:none;transform:rotate(-20deg);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 18'%3E%3Cpath d='M3 14 C6 5 12 1 19 4 C17 7 16 10 17 14 Z' fill='%23D7263D'/%3E%3Crect x='1' y='12.5' width='18' height='4.5' rx='2.2' fill='%23fff'/%3E%3Ccircle cx='20.5' cy='4.5' r='2.8' fill='%23fff'/%3E%3C/svg%3E") no-repeat center/contain}
+/* nieve suave en la banda azul de la portada */
+.hero-band>.wrap{position:relative}
+.hero-band>.wrap::before{content:"";position:absolute;top:-80px;bottom:-80px;left:-50vw;right:-50vw;pointer-events:none;opacity:.7;
+  background-image:
+    radial-gradient(circle,#fff 0 1.6px,transparent 2.2px),
+    radial-gradient(circle,#fff 0 1.1px,transparent 1.7px),
+    radial-gradient(circle,rgba(255,255,255,.8) 0 2.2px,transparent 2.8px);
+  background-size:140px 160px,90px 110px,220px 240px;
+  background-position:10px 0,60px 40px,120px 80px;
+  animation:nav-nieve 18s linear infinite}
+@keyframes nav-nieve{to{background-position:30px 160px,40px 150px,150px 320px}}
+/* saludo en el pie */
+footer.pie-sitio::before{content:"🎄  Felices fiestas y un muy buen 2027 · informatica.uy";display:block;text-align:center;padding:12px 16px;
+  font-weight:700;color:#F2C46D;background:#102638;border-bottom:1px solid rgba(242,196,109,.25)}
+@media (prefers-reduced-motion:reduce){header::after,.hero-band>.wrap::before{animation:none}}
+@media print{header::after,.marca::before,.hero-band>.wrap::before,footer.pie-sitio::before{display:none}}
+/* ===== fin NAVIDAD 2026 ===== */

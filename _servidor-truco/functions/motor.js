@@ -101,7 +101,9 @@ function handWinner(r,mano){
   const tmHasFlor=s=>F.flor[s]&&F.flor[s].has&&!F.florLost[s];
   const tmCanEnv=s=>tmCanPlay(s)&&F.baza===0&&!F.envidoDone&&!F.played[0][s]&&!tmHasFlor(s);
   const tmEnvInTruco=s=>{const p=F.pending;return p&&p.type==='truco'&&p.to===s&&p.level===1&&F.baza===0&&!F.envidoDone&&!F.played[0][s]&&!F.stash&&!tmHasFlor(s)};
-  const tmCanTruco=s=>tmCanPlay(s)&&F.truco<3&&(F.raiseBy===null?F.truco===0:F.raiseBy===tmTeam(s));
+  // Regla uruguaya: si los rivales ya jugaron su última carta y es un 4 que no es pieza (la más baja de la mesa, a la vista), se juega quieto: no se puede cantar.
+  const tmCuatro=s=>{if(AR())return false;const b=F.played[F.baza]||{},riv=F.active.filter(x=>tmTeam(x)!==tmTeam(s));return riv.length>0&&riv.every(x=>b[x]&&!F.cards[x].length&&b[x].n===4&&rank(b[x],F.muestra)===REST[4])};
+  const tmCanTruco=s=>tmCanPlay(s)&&F.truco<3&&(F.raiseBy===null?F.truco===0:F.raiseBy===tmTeam(s))&&!tmCuatro(s);
   const tmFlorAvail=s=>!F.ended&&tmHasFlor(s)&&!F.florSung[s]&&!F.played[0][s]&&F.baza===0&&(!F.pending||F.pending.to===s)&&!(F.pending&&(F.pending.type==='flor'||F.pending.type==='perros'));
   function tmAddPts(t,n,why){
     if(E.over)return;E.score[t]+=n;tmLog(`${TEAMN[t]==='Nosotros'?'Equipo 1':'Equipo 2'} suma ${n} (${why}).`);EV.push({k:'pts',team:t,n,why});
@@ -119,6 +121,10 @@ function handWinner(r,mano){
     for(const s of ord){const v=kind==='flor'?(tmHasFlor(s)?F.flor[s].val:-1):tanto(F.orig[s],F.muestra);if(v<0)continue;const t=tmTeam(s);if(!best[t]||v>best[t].v)best[t]={v,s}}
     let team;
     if(!best[0])team=1;else if(!best[1])team=0;else if(best[0].v!==best[1].v)team=best[0].v>best[1].v?0:1;else team=ord.indexOf(best[0].s)<ord.indexOf(best[1].s)?0:1;
+    // Canto en orden desde el mano: cada uno dice su número si le gana a lo dicho por el otro equipo; si no, «son buenas».
+    const d={};let bb=null;for(const s of ord){const v=kind==='flor'?(tmHasFlor(s)?F.flor[s].val:-1):tanto(F.orig[s],F.muestra);if(v<0)continue;
+      if(!bb){d[s]=v;bb={t:tmTeam(s),v}}else if(tmTeam(s)===bb.t)continue;else if(v>bb.v){d[s]=v;bb={t:tmTeam(s),v}}else d[s]='buenas'}
+    F.dijo={kind,d};EV.push({k:'dijo',kind,d});
     const txt=[0,1].map(t=>best[t]?`${best[t].v} (${tmName(best[t].s)})`:`equipo ${t+1} sin ${kind}`).join(' · ');
     tmLog(kind==='flor'?`Flor: ${txt}`:`Tantos: ${txt}`);
     return {team,txt};
@@ -355,7 +361,7 @@ function handWinner(r,mano){
     return {n:E.n,var:E.var,score:E.score,mano:F.mano,tipo:F.tipo,active:F.active,muestra:AR()?null:F.muestra,played:F.played,baza:F.baza,res:F.res,
       turn:F.turn,truco:F.truco,envidoDone:F.envidoDone,florSung:F.florSung,nc,
       pending:p?{type:p.type,level:p.level||null,calls:p.calls||null,from:p.from,team:p.team,to:p.to,stage:p.stage||null}:null,
-      ended:F.ended,over:E.over,ganador:E.ganador,ultima:E.ultima,show,log:E.log.slice(0,25),manoN:E.mano_n,actor:actor(),pico:F.tipo!=='r'};
+      ended:F.ended,over:E.over,ganador:E.ganador,ultima:E.ultima,show,dijo:F.dijo||null,log:E.log.slice(0,25),manoN:E.mano_n,actor:actor(),pico:F.tipo!=='r'};
   }
   function privado(s){
     const t=tmTeam(s),act=F.active.includes(s);
