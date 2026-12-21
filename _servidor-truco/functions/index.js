@@ -372,6 +372,29 @@ async function acreditarOrder(orderId) {
     return true;
   });
 }
+// Acredita una compra a partir de un pago aprobado (Mercado Pago a veces no actualiza la order, pero el pago sí llega con nuestra referencia).
+async function acreditarConPago(p) {
+  const id = p && p.external_reference; if (!id || !/^[a-z0-9]{6,40}$/i.test(id)) return false;
+  if (p.status !== 'approved') return false;
+  return db.runTransaction(async tx => {
+    const s = await tx.get(compraRef(id)); if (!s.exists) return false;
+    const c = s.data(); if (c.estado === 'pagada') return true;
+    if (Number(p.transaction_amount) < c.monto || (p.currency_id && p.currency_id !== 'UYU')) { tx.update(compraRef(id), { estado: 'monto_incorrecto' }); return false; }
+    const prod = PRODUCTOS[c.producto]; const js = await tx.get(jugRef(c.uid)); const j = js.exists ? js.data() : {};
+    const upd = { compras: admin.firestore.FieldValue.increment(1), actualizado: Date.now() };
+    if (prod.da) upd.cosmeticos = admin.firestore.FieldValue.arrayUnion(...prod.da);
+    if (prod.socio) upd.socioHasta = Math.max(Date.now(), j.socioHasta || 0) + prod.socio * DIA;
+    tx.set(jugRef(c.uid), upd, { merge: true });
+    tx.update(compraRef(id), { estado: 'pagada', pagada: Date.now(), mpPago: String(p.id), medio: (p.payment_type_id || '') + ' ' + (p.payment_method_id || '') });
+    return true;
+  });
+}
+async function acreditarPago(pagoId) { return acreditarConPago(await mp('/v1/payments/' + encodeURIComponent(pagoId))); }
+async function buscarPagoDeCompra(compraId) {
+  const r = await mp('/v1/payments/search?external_reference=' + encodeURIComponent(compraId) + '&sort=date_created&criteria=desc&limit=10');
+  for (const p of (r && r.results) || []) if (p.status === 'approved' && await acreditarConPago(p)) return true;
+  return false;
+}
 // ---------- Socio: suscripción con débito automático (Mercado Pago Suscripciones) ----------
 const SOCIO_MES = 99;
 const subRef = id => db.collection('truco_suscripciones').doc(id);
@@ -441,8 +464,10 @@ async function revisarCompras(auth) {
   let nuevas = 0;
   for (const d of q.docs) {
     const c = d.data();
-    if (!c.mpOrder) continue;
-    try { if (await acreditarOrder(c.mpOrder)) nuevas++; } catch (e) { console.error(e); }
+    let ok = false;
+    if (c.mpOrder) { try { ok = await acreditarOrder(c.mpOrder); } catch (e) { console.error(e); } }
+    if (!ok) { try { ok = await buscarPagoDeCompra(d.id); } catch (e) { console.error(e); } }
+    if (ok) nuevas++;
     if (Date.now() - c.creada > 2 * DIA) await d.ref.update({ estado: 'vencida' }).catch(() => { });
   }
   return { nuevas };
@@ -582,7 +607,8 @@ exports.mpAviso = onRequest({ secrets: [MP_TOKEN], cors: false }, async (req, re
     const tipo = (req.query && (req.query.type || req.query.topic)) || (req.body && (req.body.type || req.body.topic));
     if (id && tipo === 'subscription_preapproval') await actualizarSub(String(id));
     else if (id && tipo === 'subscription_authorized_payment') await cobroSub(String(id));
-    else if (id && (!tipo || tipo === 'order')) await acreditarOrder(String(id));
+    else if (id && (tipo === 'payment' || tipo === 'payment.created' || tipo === 'payment.updated')) await acreditarPago(String(id));
+    else if (id && (!tipo || tipo === 'order')) { const ok = await acreditarOrder(String(id)); if (!ok) { const o = await mp('/v1/orders/' + encodeURIComponent(String(id))).catch(() => null); if (o && o.external_reference) await buscarPagoDeCompra(o.external_reference); } }
   } catch (e) { console.error('mpAviso', e); }
   res.status(200).send('ok');
 });

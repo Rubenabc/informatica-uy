@@ -1576,7 +1576,7 @@ function olClick(d){
     case 'salirno':OL.confirmSalir=false;render();return true;
     case 'salirsi':OL.confirmSalir=false;olCall({op:'salir',mesa:OL.mesaId}).then(()=>olVolverLobby());return true;
     case 'lobby':olVolverLobby();return true;
-    case 'tienda':OL.vista='tienda';OL.login=null;render();return true;
+    case 'tienda':OL.vista='tienda';OL.login=null;olChequeoCompras();render();return true;
     case 'revancha':olCall({op:'revancha',mesa:OL.mesaId});return true;
     case 'echar':olCall({op:'perros',mesa:OL.mesaId});return true;
     case 'volver':olCall({op:'volver',mesa:OL.mesaId});return true;
@@ -1631,9 +1631,13 @@ function olMiJugador(){
   if(OL.user&&!OL.anon)olDiario();else{yoJ={};OL.admin=false;OL.diarioPedido=null}
   if(!OL.user||OL.anon){if((S.comp||[]).length||S.socioHasta){S.comp=[];S.socioHasta=0;S.marco=null;saveS();aplicarPano()}return}
   OL.unsubYo=fbx.onSnapshot(fbx.doc(fbx.db,'truco_jugadores',OL.user.uid),s=>{
-    const j=s.exists()?s.data():{};yoJ=j;const antes=(S.comp||[]).length,antesS=S.socioHasta||0;
+    const j=s.exists()?s.data():{};yoJ=j;const antes=(S.comp||[]).length,antesS=S.socioHasta||0,viejos=new Set(S.comp||[]);
     S.comp=j.cosmeticos||[];S.socioHasta=j.socioHasta||0;S.marco=j.equipado&&j.equipado.marco||null;saveS();
-    if(OL.esperandoCompra&&(S.comp.length>antes||S.socioHasta>antesS)){OL.esperandoCompra=false;OL.compraMsg=null;olToast(S.socioHasta>antesS?'¡Listo! Ya sos socio del truco ⭐':'¡Listo! Ya tenés lo que compraste. Elegilo en la tienda.')}
+    if(OL.esperandoCompra&&(S.comp.length>antes||S.socioHasta>antesS)){OL.esperandoCompra=false;OL.compraMsg=null;const nuevos=S.comp.filter(k=>!viejos.has(k));
+      // lo recién comprado se pone solo
+      for(const k of nuevos){if(k.startsWith('pano_'))S.pano=k;else if(k.startsWith('dorso_'))S.dorsoX=k;else if(k.startsWith('marco_')){S.marco=k;olCall({op:'equipar',marco:k})}}
+      saveS();
+      olToast(S.socioHasta>antesS?'¡Listo! Ya sos socio del truco ⭐':nuevos.some(k=>/^(pano|dorso|marco)_/.test(k))?'¡Listo! Ya lo estás usando. Lo podés cambiar desde la tienda o el menú.':'¡Listo! Ya tenés lo que compraste.')}
     aplicarPano();render();
   },e=>console.error(e));
 }
@@ -1642,6 +1646,8 @@ async function olComprar(k){
   const r=await olCall({op:'comprar',producto:k});
   if(r&&r.url){OL.compraMsg='Te llevamos a Mercado Pago para pagar…';render();location.href=r.url}
 }
+// Al abrir la tienda, revisa si quedó alguna compra pagada sin acreditar.
+function olChequeoCompras(){if(OL.anon||!OL.user)return;OL.esperandoCompra=true;fbx.call({op:'revisarCompras'}).catch(()=>{})}
 function olRevisarCompras(){
   if(OL.anon||!OL.user)return;let n=0;OL.esperandoCompra=true;
   const vez=()=>{if(!OL.esperandoCompra||n++>12)return;fbx.call({op:'revisarCompras'}).catch(()=>{});setTimeout(vez,5000)};vez();
@@ -1897,7 +1903,7 @@ document.addEventListener('click',e=>{
     case 'closeregla':regla=false;render();break;
     case 'menu':clearTimeout(aiTimer);clearTimeout(tmTimer);if(screen==='online'){const id=OL.mesaId;olCerrarTodo();if(id)try{sessionStorage.setItem('truco_mesa',id)}catch(e){}}screen='menu';render();break;
     case 'online':olEntrar();break;
-    case 'tienda':olEntrar().then(()=>{OL.vista='tienda';render()});break;
+    case 'tienda':olEntrar().then(()=>{OL.vista='tienda';olChequeoCompras();render()});break;
     case 'copiarcuenta':try{navigator.clipboard.writeText(CUENTA_MP)}catch(e){}copiado=true;render();setTimeout(()=>{copiado=false;render()},2500);break;
     case 'again':newGame();break;
     case 'confirm':confirmArmed();break;
