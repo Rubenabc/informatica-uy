@@ -339,13 +339,20 @@ function load(){
   try{ var raw = localStorage.getItem(KEY); if(raw){ return normal(JSON.parse(raw)); } }catch(e){}
   return null;
 }
+/* Todo lo que llega de un enlace compartido o del guardado se valida:
+   ids solo con letras, números, - y _; textos como texto; tamaños con tope. */
+function okId(x){ x = String(x==null?"":x); return /^[A-Za-z0-9_-]{1,40}$/.test(x) ? x : ""; }
+function txt(x, max){ return (x==null || typeof x==="object" ? "" : String(x)).slice(0, max||300); }
 function normal(s){
   var b = ejemplo();
-  if(!s || typeof s!=="object") return b;
-  s.meta = Object.assign({}, b.meta, s.meta||{});
+  if(!s || typeof s!=="object" || Array.isArray(s)) return b;
+  var metaIn = (s.meta && typeof s.meta==="object") ? s.meta : {};
+  s.meta = {};
+  Object.keys(b.meta).forEach(function(k){ s.meta[k] = txt(metaIn[k]!=null ? metaIn[k] : b.meta[k], 200); });
   var inc = s.incluir || {};
   if(!s.criterioProyecto) s.criterioProyecto = {nombre:"Proyecto", incluir: inc.proyecto!==false};
-  s.criterioProyecto.nombre = String(s.criterioProyecto.nombre||"Proyecto");
+  if(typeof s.criterioProyecto!=="object") s.criterioProyecto = {nombre:"Proyecto", incluir:true};
+  s.criterioProyecto = {nombre: txt(s.criterioProyecto.nombre||"Proyecto", 40), incluir: s.criterioProyecto.incluir!==false};
   s.criterioProyecto.incluir = s.criterioProyecto.incluir!==false;
   var viejo = !Array.isArray(s.criterios);
   if(viejo){
@@ -354,19 +361,27 @@ function normal(s){
     var usaOtro = (s.otroLabel && s.otroLabel!=="Otro") || (s.proyectos||[]).some(function(p){ return (p.integrantes||[]).some(function(m){ return m.otro; }); });
     if(usaOtro) s.criterios.push({id:"otro", nombre:s.otroLabel||"Otro", incluir:inc.otro!==false});
   }
-  s.criterios = s.criterios.filter(function(c){ return c && c.id; }).map(function(c){ return {id:String(c.id), nombre:String(c.nombre||""), incluir:c.incluir!==false, fijo:!!c.fijo}; });
+  var renom = {}, vistos = {};
+  s.criterios = s.criterios.filter(function(c){ return c && typeof c==="object" && c.id!=null; }).slice(0,12).map(function(c){
+    var id = okId(c.id); if(!id || vistos[id]) id = "c"+uid();
+    renom[String(c.id)] = id; vistos[id] = true;
+    return {id:id, nombre:txt(c.nombre, 40), incluir:c.incluir!==false, fijo:!!c.fijo && (id==="defensa" || id==="anio")};
+  });
   delete s.otroLabel; delete s.incluir;
   if(!Array.isArray(s.proyectos)) s.proyectos = [];
-  s.proyectos.forEach(function(p){
-    p.id = p.id||uid(); p.nombre = p.nombre||""; p.nota = p.nota==null?"":String(p.nota);
-    if(!Array.isArray(p.integrantes)) p.integrantes = [];
-    if(!Array.isArray(p.media)) p.media = [];
-    p.integrantes.forEach(function(m){
-      m.id = m.id||uid(); m.nombre = m.nombre==null?"":String(m.nombre); m.obs = m.obs==null?"":String(m.obs);
-      if(!m.notas || typeof m.notas!=="object") m.notas = {};
-      ["defensa","anio","otro"].forEach(function(k){ if(m[k]!=null){ if(m[k]!=="") m.notas[k] = String(m[k]); delete m[k]; } });
-      Object.keys(m.notas).forEach(function(k){ m.notas[k] = m.notas[k]==null?"":String(m.notas[k]); });
+  var ids = {};
+  function nuevoId(x){ var id = okId(x); if(!id || ids[id]) id = uid(); ids[id] = true; return id; }
+  s.proyectos = s.proyectos.filter(function(p){ return p && typeof p==="object"; }).slice(0,60).map(function(p){
+    var media = (Array.isArray(p.media) ? p.media : []).filter(function(f){
+      return f && typeof f==="object" && okId(f.id) && /^(image|video)\/[A-Za-z0-9.+-]{1,40}$/.test(String(f.type||""));
+    }).slice(0,200).map(function(f){ return {id:okId(f.id), name:txt(f.name, 120), type:String(f.type), size:Number(f.size)||0}; });
+    var integrantes = (Array.isArray(p.integrantes) ? p.integrantes : []).filter(function(m){ return m && typeof m==="object"; }).slice(0,30).map(function(m){
+      var notasIn = (m.notas && typeof m.notas==="object") ? m.notas : {}, notas = {};
+      ["defensa","anio","otro"].forEach(function(k){ if(m[k]!=null && m[k]!=="") notasIn[k] = m[k]; });
+      Object.keys(notasIn).forEach(function(k){ var id = renom[k] || okId(k); if(id) notas[id] = txt(notasIn[k], 10); });
+      return {id:nuevoId(m.id), nombre:txt(m.nombre, 120), obs:txt(m.obs, 2000), notas:notas};
     });
+    return {id:nuevoId(p.id), nombre:txt(p.nombre, 120), nota:txt(p.nota, 10), integrantes:integrantes, media:media};
   });
   return s;
 }
@@ -416,7 +431,7 @@ function tone(n){ return n==null ? "" : n>=9 ? "hi" : n>=6 ? "mid" : "lo"; }
 
 /* ---------- dibujo ---------- */
 var $projects = document.getElementById("projects");
-function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 var ICON_DEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
 function memberCrit(){ return state.criterios.map(function(c){ return c.id; }); }
 
@@ -908,7 +923,7 @@ document.getElementById("btnShare").addEventListener("click", function(){
 state = load();
 var incoming = null;
 var m = location.hash.match(/[#&]d=([^&]+)/);
-if(m){ try{ incoming = expand(JSON.parse(b64d(m[1]))); }catch(e){ incoming = null; } }
+if(m && m[1].length < 200000){ try{ var dat = JSON.parse(b64d(m[1])); incoming = (dat && typeof dat==="object" && !Array.isArray(dat)) ? expand(dat) : null; }catch(e){ incoming = null; } }
 if(incoming && !state){ state = incoming; save(); history.replaceState(null,"",location.pathname+location.search); }
 else if(incoming){
   var n = document.getElementById("notice"); n.classList.add("show");

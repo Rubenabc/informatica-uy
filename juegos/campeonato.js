@@ -17,7 +17,38 @@ const puntosDe = p => PUNTOS_JUEGOS.puntos(p);
 
 /* ---------- utilidades ---------- */
 const $ = (s, r = document) => r.querySelector(s);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* Lo que viene de Firestore lo puede haber escrito otro jugador: se valida antes de mostrarlo o calcular. */
+const codValido = cod => /^[A-Z0-9-]{3,30}$/.test(String(cod || ""));
+const numero = (v, min, max, def) => { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def; };
+const msDe = v => v && typeof v.toMillis === "function" ? v.toMillis() : numero(v, 0, 8.64e15, 0);
+function limpiarCamp(c){
+  c = c && typeof c === "object" ? c : {};
+  const miembros = {};
+  if(c.miembros && typeof c.miembros === "object")
+    Object.keys(c.miembros).slice(0, MAX_JUGADORES).forEach(uid => { if(/^[A-Za-z0-9]{1,128}$/.test(uid)) miembros[uid] = String(c.miembros[uid] ?? "").slice(0, 30); });
+  const modo = c.modo === "meta" ? "meta" : "puntos";
+  return {
+    nombre: typeof c.nombre === "string" ? c.nombre.slice(0, 60) : "",
+    creador: typeof c.creador === "string" ? c.creador : "",
+    miembros, modo,
+    meta: modo === "meta" ? Math.round(numero(c.meta, 100, 1e6, 100)) : 0,
+    minutosDia: Math.round(numero(c.minutosDia, 1, 1440, 60)),
+    juegos: Array.isArray(c.juegos) ? c.juegos.filter(t => typeof t === "string" && Object.prototype.hasOwnProperty.call(NOMBRE_TIPO, t)) : [],
+    inicio: msDe(c.inicio), fin: msDe(c.fin), cerrado: c.cerrado === true
+  };
+}
+function limpiarPartida(p){
+  p = p && typeof p === "object" ? p : {};
+  return {
+    tipo: typeof p.tipo === "string" && Object.prototype.hasOwnProperty.call(NOMBRE_TIPO, p.tipo) ? p.tipo : "",
+    nivel: String(p.nivel ?? "").slice(0, 20),
+    puzzle: String(p.puzzle ?? "").slice(0, 80),
+    ms: Math.round(numero(p.ms, 15000, 86400000, 86400000)),
+    pistas: Math.round(numero(p.pistas, 0, 20, 0)),
+    fin: msDe(p.fin)
+  };
+}
 const app = () => $("#app");
 const diaUY = ms => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Montevideo" }).format(new Date(ms));
 const fecha = ms => new Intl.DateTimeFormat("es-UY", { timeZone: "America/Montevideo", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(ms));
@@ -173,10 +204,11 @@ function dlgUnirme(cod = ""){
 
 async function unirme(codTxt){
   const cod = codTxt.trim().toUpperCase().replace(/\s+/g, "");
+  if(!codValido(cod)) return "Ese código no es válido. Es una palabra, un guion y 4 números (ej.: PIONONO-4821).";
   try{
     const ref = fb.doc(fb.db, "campeonatos", cod), s = await fb.getDoc(ref);
     if(!s.exists()) return "No existe un campeonato con ese código.";
-    const c = s.data();
+    const c = limpiarCamp(s.data());
     if(!c.miembros[usuario.uid]){
       if(c.cerrado || Date.now() > c.fin) return "Ese campeonato ya terminó.";
       if(Object.keys(c.miembros).length >= MAX_JUGADORES) return `Ese campeonato ya tiene ${MAX_JUGADORES} jugadores.`;
@@ -255,6 +287,7 @@ async function vista(cod){
   document.title = `Campeonato ${cod} · informatica.uy`;
   const caja = $("#camp-vista");
   if(!listo){ caja.innerHTML = `<p>No se pudo conectar con los campeonatos. Revisá tu conexión y recargá la página.</p>`; return; }
+  if(!codValido(cod)){ caja.innerHTML = `<p>Ese código de campeonato no es válido.</p>`; return; }
   if(!usuario || !perfil){
     caja.innerHTML = `<p>Para ver la tabla, entrá con tu apodo y tu PIN.</p><div class="fila-b"><button type="button" class="solid" data-camp="entrar">Entrar</button><button type="button" data-camp="crear-jugador">Crear mi jugador</button></div>`;
     return;
@@ -263,7 +296,7 @@ async function vista(cod){
     const s = await fb.getDoc(fb.doc(fb.db, "campeonatos", cod));
     if(vistaActual !== cod) return;
     if(!s.exists()){ caja.innerHTML = `<p>No existe un campeonato con ese código. Puede que el creador lo haya eliminado.</p>`; quitarDeMiLista(cod); return; }
-    const c = s.data(), soy = !!c.miembros[usuario.uid], creador = c.creador === usuario.uid;
+    const c = limpiarCamp(s.data()), soy = !!c.miembros[usuario.uid], creador = c.creador === usuario.uid;
     if(!soy){
       caja.innerHTML = `<p>No estás en este campeonato${(perfil.campeonatos || []).includes(cod) ? " (el creador te sacó)" : ""}.</p>
         ${!c.cerrado && Date.now() < c.fin ? `<div class="fila-b"><button type="button" class="solid" data-camp="unirme-a" data-cod="${esc(cod)}">Sumarme</button></div>` : ""}`;
@@ -272,7 +305,7 @@ async function vista(cod){
     const partidas = {};
     await Promise.all(Object.keys(c.miembros).map(async uid => {
       const q = await fb.getDocs(fb.query(fb.collection(fb.db, "jugadores", uid, "partidas"), fb.where("fin", ">=", fb.Timestamp.fromMillis(c.inicio))));
-      partidas[uid] = q.docs.map(x => { const p = x.data(); return { ...p, fin: p.fin?.toMillis ? p.fin.toMillis() : 0 }; });
+      partidas[uid] = q.docs.map(x => limpiarPartida(x.data()));
     }));
     if(vistaActual !== cod) return;
     const filas = calcular(c, partidas), ahora = Date.now(), terminado = c.cerrado || ahora > c.fin;

@@ -4,6 +4,7 @@
   root.AguinaldoCalculo = api;
 }(typeof globalThis !== "undefined" ? globalThis : this, function () {
   var MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "setiembre", "octubre", "noviembre", "diciembre"];
+  /* BPC por año (decreto): es el único lugar donde está; actualizarla en enero. */
   var BPC = {2025: 6576, 2026: 6864};
 
   function parseMoney(value) {
