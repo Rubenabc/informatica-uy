@@ -297,7 +297,8 @@ function handWinner(r,mano){
     if(p){
       if(p.to!==s)return o;
       if(p.type==='perros'){o.push('perros');return o}
-      if(tmFlorAvail(s))o.push('flor');
+      // Con flor es obligatorio cantarla: antes de contestar, solo se puede cantar la flor.
+      if(tmFlorAvail(s)&&p.type!=='flor'){o.push('flor');return o}
       if(p.type==='truco'){o.push('quiero');if(p.level<3)o.push('raise');if(tmEnvInTruco(s))o.push('envido','real','tantos','falta');o.push('noquiero')}
       else if(p.type==='envido'){o.push('quiero');if(!p.calls.includes('falta'))o.push('envido','real','tantos','falta');o.push('noquiero')}
       else if(p.type==='flor'){
@@ -307,8 +308,8 @@ function handWinner(r,mano){
       return o;
     }
     if(F.turn!==s)return o;
+    if(tmFlorAvail(s)){o.push('flor','mazo');return o}
     o.push('play');
-    if(tmFlorAvail(s))o.push('flor');
     if(tmCanEnv(s))o.push('envido','real','tantos','falta');
     if(tmCanTruco(s))o.push('truco');
     o.push('mazo');

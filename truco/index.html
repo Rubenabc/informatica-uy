@@ -41,6 +41,7 @@ h1{font-family:Rye,serif;font-weight:400;font-size:44px;line-height:1.05;color:v
 .back{background:repeating-linear-gradient(45deg,#1f3f7a 0 5px,#2b55a0 5px 10px);border:3px solid #fdfaf1;outline:1px solid #cfc6b0}
 .slot{border:2px dashed rgba(255,255,255,.22);background:none;box-shadow:none}
 .play{cursor:pointer}.play:hover,.play:active{transform:translateY(-8px)}
+.btn.opt.maestro{width:100%;margin-top:8px}.btn.opt.bloq{opacity:.75}.mprog{display:block;height:6px;border-radius:4px;background:rgba(255,255,255,.2);margin-top:6px;overflow:hidden}.mprog i{display:block;height:100%;background:#e6b84a}
 </style>
 </head>
 <body>
@@ -137,6 +138,23 @@ body.pano-navidad{background:radial-gradient(circle at 20% 30%,rgba(255,255,255,
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:72px;padding:6px 8px;border-radius:10px;border:2px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:#fff;font-family:inherit;font-size:13px;font-weight:600;line-height:1.2;cursor:pointer}
 .chip.on{border-color:var(--gold);background:rgba(242,193,78,.18)}.chip small{color:var(--gold);font-size:11px}.chip .pv{width:56px;height:24px;border-radius:6px;display:block}.chip img{width:30px;height:46px;image-rendering:pixelated}.chip .dc{font-size:34px;line-height:46px}
 .pv-verde{background:radial-gradient(circle,#1a7a4a,#0b3d24)}
+.extras{margin-top:6px}.sena-ini{border:2px solid var(--gold)}.extras-box{display:flex;flex-direction:column;gap:8px}
+.seat .sc{flex-direction:column;gap:2px}.sc .dorsos{display:flex;gap:2px;justify-content:center}.sc .jugo{display:flex;flex-direction:column;align-items:center;gap:1px;margin-top:4px;padding:3px 4px 2px;border-radius:8px;background:rgba(242,193,78,.14);border:1px dashed rgba(242,193,78,.55)}.sc .jugo small{font-size:10px;color:var(--gold);font-weight:700}
+.score>:first-child{box-shadow:inset 0 0 0 2px rgba(140,190,255,.55)}.score>:last-child{box-shadow:inset 0 0 0 2px rgba(255,140,130,.5)}
+.mesa-r{display:flex;flex-direction:column;gap:6px;padding:8px;margin:6px 0;border-radius:28px;background:radial-gradient(120% 90% at 50% 50%,rgba(255,255,255,.07),rgba(0,0,0,.28));border:3px solid rgba(110,70,40,.75)}
+.mesa-r .eq{border-radius:18px;padding:4px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.mesa-r .eq1{background:rgba(214,64,64,.16);border:2px solid rgba(255,140,130,.55)}.mesa-r .eq0{background:rgba(60,130,220,.16);border:2px solid rgba(140,190,255,.6)}
+.mesa-r .eqn{font-size:11px;font-weight:900;letter-spacing:.14em}.mesa-r .eq1 .eqn{color:#ffb4a8}.mesa-r .eq0 .eqn{color:#9fd3ff}
+.mesa-r .fila{display:flex;justify-content:space-around;width:100%;gap:4px}
+.mesa-r .ms{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px;border-radius:14px;position:relative;min-width:0}
+.mesa-r .ms.turno{background:rgba(242,193,78,.18);box-shadow:0 0 0 2px var(--gold)}.mesa-r .ms.fuera{opacity:.45}
+.mesa-r .mn{font-size:12px;font-weight:800;text-align:center;line-height:1.15;display:flex;align-items:center;gap:3px;flex-wrap:wrap;justify-content:center}
+.mesa-r .ms.t0 .mn{color:#cfe6ff}.mesa-r .ms.t1 .mn{color:#ffd6d0}.mesa-r .ms.yo .mn{color:#fff}.mesa-r .mn em{font-style:normal;font-size:10px;background:var(--gold);color:#1b1b1b;border-radius:999px;padding:0 5px}
+.mesa-r .md{display:flex;gap:3px;min-height:37px}.mesa-r .bz{font-weight:900;color:var(--gold);font-size:13px}
+.mesa-r .slot{width:50px;height:75px;border:2px dashed rgba(255,255,255,.22);border-radius:7px}
+.mesa-r .sena{font-size:11px;text-align:center}.mesa-r .mc{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:2px 0}
+.mesa-r .mc .muestra{display:flex;flex-direction:column;align-items:center;font-size:11px}.mesa-r .mc .rbs{display:flex;flex-direction:column;gap:3px;font-size:12px}
+.mesa-r .bubble{position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:3;white-space:nowrap}
 .dijo{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--gold);color:#1b1b1b;font-size:12px;font-weight:700;white-space:nowrap}
 .foot{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:var(--dim);margin-top:auto}
 .foot img,.logo{border-radius:6px;display:inline-block;vertical-align:middle}
@@ -338,10 +356,11 @@ function addPts(i,n,why){
   G.score[i]+=n;log(`${NAMES[i]} suma ${n} (${why}).`);
   toast(`${i===0?'Sumás':'La IA suma'} ${n} · ${why}`);
   if(G.score[i]>=S.target){G.score[i]=S.target;G.over=true;H.ended=true;clearTimeout(aiTimer);
+    if(DIF()){MJ.partidas++;mjSave()}
     setTimeout(()=>{G.overlay={type:'game',winner:i};render()},1100)}
 }
 function endHand(w,pts,why){
-  if(H.ended)return;H.pending=null;
+  if(H.ended)return;mjAprender();H.pending=null;
   if(H.florEnd){H.florEnd=false;const fv=[H.flor[0].val,H.flor[1].val];H.dijo={kind:'flor',d:cantoTantos([G.mano,1-G.mano],s=>fv[s],s=>s)};const fw=fv[0]>fv[1]?0:fv[1]>fv[0]?1:G.mano;addPts(fw,3,`la mía es flor (vos ${fv[0]} · IA ${fv[1]})`);if(G.over){H.ended=true;render();return}}
   addPts(w,pts,why);
   if(G.over){render();return}
@@ -361,6 +380,7 @@ const canTruco=i=>canPlay(i)&&H.truco<3&&(H.raiseBy===null?H.truco===0:H.raiseBy
 function act(i,a,x){
   if(H.ended||G.over)return;
   const p=H.pending;
+  if(i===0)mjObs(a,p);
   switch(a){
     case 'play':{
       if(H.baza===0&&H.flor[i].has&&!H.florSung[i]&&!H.florLost[i]&&H.florResolved){H.florLost[i]=true;log(`${NAMES[i]} no cantó la flor y la perdió.`)}
@@ -375,7 +395,7 @@ function act(i,a,x){
       }else H.turn=o;
       break;}
     case 'truco':{const L=H.truco+1;H.trucoBy[i]++;say(i,`¡${TRUCO_N[L]}!`);H.pending={type:'truco',level:L,from:i,to:1-i};break}
-    case 'raise':{const L=p.level+1;say(i,`¡Quiero ${TRUCO_N[L].toLowerCase()}!`);H.truco=p.level;H.raiseBy=null;H.pending={type:'truco',level:L,from:i,to:1-i};break}
+    case 'raise':{const L=p.level+1;(H.quiso||(H.quiso=[0,0]))[i]++;say(i,`¡Quiero ${TRUCO_N[L].toLowerCase()}!`);H.truco=p.level;H.raiseBy=null;H.pending={type:'truco',level:L,from:i,to:1-i};break}
     case 'tantos':case 'envido':case 'real':case 'falta':
       if(a==='tantos')a=x;
       say(i,a===+a?`¡${a} de envido!`:ENV_L[a]);H.envCall=H.envCall||[0,0];H.envCall[i]++;
@@ -384,7 +404,7 @@ function act(i,a,x){
       break;
     case 'quiero':
       say(i,'¡Quiero!');
-      if(p.type==='truco'){H.truco=p.level;H.raiseBy=i;H.pending=null}
+      if(p.type==='truco'){H.truco=p.level;H.raiseBy=i;H.pending=null;(H.quiso||(H.quiso=[0,0]))[i]++}
       else if(p.type==='envido')resolveEnvido(true);
       else resolveFlor('quiero',i);
       break;
@@ -476,9 +496,51 @@ function rollout(i,my,opp,first){
   }
   return 0.5;
 }
+// ---------- Aprendizaje de patrones del jugador (IA difícil) ----------
+// La IA difícil recuerda cómo jugás, partido a partido, usando solo lo que se ve en la mesa:
+// cartas jugadas, cartas mostradas al final y los tantos cantados. Nunca mira tus cartas escondidas.
+const DIF=()=>S.level==='dificil'||S.level==='maestro', MAE=()=>S.level==='maestro'&&(!G||!G.equipos);
+function maestroHTML(){
+  const n=Math.min(MJ.partidas,MAESTRO_PARTIDAS),ok=MJ.partidas>=MAESTRO_PARTIDAS;
+  if(!ok&&S.level==='maestro')S.level='dificil';
+  return `<button class="btn opt maestro ${S.level==='maestro'?'':'alt'} ${ok?'':'bloq'}" data-lv="maestro">${ok?'🧠':'🔒'} Maestro<small>${ok?'Ya conoce tu juego: aprendió tus mañas en '+MJ.partidas+' partidas (1 vs 1)':'Juega la IA difícil y aprende tus mañas. Se habilita a las '+MAESTRO_PARTIDAS+' partidas: llevás '+n}</small>${ok?'':`<span class="mprog"><i style="width:${n/MAESTRO_PARTIDAS*100}%"></i></span>`}</button>`;
+}
+const MJ_KEY='truco_modelo_v1';
+const MAESTRO_PARTIDAS=20;   // partidas contra la IA difícil para habilitar Maestro
+const MJ0=()=>({manos:0,partidas:0,t:{calls:0,bluffs:0},fT:{faced:0,fold:0,raise:0},fR:{faced:0,fold:0},e:{calls:0,bluffs:0},fE:{faced:0,fold:0},lead:{n:0,alta:0}});
+let MJ=(()=>{try{const m=JSON.parse(localStorage.getItem(MJ_KEY));if(m&&m.t&&m.fT&&m.e)return Object.assign(MJ0(),m)}catch(e){}return MJ0()})();
+const mjSave=()=>{try{localStorage.setItem(MJ_KEY,JSON.stringify(MJ))}catch(e){}};
+const mjRate=(a,b,prior,w)=>(a+prior*w)/(b+w);   // promedio con un punto de partida razonable mientras hay pocos datos
+const mjBluffT=()=>Math.min(.6,Math.max(.05,mjRate(MJ.t.bluffs,MJ.t.calls,.25,4)));   // cuánto blufeás con el truco
+const mjFoldT=()=>mjRate(MJ.fT.fold,MJ.fT.faced,.33,6);
+const mjRaiseT=()=>mjRate(MJ.fT.raise||0,MJ.fT.faced,.15,6);                       // cuánto te subís al retruco                               // cuánto te vas cuando la IA canta truco
+const mjFoldR=()=>mjRate(MJ.fR.fold,MJ.fR.faced,.35,5);                               // ... cuando la IA sube (retruco / vale cuatro)
+const mjBluffE=()=>Math.min(.6,Math.max(.03,mjRate(MJ.e.bluffs,MJ.e.calls,.15,5)));  // cuánto cantás envido con poco
+const mjFoldE=()=>mjRate(MJ.fE.fold,MJ.fE.faced,.4,6);                                // cuánto no querés el envido de la IA
+// Qué hizo el jugador en esta mano (se resume al terminarla).
+function mjObs(a,p){
+  if(!DIF()||!H)return;const o=H.obs||(H.obs={});
+  if(a==='truco')o.tCall=true;
+  if(a==='raise'){o.tCall=true;if(p&&p.from===1){if(p.level===1){MJ.fT.faced++;MJ.fT.raise=(MJ.fT.raise||0)+1}else MJ.fR.faced++}}
+  if(['envido','real','falta','tantos'].includes(a)){if(p&&p.type==='envido'&&p.from===1)MJ.fE.faced++;else o.eCall=true}
+  if(p&&p.from===1&&(a==='quiero'||a==='noquiero')){
+    if(p.type==='truco'){if(p.level===1){MJ.fT.faced++;if(a==='noquiero')MJ.fT.fold++}else{MJ.fR.faced++;if(a==='noquiero')MJ.fR.fold++}}
+    if(p.type==='envido'){MJ.fE.faced++;if(a==='noquiero')MJ.fE.fold++}
+  }
+  if(a==='play'&&H.baza===0&&!H.played[1][0]){o.lead=true}
+}
+function mjAprender(){
+  if(!DIF()||!H||H.mjOk)return;H.mjOk=true;const o=H.obs||{},m=H.muestra;
+  const vistas=H.played[0].filter(Boolean);
+  const mano=H.show||vistas.length===3?H.orig[0]:null;   // solo si la mano quedó a la vista
+  if(o.tCall&&mano){MJ.t.calls++;const mx=Math.max(...mano.map(c=>rank(c,m))),avg=mano.reduce((s,c)=>s+rank(c,m),0)/3;if(mx<87&&avg<12)MJ.t.bluffs++}
+  if(o.eCall){const t=H.tantos?H.tantos[0]:mano?tanto(mano,m):null;if(t!==null&&!H.flor[0].has){MJ.e.calls++;if(t<26)MJ.e.bluffs++}}
+  if(o.lead&&vistas[0]&&mano){MJ.lead.n++;if(rank(vistas[0],m)>=Math.max(...mano.map(c=>rank(c,m))))MJ.lead.alta++}
+  MJ.manos++;mjSave();
+}
 // Muestra manos posibles del rival coherentes con lo que ya se sabe (cartas vistas, flor, tanto cantado).
 function sampleOpp(i,unk){
-  const o=1-i,k=H.cards[o].length,m=H.muestra,seen=H.played[o].filter(Boolean),hard=S.level==='dificil';
+  const o=1-i,k=H.cards[o].length,m=H.muestra,seen=H.played[o].filter(Boolean),hard=DIF();
   let best=null;
   for(let t=0;t<(hard?40:1);t++){
     shuffle(unk);const s=unk.slice(0,k);best=s;if(!hard)break;
@@ -486,8 +548,9 @@ function sampleOpp(i,unk){
     if(florInfo(full,m).has!==H.flor[o].has&&full.length===3)continue;
     if(H.tantos&&tanto(full,m)!==H.tantos[o])continue;
     if(H.envDeclined[o]&&!H.flor[o].has&&tanto(full,m)>=30&&Math.random()<.85)continue;
-    if(H.trucoBy[o]&&s.length){const mx=Math.max(...s.map(c=>rank(c,m))),blufP=Math.min(.4,(G.read.bluffs+.5)/(G.read.calls+5));if(mx<87&&Math.random()>blufP)continue}
-    if(H.envCall&&H.envCall[o]&&!H.flor[o].has&&full.length===3&&tanto(full,m)<26&&Math.random()>.15)continue;
+    if(H.trucoBy[o]&&s.length){const mx=Math.max(...s.map(c=>rank(c,m))),blufP=MAE()?mjBluffT():Math.min(.4,(G.read.bluffs+.5)/(G.read.calls+5));if(mx<87&&Math.random()>blufP)continue}
+    if(H.quiso&&H.quiso[o]&&full.length===3){const fu=full.map(c=>rank(c,m));if(Math.max(...fu)<87&&fu.filter(r=>r>=13).length<2&&Math.random()<.7)continue}
+    if(H.envCall&&H.envCall[o]&&!H.flor[o].has&&full.length===3&&tanto(full,m)<26&&Math.random()>(MAE()?mjBluffE():.15))continue;
     return s;
   }
   return best;
@@ -495,14 +558,14 @@ function sampleOpp(i,unk){
 function unknownFor(i){const known=new Set([H.muestra.id,...H.cards[i].map(c=>c.id)]);for(const r of H.played)for(const c of r)if(c)known.add(c.id);return deck().filter(c=>!known.has(c.id))}
 function estimate(i,first){
   if(S.level==='facil')return Math.random();
-  const N=S.level==='medio'?70:400,unk=unknownFor(i);let w=0;
+  const N=S.level==='medio'?70:MAE()?900:400,unk=unknownFor(i);let w=0;
   for(let s=0;s<N;s++)w+=rollout(i,H.cards[i],sampleOpp(i,unk),first);
   let p=w/N;if(S.level==='medio')p+=(Math.random()-.5)*.14;return p;
 }
 function aiPickCard(){
   const h=H.cards[1],m=H.muestra,s=h.slice().sort((a,b)=>rank(a,m)-rank(b,m)),opp=H.played[0][H.baza];
   if(S.level==='facil')return h[Math.random()*h.length|0];
-  if(S.level==='dificil'&&h.length>1){
+  if(DIF()&&h.length>1){
     // prueba cada carta y elige la que más gana; a igualdad, guarda la más fuerte
     let best=null,bv=-1;
     for(const c of s){const v=estimate(1,c);if(v>bv+0.015){bv=v;best=c}}
@@ -534,15 +597,23 @@ function aiEnvidoResp(p){
   if(hasF){const lose=faltaVal();const myNeed=S.target-G.score[1];return (t>=30||(t>=28&&lose<=4)||(myNeed<=stake&&t>=27)||(behind()>S.target/3&&t>=26))?'quiero':'noquiero'}
   if(t>=33&&!hasF)return behind()>0||Math.random()<.5?'falta':'real';
   if(t>=31&&stake<=4)return Math.random()<.6?'envido':'real';
-  const thr=27.5+Math.min(4,(stake-2)*.8);
+  // si el jugador canta envido con poco seguido, la IA quiere con menos
+  const thr=27.5+Math.min(4,(stake-2)*.8)-(MAE()?Math.max(0,Math.min(3,(mjBluffE()-.15)*9)):0);
   return t>=thr?'quiero':'noquiero';
 }
 function aiTrucoCall(){
   const lv=S.level,pw=estimate(1);
   if(lv==='facil')return Math.random()<.12;
   if(lv==='medio')return pw>.72&&Math.random()<.8;
+  if(!MAE()){
+    if(pw>.62)return Math.random()<.9;
+    if(pw<.2&&H.baza<2&&Math.random()<.13){H.aiBluff=true;return true}
+    return false;}
+  // Maestro: el farol se ajusta a cuánto se va este jugador ante el truco (aprendido partida a partida).
+  const f=mjFoldT();
   if(pw>.62)return Math.random()<.9;
-  if(pw<.2&&H.baza<2&&Math.random()<.13){H.aiBluff=true;return true}
+  const bp=f>.5?Math.min(.3,.13+(f-.5)*.6):f<.25?.05:.13;
+  if(pw<.2&&H.baza<2&&Math.random()<bp){H.aiBluff=true;return true}
   return false;
 }
 function aiTrucoResp(p){
@@ -552,6 +623,7 @@ function aiTrucoResp(p){
   if(lv==='medio'){if(pw>.82&&can)return 'raise';return pw>.45?'quiero':'noquiero'}
   // experto: valor esperado. Querer gana/pierde L; no querer pierde L-1.
   const L=p.level,evQ=pw*(L+1)-(1-pw)*(L+1),evN=-L;
+  if(MAE()&&H.aiBluff&&p.from===0&&pw<.3)return 'noquiero';   // le descubrieron el farol: no regalar más puntos
   if(can&&pw>.76)return 'raise';
   if(can&&pw<.15&&H.baza<2&&Math.random()<.07)return 'raise';
   return evQ>=evN?'quiero':'noquiero';
@@ -561,7 +633,7 @@ function aiFlorResp(p){
   if(p.stage==='flor'){if(lv==='facil')return ['mia','conenvido','contraflor','achico'][r*4|0];if(lv==='medio')return v>=42?'contraflor':v>=38?'conenvido':v>=33?'mia':'achico';return v>=45?'alresto':v>=41?'contraflor':v>=37?'conenvido':v>=31?'mia':'achico'}
   if(p.stage==='contraflor'){if(lv==='facil')return r<.5?'quiero':'noquiero';if(v>=44)return 'alresto';return v>=(lv==='medio'?38:37)?'quiero':'noquiero'}
   if(lv==='facil')return r<.5?'quiero':'noquiero';
-  return v>=(lv==='medio'?41:40)||(lv==='dificil'&&behind()>S.target/2&&v>=36)?'quiero':'noquiero';
+  return v>=(lv==='medio'?41:40)||(DIF()&&behind()>S.target/2&&v>=36)?'quiero':'noquiero';
 }
 function aiPerrosResp(p){
   const e=p.from,eF=H.flor[e].has,rF=H.flor[1].has,lv=S.level,t=tanto(H.orig[1],H.muestra);
@@ -593,12 +665,12 @@ function aiAct(){
   if(p||H.turn!==1)return;
   if(canEnvido(1)){const c=aiEnvidoCall();if(c){act(1,c);return}}
   if(canTruco(1)&&aiTrucoCall()){act(1,'truco');return}
-  if(S.level==='dificil'&&H.truco>=2&&H.raiseBy!==1&&estimate(1)<.03){act(1,'mazo');return}
+  if(DIF()&&H.truco>=2&&H.raiseBy!==1&&estimate(1)<.03){act(1,'mazo');return}
   const c=aiPickCard();act(1,'play',H.cards[1].indexOf(c));
 }
 // Lectura del rival: el experto registra cuántas veces blufeás con el truco.
 function noteHumanTruco(){
-  if(!H||!H.trucoBy[0])return;
+  return;
   G.read.calls++;
   const m=H.muestra,avg=H.orig[0].reduce((s,c)=>s+rank(c,m),0)/3;
   if(avg<12)G.read.bluffs++;
@@ -607,7 +679,7 @@ function schedule(){
   render();
   if(!H||H.ended||G.over)return;
   const p=H.pending,actor=p?p.to:H.turn;
-  if(actor===1){clearTimeout(aiTimer);aiTimer=setTimeout(aiAct,S.level==='dificil'?1000:850)}
+  if(actor===1){clearTimeout(aiTimer);aiTimer=setTimeout(aiAct,DIF()?1000:850)}
 }
 
 // ---------- Interfaz ----------
@@ -643,7 +715,8 @@ function options(){
   if(H.ended||G.over)return o;
   if(p){
     if(p.to!==0||p.type==='perros')return o;
-    if(florAvail(0))o.push(['flor','Flor']);
+    // Con flor es obligatorio cantarla: antes de contestar, solo se puede cantar la flor.
+    if(florAvail(0)&&p.type!=='flor'){o.push(['flor','¡Flor!']);return o}
     if(p.type==='truco'){
       o.push(['quiero','Quiero']);
       if(p.level<3)o.push(['raise',`Quiero ${TRUCO_N[p.level+1].toLowerCase()}`]);
@@ -661,7 +734,7 @@ function options(){
     return o;
   }
   if(H.turn!==0)return o;
-  if(florAvail(0))o.push(['flor','¡Flor!']);
+  if(florAvail(0)){o.push(['flor','¡Flor!']);o.push(['mazo','Irse al mazo','alt']);return o}
   if(canEnvido(0)){o.push(['envido','Envido']);o.push(['real','Real envido']);o.push(['xtantos','Envido de…']);o.push(['falta','Falta envido'])}
   if(canTruco(0))o.push(['truco',TRUCO_N[H.truco+1]]);
   o.push(['mazo','Irse al mazo','alt']);
@@ -744,7 +817,7 @@ function menuHTML(){
   <div class="row">${OL_OK?'<button class="btn alt" data-a="tienda" style="flex:1">🛍️ Tienda</button>':''}<button class="btn alt" data-a="regla" style="flex:1">📖 Reglamento</button></div>
   <div class="grp"><h3>Modo</h3><div class="row">${[[1,'1 vs 1','vos contra la IA'],[2,'2 vs 2','con un compa IA'],[3,'3 vs 3','con pico a pico']].map(([k,l,d])=>`<button class="btn opt ${S.mode===k?'':'alt'}" data-mode="${k}">${l}<small>${d}</small></button>`).join('')}</div><p style="font-size:12px;opacity:.75;margin-top:6px">En este celular, con compañeros y rivales de la IA. Para jugar con tus amigos, tocá Jugar online.</p></div>
   <div class="grp"><h3>Variante</h3><div class="row"><button class="btn opt ${S.var!=='ar'?'':'alt'}" data-var="uy">Uruguayo<small>con muestra y piezas</small></button><button class="btn opt ${S.var==='ar'?'':'alt'}" data-var="ar">Argentino<small>sin muestra</small></button></div></div>
-  <div class="grp"><h3>Nivel de la IA</h3><div class="row">${L.map(([k,l,d])=>`<button class="btn opt ${S.level===k?'':'alt'}" data-lv="${k}">${l}<small>${d}</small></button>`).join('')}</div></div>
+  <div class="grp"><h3>Nivel de la IA</h3><div class="row">${L.map(([k,l,d])=>`<button class="btn opt ${S.level===k?'':'alt'}" data-lv="${k}">${l}<small>${d}</small></button>`).join('')}</div>${maestroHTML()}</div>
   <div class="grp"><h3>Partido</h3><div class="row">${[12,24,30,36,40].map(t=>`<button class="btn opt ${S.target===t?'':'alt'}" data-t="${t}">A ${t}<small>${t/2} malas y ${t/2} buenas</small></button>`).join('')}</div></div>
   ${HAYVOZ?`<div class="grp"><h3>Voz</h3><div class="row"><button class="btn opt ${S.voz?'':'alt'}" data-a="vozon">Con voz<small>se escuchan los cantos</small></button><button class="btn opt ${S.voz?'alt':''}" data-a="vozoff">Sin voz</button></div></div>`:''}
   ${typeof DORSOS!=='undefined'?`<div class="grp"><h3>Dorso de las cartas</h3><div class="dorsos">${DORSOS.map((u,i)=>`<button type="button" data-dorso="${i}" class="${!S.dorsoX&&S.dorso===i?'on':''}" aria-label="Dorso ${i+1}"><img src="${u}" alt=""></button>`).join('')}${[...TIENDA.dorso,['dorso_navidad','Dorso navideño']].filter(([k])=>tengo(k)).map(([k,t])=>`<button type="button" data-dx="${k}" class="${S.dorsoX===k?'on':''}" aria-label="${t}"><img src="${DX[k]}" alt=""></button>`).join('')}</div></div>`:''}
@@ -824,10 +897,27 @@ function reglaHTML(){
   <li>Desde el lobby podés <b>tomarte una pausa de los porotos</b> por 1, 7 o 30 días. Mientras dura podés jugar sin porotos, y no se puede acortar.</li>
   <li>${jrAyuda()}</li></ul>
   <h3>Niveles de la IA</h3>
-  ${T(['Nivel','Cómo juega'],[['Fácil','Al azar, para aprender.'],['Medio','Calcula su mano y canta cuando tiene juego.'],['Difícil','Como un experto: simula las manos posibles, elige la mejor carta y blufea con medida.']])}
+  ${T(['Nivel','Cómo juega'],[['Fácil','Al azar, para aprender.'],['Medio','Calcula su mano y canta cuando tiene juego.'],['Difícil','Como un experto: simula las manos posibles, elige la mejor carta y blufea con medida. Lee lo que hacés: si quisiste o subiste el truco, da por hecho que tenés cartas.'],['Maestro 🔒','Se habilita después de '+MAESTRO_PARTIDAS+' partidas 1 vs 1 contra la IA difícil. Durante esas partidas la IA aprende tus mañas (cuánto mentís con el truco y el envido, cuánto te vas al mazo, cuánto te subís) y después juega en tu contra con eso, pensando más cada jugada. No hace trampa: solo usa lo que se ve en la mesa, nunca tus cartas escondidas. Lo aprendido queda guardado en este celular.']])}
   <h3>Truco argentino</h3>
   <p>Se elige en el menú. Sin muestra ni piezas; no se echan los perros. Orden: 1 de espadas, 1 de bastos, 7 de espadas, 7 de oros, los 3, los 2, 1 de copas y de oros, 12, 11, 10, 7 de copas y de bastos, 6, 5 y 4. Envido con dos del mismo palo (máximo 33); flor con tres del mismo palo.</p>
   </div><button class="btn" data-a="closeregla">Cerrar</button></div></div>`;
+}
+// ---------- Mesa redonda: cada jugador en su lugar, con la carta que jugó delante ----------
+// Posición en la grilla de 3×3 según cuántos lugares hay a la derecha (sentido antihorario): yo siempre abajo al centro.
+// La mesa se divide por equipos: ELLOS arriba (en rojo) y NOSOTROS abajo (en azul), con la carta jugada hacia el centro.
+function mesaRedondaHTML(n,me,info,centro){
+  const m=k=>(me+k)%n;
+  const arriba=n===6?[m(5),m(3),m(1)]:n===4?[m(3),m(1)]:[m(1)];
+  const abajo=n===6?[m(4),me,m(2)]:n===4?[me,m(2)]:[me];
+  const celda=(s,top)=>{const x=info(s);
+    const carta=x.act?(x.card?cardHTML(x.card,{cls:'sm',notag:1}):'<span class="slot"></span>'):'<small class="mira">mira</small>';
+    const nombre=`<div class="mn">${x.nombre}${x.mano?'<em>mano</em>':''}</div>${x.dijo||''}`;
+    const dorsos=x.act&&s!==me?`<div class="md">${Array.from({length:x.nc||0},()=>back('xs')).join('')}</div>`:'';
+    const pie=`${x.sena||''}${x.bub?`<div class="bubble${x.bub.rx?' big':''}">${esc(x.bub.text)}</div>`:''}`;
+    return `<div class="ms t${top?1:0} ${x.turno?'turno':''} ${x.act?'':'fuera'} ${s===me?'yo':''}">${top?nombre+dorsos+carta+pie:carta+nombre+dorsos+pie}</div>`};
+  return `<div class="mesa-r"><div class="eq eq1"><span class="eqn">ELLOS</span><div class="fila">${arriba.map(s=>celda(s,true)).join('')}</div></div>
+    <div class="mc">${centro}</div>
+    <div class="eq eq0"><div class="fila">${abajo.map(s=>celda(s,false)).join('')}</div><span class="eqn">NOSOTROS</span></div></div>`;
 }
 // ================= Modo equipos: 2 vs 2 y 3 vs 3 contra la IA =================
 // Asientos en sentido antihorario: 0 = vos. Equipo = asiento % 2 (0 = Nosotros, 1 = Ellos).
@@ -1026,7 +1116,7 @@ function tmPick(s){
   const rivalesFaltan=faltan.some(x=>tmTeam(x)!==tmTeam(s));
   if(tmTeam(dueño)===tmTeam(s)&&(!rivalesFaltan||mx>=87))return srt[0];
   const gana=srt.find(c=>rank(c,m)>mx);
-  if(gana){if(rivalesFaltan&&S.level==='dificil'){const fuerte=srt.filter(c=>rank(c,m)>mx);return fuerte.find(c=>rank(c,m)>=87)||fuerte[fuerte.length-1]}return gana}
+  if(gana){if(rivalesFaltan&&DIF()){const fuerte=srt.filter(c=>rank(c,m)>mx);return fuerte.find(c=>rank(c,m)>=87)||fuerte[fuerte.length-1]}return gana}
   return srt[0];
 }
 function tmEnvCall(s){
@@ -1034,13 +1124,13 @@ function tmEnvCall(s){
   if(E.req==='toca'&&tmTeam(s)===0){E.req=null;return t>=24?'envido':'envido'}
   if(lv==='facil')return t>=28&&Math.random()<.5?'envido':null;
   if(t>=31)return Math.random()<.5?'real':'envido';
-  if(t>=(lv==='dificil'?27:28))return 'envido';
+  if(t>=(DIF()?27:28))return 'envido';
   return null;
 }
 function tmEnvResp(s,p){
   const ts=F.active.filter(x=>tmTeam(x)===tmTeam(s)).map(x=>tanto(F.orig[x],F.muestra));
   // la IA conoce su tanto; de los compañeros solo intuye por las señas
-  const t=tanto(F.orig[s],F.muestra)+(S.level==='dificil'?Math.max(0,Math.max(...ts)-tanto(F.orig[s],F.muestra))*.5:0);
+  const t=tanto(F.orig[s],F.muestra)+(DIF()?Math.max(0,Math.max(...ts)-tanto(F.orig[s],F.muestra))*.5:0);
   const hasF=p.calls.includes('falta');
   if(S.level==='facil')return Math.random()<.5?'quiero':'noquiero';
   if(hasF)return t>=30?'quiero':'noquiero';
@@ -1057,7 +1147,7 @@ function tmAiAct(){
     if(p.type==='truco'){
       if(tmEnvInTruco(s)){const c=tmEnvCall(s);if(c){tmAct(s,c);return}}
       const pw=tmFuerza(s),can=p.level<3;
-      tmAct(s,can&&pw>.82?'raise':pw>(lv==='dificil'?.4:.45)?'quiero':'noquiero');return}
+      tmAct(s,can&&pw>.82?'raise':pw>(DIF()?.4:.45)?'quiero':'noquiero');return}
     if(p.type==='envido'){tmAct(s,tmEnvResp(s,p));return}
     if(p.type==='flor'){const v=F.flor[s].val;
       if(p.stage==='flor')tmAct(s,lv==='facil'?pick(['mia','conenvido','achico']):v>=44?'alresto':v>=40?'contraflor':v>=36?'conenvido':v>=31?'mia':'achico');
@@ -1068,9 +1158,9 @@ function tmAiAct(){
   if(p)return;
   const s=F.turn;if(s===0)return;
   if(tmCanEnv(s)){const c=tmEnvCall(s);if(c){tmAct(s,c);return}}
-  if(tmCanTruco(s)){const pw=tmFuerza(s);let call=S.level==='facil'?Math.random()<.1:pw>(S.level==='dificil'?.66:.72);
+  if(tmCanTruco(s)){const pw=tmFuerza(s);let call=S.level==='facil'?Math.random()<.1:pw>(DIF()?.66:.72);
     if(E.req==='grita'&&tmTeam(s)===0){call=true;E.req=null}
-    if(!call&&S.level==='dificil'&&pw<.2&&F.baza<2&&Math.random()<.08)call=true;
+    if(!call&&DIF()&&pw<.2&&F.baza<2&&Math.random()<.08)call=true;
     if(call){tmAct(s,'truco');return}}
   const c=tmPick(s);tmAct(s,'play',F.cards[s].indexOf(c));
 }
@@ -1078,14 +1168,14 @@ function tmSched(){
   render();if(!F||F.ended||E.over)return;
   const p=F.pending,actor=p?p.to:F.turn;
   const aiFlor=F.active.some(s=>s!==0&&tmFlorAvail(s)&&(p?p.to===s:F.turn===s));
-  if(actor!==0||aiFlor){clearTimeout(tmTimer);tmTimer=setTimeout(tmAiAct,S.level==='dificil'?950:800)}
+  if(actor!==0||aiFlor){clearTimeout(tmTimer);tmTimer=setTimeout(tmAiAct,DIF()?950:800)}
 }
 // ---------- Pantalla ----------
 function tmOptions(){
   const p=F.pending,o=[];if(F.ended||E.over)return o;
   if(p){
     if(p.to!==0||p.type==='perros')return o;
-    if(tmFlorAvail(0))o.push(['flor','Flor']);
+    if(tmFlorAvail(0)&&p.type!=='flor'){o.push(['flor','¡Flor!']);return o}
     if(p.type==='truco'){o.push(['quiero','Quiero']);if(p.level<3)o.push(['raise',`Quiero ${TRUCO_N[p.level+1].toLowerCase()}`]);if(tmEnvInTruco(0)){o.push(['envido','Envido (va primero)']);o.push(['real','Real envido']);o.push(['xtantos','Envido de…']);o.push(['falta','Falta envido'])}o.push(['noquiero','No quiero','red'])}
     else if(p.type==='envido'){o.push(['quiero','Quiero']);if(!p.calls.includes('falta')){o.push(['envido','Envido']);o.push(['real','Real envido']);o.push(['xtantos','Envido de…']);o.push(['falta','Falta envido'])}o.push(['noquiero','No quiero','red'])}
     else if(p.type==='flor'){
@@ -1095,7 +1185,7 @@ function tmOptions(){
     return o;
   }
   if(F.turn!==0)return o;
-  if(tmFlorAvail(0))o.push(['flor','¡Flor!']);
+  if(tmFlorAvail(0)){o.push(['flor','¡Flor!']);o.push(['mazo','Irse al mazo','alt']);return o}
   if(tmCanEnv(0)){o.push(['envido','Envido']);o.push(['real','Real envido']);o.push(['xtantos','Envido de…']);o.push(['falta','Falta envido'])}
   if(tmCanTruco(0))o.push(['truco',TRUCO_N[F.truco+1]]);
   o.push(['mazo','Irse al mazo','alt']);
@@ -1119,13 +1209,20 @@ function tmScore(t){
   <div class="tramo"><span class="lb">Malas</span><span class="por">${porotos(m,h)}</span></div>
   <div class="tramo bu"><span class="lb">Buenas</span><span class="por">${porotos(b,h)}</span></div></div>`;
 }
+function tmInfo(s){
+  const act=F.active.includes(s),t=tmTeam(s),b=F.bub[s]&&F.bub[s].until>Date.now()?F.bub[s]:null;
+  return {nombre:s===0?'Vos':tmName(s),mano:F.mano===s,act,equipo:t,nc:(F.cards[s]||[]).length,card:F.played[F.baza]&&F.played[F.baza][s],
+    turno:!F.ended&&(F.pending?F.pending.to===s:F.turn===s),dijo:dijoTxt(F.dijo,s),bub:s===0?null:b,
+    sena:s===0?'':t===0&&act&&F.sena[s]?`<span class="sena" title="${SEN[F.sena[s]][1]}">${SEN[F.sena[s]][0]} <small>${SEN[F.sena[s]][1]}</small></span>`:act&&t===1?'<span class="sena" title="Hizo una seña a su compañero">👀 <small>seña</small></span>':''};
+}
 function tmSeat(s){
   const act=F.active.includes(s),b=F.bub[s]&&F.bub[s].until>Date.now()?F.bub[s]:null,t=tmTeam(s),card=F.played[F.baza]&&F.played[F.baza][s];
   const sena=t===0&&act&&F.sena[s]?`<span class="sena" title="${SEN[F.sena[s]][1]}">${SEN[F.sena[s]][0]} <small>${SEN[F.sena[s]][1]}</small></span>`:act&&t===1?'<span class="sena" title="Hizo una seña a su compañero">👀 <small>seña</small></span>':'';
   return `<div class="seat t${t} ${F.turn===s&&!F.pending&&!F.ended?'turno':''} ${act?'':'fuera'}"><div class="sn">${tmName(s)}${F.mano===s?'<em>mano</em>':''}${dijoTxt(F.dijo,s)}</div>
-  <div class="sc">${act?(card?cardHTML(card,{cls:'sm',notag:1}):F.cards[s].map(()=>back('xs')).join('')):'<small>mira</small>'}</div>${sena}${b?`<div class="bubble${b.rx?' big':''}">${esc(b.text)}</div>`:''}</div>`;
+  <div class="sc">${act?`<span class="dorsos">${F.cards[s].map(()=>back('xs')).join('')}</span>${card?`<span class="jugo">${cardHTML(card,{cls:'sm',notag:1})}<small>jugó</small></span>`:''}`:'<small>mira</small>'}</div>${sena}${b?`<div class="bubble${b.rx?' big':''}">${esc(b.text)}</div>`:''}</div>`;
 }
 function gameHTML2(){
+  const autoS=F.active.includes(0)&&!F.ended&&F.baza===0&&!(F.played[0]&&F.played[0][0]);
   const m=F.muestra,mine=tmCanPlay(0),opts=tmOptions(),otros=[...Array(E.n).keys()].filter(s=>s!==0);
   const riv=otros.filter(s=>tmTeam(s)===1),comp=otros.filter(s=>tmTeam(s)===0);
   const myb=F.bub[0]&&F.bub[0].until>Date.now()?F.bub[0]:null;
@@ -1140,16 +1237,23 @@ function gameHTML2(){
   <div class="top"><button class="btn alt" data-a="menu" aria-label="Menú">☰</button><b><img src="${LOGO}" alt="Logo RL" width="24" height="24" class="logo">${E.n/2} vs ${E.n/2}</b>${HAYVOZ?`<button class="btn alt" data-a="voz" aria-label="Voz">${S.voz?'🔊':'🔇'}</button>`:'<span></span>'}</div>
   <div class="score">${tmScore(0)}${tmScore(1)}</div>
   ${F.tipo!=='r'?`<div class="pico">🐓 Pico a pico: ${tmName(F.active[0])} contra ${tmName(F.active[1])}</div>`:''}
-  <div class="seats">${riv.map(tmSeat).join('')}</div>
-  <div class="mesa m2">${AR()?'':`<div class="muestra">${cardHTML(m,{notag:1,cls:'sm'})}<span>Muestra</span></div>`}<div class="rbs">${resB||'<small>Primera baza</small>'}</div><div class="yo">${yo?cardHTML(yo,{cls:'sm',notag:1}):''}</div></div>
-  ${comp.length?`<div class="seats">${comp.map(tmSeat).join('')}</div>`:''}
+  ${mesaRedondaHTML(E.n,0,tmInfo,`${AR()?'':`<div class="muestra">${cardHTML(m,{notag:1,cls:'sm'})}<span>Muestra</span></div>`}<div class="rbs"><span class="bz">Baza ${Math.min(F.baza+1,3)} de 3</span>${resB}</div>`)}
   <div class="status">${tmStatus()}</div>
   <div class="info">${F.truco?`En juego: ${TRUCO_N[F.truco].toLowerCase()} (${tmVal()})`:'En juego: 1 punto'}${f?' · '+f:''}</div>
   <div class="me"><span class="who">Vos${F.mano===0?'<em>mano</em>':''}</span><div class="hand">${F.active.includes(0)?F.cards[0].map((c,k)=>cardHTML(c,{cls:mine?'play':'',attr:mine?`data-tcard="${k}" role="button" tabindex="0"`:''})).join(''):'<small>En este pico a pico no jugás.</small>'}</div>${myb?`<div class="bubble${myb.rx?' big':''}">${esc(myb.text)}</div>`:''}</div>
   ${acciones}
+  ${autoS?`<div class="grp extras-box sena-ini"><b style="font-size:13px">🤫 Hacé tu seña al compañero (al empezar la mano)</b>
   ${F.active.includes(0)&&!F.ended?`<div class="senas"><span>Seña a tu compañero:</span>${Object.entries(SEN).map(([k,[e,l]])=>`<button type="button" data-hsena="${k}" title="${l}" class="${F.hsena===k?'on':''}">${e}</button>`).join('')}</div>
   <div class="senas"><span>Pedile:</span><button type="button" data-req="toca" title="Que cante envido">Toca</button><button type="button" data-req="grita" title="Que cante truco">Grita</button><button type="button" data-req="canto" title="¿Tenés flor?">Canto</button></div>`:''}
+  </div>`:''}
+  <div class="row extras"><button type="button" class="btn alt" data-a="tsenas" style="flex:1">${autoS?'😀 Reacciones':'😉 Señas y reacciones'} ${E.senasOpen?'▲':'▼'}</button></div>
+  ${E.senasOpen?`<div class="grp extras-box">
+  ${autoS?'':`
+  ${F.active.includes(0)&&!F.ended?`<div class="senas"><span>Seña a tu compañero:</span>${Object.entries(SEN).map(([k,[e,l]])=>`<button type="button" data-hsena="${k}" title="${l}" class="${F.hsena===k?'on':''}">${e}</button>`).join('')}</div>
+  <div class="senas"><span>Pedile:</span><button type="button" data-req="toca" title="Que cante envido">Toca</button><button type="button" data-req="grita" title="Que cante truco">Grita</button><button type="button" data-req="canto" title="¿Tenés flor?">Canto</button></div>`:''}
+  `}
   <div class="rx" aria-label="Reacciones">${RX.map(e=>`<button type="button" data-trx="${e}">${e}</button>`).join('')}</div>
+  </div>`:''}
   <details><summary>Lo que pasó en la mano</summary><ul>${E.log.slice(0,18).map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>
   ${E.toast&&E.toast.until>Date.now()?`<div class="toast">${esc(E.toast.text)}</div>`:''}
   ${tmOverlay()}`;
@@ -1173,7 +1277,7 @@ function tmOverlay(){
 }
 function tmNext(perros){E.mano=(E.mano+1)%E.n;E.cyc++;tmStart(perros)}
 function tmClick(d){
-  if(d.tcard!==undefined){if(tmCanPlay(0)&&!E.xt)tmAct(0,'play',+d.tcard);return true}
+  if(d.tcard!==undefined){if(tmCanPlay(0)&&!E.xt){if(tmFlorAvail(0)){tmToast('Tenés flor: cantala antes de jugar.');render();return true}tmAct(0,'play',+d.tcard)}return true}
   if(d.tm){if(d.tm==='xtantos'){E.xt=Math.min(5,Math.max(3,tmFalta()-1));render();return true}tmAct(0,d.tm);return true}
   if(d.txt){E.xt=Math.min(Math.max(3,tmFalta()-1),Math.max(3,E.xt+(+d.txt)));render();return true}
   if(d.tpc){const[k,v]=d.tpc.split(':');E.pc[k]=v==='1';render();return true}
@@ -1185,7 +1289,7 @@ function tmClick(d){
     if(Math.random()<.6){const s=pick(F.active.filter(x=>x!==0).length?F.active.filter(x=>x!==0):[1]);setTimeout(()=>{if(F.active.includes(s)){F.bub[s]={text:pick(RXR[d.trx]||['👍']),until:Date.now()+2200,rx:1};render();setTimeout(render,2300)}},1100)}
     return true}
   switch(d.a){
-    case 'tnext':tmNext(Math.random()<(S.level==='dificil'?.04:.02)?pick([...Array(E.n).keys()].filter(s=>tmTeam(s)===1)):null);return true;
+    case 'tnext':tmNext(Math.random()<(DIF()?.04:.02)?pick([...Array(E.n).keys()].filter(s=>tmTeam(s)===1)):null);return true;
     case 'techar':tmNext(0);return true;
     case 'tperros':tmPerros(E.pc);return true;
     case 'tagain':tmNew(E.n);return true;
@@ -1445,6 +1549,10 @@ function olEsperaHTML(){
   ${olChatHTML(true)}
   <button class="btn alt" data-ol="salir">Salir de la mesa</button>`;
 }
+function olChatBtn(){const nuevos=OL.chat.slice(OL.leidos).filter(m=>!RX.includes(m.txt)&&!/^:st:/.test(m.txt)&&m.uid!==OL.user.uid).length;return `<button type="button" class="btn alt" data-ol="chat" style="flex:1">💬 Chat${!OL.chatOpen&&nuevos?` (${nuevos})`:''} ${OL.chatOpen?'▲':'▼'}</button>`}
+function olChatCaja(){const me=OL.user.uid;
+  const lista=OL.chat.slice(-30).map(m=>{const st=/^:st:/.test(m.txt)?STK[m.txt.slice(4)]:null;return `<li class="${m.uid===me?'yo':''}"><b>${esc(m.uid===me?'Vos':m.apodo)}:</b> ${st?`<span class="stc">${esc(st)}</span>`:esc(m.txt)}</li>`}).join('')||'<li style="opacity:.7">Todavía no hay mensajes.</li>';
+  return `<ul class="ol-chat">${lista}</ul><div class="row"><input id="ol-msg" class="ol-in" maxlength="200" placeholder="Escribí un mensaje…" value="${esc(OL.inp['ol-msg']||'')}" style="flex:1"><button class="btn" data-ol="mandar">Mandar</button></div>`}
 function olChatHTML(abierto){
   const me=OL.user.uid;
   const lista=OL.chat.slice(-30).map(m=>{const st=/^:st:/.test(m.txt)?STK[m.txt.slice(4)]:null;return `<li class="${m.uid===me?'yo':''}"><b>${esc(m.uid===me?'Vos':m.apodo)}:</b> ${st?`<span class="stc">${esc(st)}</span>`:esc(m.txt)}</li>`}).join('')||'<li style="opacity:.7">Todavía no hay mensajes.</li>';
@@ -1472,6 +1580,14 @@ function olScore(D,t,mt){
   <div class="tramo"><span class="lb">Malas</span><span class="por">${porotos(m,h)}</span></div>
   <div class="tramo bu"><span class="lb">Buenas</span><span class="por">${porotos(b,h)}</span></div></div>`;
 }
+function olInfo(D,s,me){
+  const act=D.active.includes(s),t=s%2,a=OL.mesa.asientos[s],M=OL.mano,b=OL.bub[s]&&OL.bub[s].until>Date.now()?OL.bub[s]:null;
+  let sena='';
+  if(s!==me&&act&&t===me%2&&M&&M.senas&&M.senas[s])sena=`<span class="sena" title="${SEN[M.senas[s]][1]}">${SEN[M.senas[s]][0]} <small>${SEN[M.senas[s]][1]}</small></span>`;
+  else if(act&&t!==me%2&&OL.mesa.cfg.n>2&&(a&&a.ia||OL.senaRival[s]))sena='<span class="sena" title="Hizo una seña a su compañero">👀 <small>seña</small></span>';
+  return {nombre:s===me?'Vos':`${avatarHTML(a)}${nombreMarco(a,a?a.apodo:'')}${a&&a.auto?' 💤':''}`,mano:D.mano===s,act,equipo:t===me%2?0:1,nc:s===me?0:(D.nc[s]||0),
+    card:D.played[D.baza]&&D.played[D.baza][s],turno:!D.ended&&(D.pending?D.pending.to===s:D.turn===s),dijo:dijoTxt(D.dijo,s),bub:s===me?null:b,sena};
+}
 function olSeatHTML(D,s,me){
   const act=D.active.includes(s),b=OL.bub[s]&&OL.bub[s].until>Date.now()?OL.bub[s]:null,t=s%2,card=D.played[D.baza]&&D.played[D.baza][s];
   const a=OL.mesa.asientos[s],M=OL.mano;
@@ -1480,9 +1596,10 @@ function olSeatHTML(D,s,me){
   else if(act&&t!==me%2&&OL.mesa.cfg.n>2&&(a&&a.ia||OL.senaRival[s]))sena='<span class="sena" title="Hizo una seña a su compañero">👀 <small>seña</small></span>';
   const turno=!D.ended&&(D.pending?D.pending.to===s:D.turn===s);
   return `<div class="seat t${t===me%2?0:1} ${turno?'turno':''} ${act?'':'fuera'}"><div class="sn">${avatarHTML(a)}${nombreMarco(a,a?a.apodo:'')}${a&&a.auto?' 💤':''}${D.mano===s?'<em>mano</em>':''}${dijoTxt(D.dijo,s)}</div>
-  <div class="sc">${act?(card?cardHTML(card,{cls:'sm',notag:1}):Array.from({length:D.nc[s]||0},()=>back('xs')).join('')):'<small>mira</small>'}</div>${sena}${b?`<div class="bubble${b.rx?' big':''}">${esc(b.text)}</div>`:''}</div>`;
+  <div class="sc">${act?`<span class="dorsos">${Array.from({length:D.nc[s]||0},()=>back('xs')).join('')}</span>${card?`<span class="jugo">${cardHTML(card,{cls:'sm',notag:1})}<small>jugó</small></span>`:''}`:'<small>mira</small>'}</div>${sena}${b?`<div class="bubble${b.rx?' big':''}">${esc(b.text)}</div>`:''}</div>`;
 }
 function olJuegoHTML(){
+  const autoS=(()=>{const D=OL.disp,me=olSeat(),n=OL.mesa.cfg.n;return !!D&&n>2&&D.active.includes(me)&&!D.ended&&D.baza===0&&!(D.played[0]&&D.played[0][me])})();
   const D=OL.disp,M=OL.mano,me=olSeat(),mt=me%2,n=OL.mesa.cfg.n;
   if(!D)return `<div class="grp"><p>Repartiendo…</p></div>`;
   const listo=!OL.playing&&!OL.queue.length&&!OL.busy;
@@ -1510,19 +1627,25 @@ function olJuegoHTML(){
   <div class="top"><button class="btn alt" data-ol="salirjuego" aria-label="Salir">✕</button><b><img src="${LOGO}" alt="Logo RL" width="24" height="24" class="logo">${n/2} vs ${n/2}</b>${HAYVOZ?`<button class="btn alt" data-a="voz" aria-label="Voz">${S.voz?'🔊':'🔇'}</button>`:'<span></span>'}</div>
   <div class="score">${olScore(D,mt,mt)}${olScore(D,1-mt,mt)}</div>
   ${D.pico?`<div class="pico">🐓 Pico a pico: ${esc(olNombre(D.active[0]))} contra ${esc(olNombre(D.active[1]))}</div>`:''}
-  <div class="seats">${riv.map(s=>olSeatHTML(D,s,me)).join('')}</div>
-  <div class="mesa m2">${D.muestra?`<div class="muestra">${cardHTML(D.muestra,{notag:1,cls:'sm'})}<span>Muestra</span></div>`:''}<div class="rbs">${resB||'<small>Primera baza</small>'}</div><div class="yo">${yo?cardHTML(yo,{cls:'sm',notag:1}):''}</div></div>
-  ${comp.length?`<div class="seats">${comp.map(s=>olSeatHTML(D,s,me)).join('')}</div>`:''}
+  ${mesaRedondaHTML(n,me,s=>olInfo(D,s,me),`${D.muestra?`<div class="muestra">${cardHTML(D.muestra,{notag:1,cls:'sm'})}<span>Muestra</span></div>`:''}<div class="rbs"><span class="bz">Baza ${Math.min(D.baza+1,3)} de 3</span>${resB}</div>`)}
   <div class="status">${esc(olStatus(D,me))}${seg!==null?` <span class="ol-seg" data-cd="seg">${seg}s</span>`:''}</div>
   <div class="info">${D.truco?`En juego: ${TRUCO_N[D.truco].toLowerCase()} (${[1,2,3,4][D.truco]})`:'En juego: 1 punto'}${info?' · '+info:''}</div>
-  ${seg!==null&&actor===me&&!auto?`<div class="info" style="color:var(--gold)">Tenés 30 segundos: si se te pasa el tiempo, perdés la mano${D.pending&&D.pending.to===me?' (cuenta como «no quiero»)':' (te vas al mazo)'}.</div>`:''}
   ${auto?`<div class="confirm"><b>💤 Se te pasó el tiempo 3 veces seguidas y la IA está jugando por vos.</b><button class="btn" data-ol="volver">Volver a jugar</button></div>`:''}
   <div class="me"><span class="who">${avatarHTML(OL.mesa.asientos[me])}${nombreMarco(OL.mesa.asientos[me],'Vos')}${D.mano===me?'<em>mano</em>':''}</span><div class="hand">${D.active.includes(me)&&M?M.cards.map((c,k)=>cardHTML(c,{cls:puedoJugar?'play':'',attr:puedoJugar?`data-olcard="${k}" role="button" tabindex="0"`:''})).join(''):'<small>En este pico a pico no jugás.</small>'}</div>${myb?`<div class="bubble${myb.rx?' big':''}">${esc(myb.text)}</div>`:''}</div>
   ${acciones}
+  ${autoS?`<div class="grp extras-box sena-ini"><b style="font-size:13px">🤫 Hacé tu seña al compañero (al empezar la mano)</b>
   ${D.active.includes(me)&&!D.ended&&n>2?`<div class="senas"><span>Seña a tu compañero:</span>${Object.entries(SEN).map(([k,[e,l]])=>`<button type="button" data-olsena="${k}" title="${l}" class="${M&&M.miSena===k?'on':''}">${e}</button>`).join('')}</div>
   <div class="senas"><span>Pedile:</span><button type="button" data-olreq="toca" title="Que cante envido">Toca</button><button type="button" data-olreq="grita" title="Que cante truco">Grita</button><button type="button" data-olreq="canto" title="¿Tenés flor?">Canto</button></div>`:''}
+  </div>`:''}
+  <div class="row extras"><button type="button" class="btn alt" data-ol="senas" style="flex:1">${autoS?'😀 Reacciones':n>2?'😉 Señas y reacciones':'😀 Reacciones'} ${OL.senasOpen?'▲':'▼'}</button>${olChatBtn()}</div>
+  ${OL.senasOpen?`<div class="grp extras-box">
+  ${autoS?'':`
+  ${D.active.includes(me)&&!D.ended&&n>2?`<div class="senas"><span>Seña a tu compañero:</span>${Object.entries(SEN).map(([k,[e,l]])=>`<button type="button" data-olsena="${k}" title="${l}" class="${M&&M.miSena===k?'on':''}">${e}</button>`).join('')}</div>
+  <div class="senas"><span>Pedile:</span><button type="button" data-olreq="toca" title="Que cante envido">Toca</button><button type="button" data-olreq="grita" title="Que cante truco">Grita</button><button type="button" data-olreq="canto" title="¿Tenés flor?">Canto</button></div>`:''}
+  `}
   <div class="rx" aria-label="Reacciones">${RX.map(e=>`<button type="button" data-olrx="${e}">${e}</button>`).join('')}${tengo('stickers')?Object.entries(STK).map(([k,v])=>`<button type="button" class="stb" data-olst="${k}" title="Sticker">${v}</button>`).join(''):''}</div>
-  ${olChatHTML(false)}
+  </div>`:''}
+  ${OL.chatOpen?`<div class="grp">${olChatCaja()}</div>`:''}
   <details><summary>Lo que pasó en la mano</summary><ul>${(D.log||[]).slice(0,18).map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>
   ${olOverlay(D,me)}`;
 }
@@ -1597,6 +1720,7 @@ function olClick(d){
     case 'xtok':{const n=OL.xt;OL.xt=null;olCall({op:'jugar',mesa:OL.mesaId,a:'tantos',x:n});return true}
     case 'xtno':OL.xt=null;render();return true;
     case 'chat':OL.chatOpen=!OL.chatOpen;OL.leidos=OL.chat.length;render();return true;
+    case 'senas':OL.senasOpen=!OL.senasOpen;render();return true;
     case 'mandar':{const t=OL.inp['ol-msg'];OL.inp['ol-msg']='';olMandar(t);render();return true}
     case 'login':OL.login={crear:false,err:''};render();return true;
     case 'registro':OL.login={crear:true,err:''};render();return true;
@@ -1915,9 +2039,9 @@ document.addEventListener('click',e=>{
   if(screen==='game2'&&tmClick(d))return;
   if(d.rx){reaccion(0,d.rx);if(Math.random()<.5)setTimeout(()=>reaccion(1,pick(RXR[d.rx]||['👍'])),1100);return}
   if(d.var){S.var=d.var;saveS();render();return}
-  if(d.lv){S.level=d.lv;saveS();render();return}
+  if(d.lv){if(d.lv==='maestro'&&MJ.partidas<MAESTRO_PARTIDAS){render();return}S.level=d.lv;saveS();render();return}
   if(d.t){S.target=+d.t;saveS();render();return}
-  if(d.card!==undefined){if(canPlay(0)&&!G.armed&&!G.xt)act(0,'play',+d.card);return}
+  if(d.card!==undefined){if(canPlay(0)&&!G.armed&&!G.xt){if(florAvail(0)){toast('Tenés flor: cantala antes de jugar.');render();return}act(0,'play',+d.card)}return}
   if(d.pc){const[k,v]=d.pc.split(':');G.pc[k]=v==='1';render();return}
   if(d.arm==='xtantos'){G.xt=Math.min(5,Math.max(3,faltaVal()-1));render();return}
   if(d.xt){G.xt=Math.min(Math.max(3,faltaVal()-1),Math.max(3,G.xt+(+d.xt)));render();return}
@@ -1930,6 +2054,7 @@ document.addEventListener('click',e=>{
     case 'help':help=true;render();break;
     case 'closehelp':help=false;render();break;
     case 'regla':regla=true;render();break;
+    case 'tsenas':E.senasOpen=!E.senasOpen;render();break;
     case 'closeregla':regla=false;render();break;
     case 'menu':clearTimeout(aiTimer);clearTimeout(tmTimer);if(screen==='online'){const id=OL.mesaId;olCerrarTodo();if(id)try{sessionStorage.setItem('truco_mesa',id)}catch(e){}}screen='menu';render();break;
     case 'online':olEntrar();break;
