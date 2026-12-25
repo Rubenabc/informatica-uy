@@ -66,7 +66,9 @@ async function extrasDe(uid) {
 }
 const TURNO_MS = 30 * 1000;        // tiempo para jugar: si se pasa, pierde la mano (se va al mazo o no quiere)
 const ENTRE_MS = 6 * 1000;         // pausa entre manos
-const IA_NOMBRES = ['Pocho', 'Tito', 'Beto', 'Nacho', 'Coco', 'Lalo', 'Pepe', 'Chola', 'Mirta', 'Tota', 'Cacho', 'Nené'];
+const IA_NOMBRES = ['Jorgito G', 'Vampiro Enano', 'Zapan', 'Mosquita'];
+// Solo se usan si no alcanzan los de arriba (en 3 vs 3 puede haber 5 IA)
+const IA_SUPLENTES = ['Pocho', 'Tito', 'Beto', 'Nacho', 'Coco', 'Lalo', 'Pepe', 'Chola', 'Mirta', 'Tota', 'Cacho', 'Nené'];
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 const falla = (msg, code = 'failed-precondition') => { throw new HttpsError(code, msg); };
@@ -220,7 +222,8 @@ async function empezar(auth, d) {
     if (mesa.estado !== 'espera') return { ya: true };
     if (!mesa.asientos.some(a => a && a.uid === auth.uid)) falla('No estás en esta mesa.');
     if (mesa.creador !== auth.uid && now < mesa.empieza) falla('Todavía no pasaron los 3 minutos de espera.');
-    const nombres = IA_NOMBRES.slice().sort(() => Math.random() - .5);
+    const mezcla = l => l.slice().sort(() => Math.random() - .5);
+    const nombres = [...mezcla(IA_NOMBRES), ...mezcla(IA_SUPLENTES)];
     let k = 0;
     mesa.asientos = mesa.asientos.map(a => a || { uid: null, apodo: nombres[k++] + ' (IA)', ia: true });
     await reservarPorotos(tx, mesa);

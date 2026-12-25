@@ -292,6 +292,10 @@ const NUMS=[1,2,3,4,5,6,7,10,11,12];
 const PZ=[2,4,5,11,10],PZV={2:30,4:29,5:28,11:27,10:27},PZR={2:100,4:99,5:98,11:97,10:96};
 const REST={3:14,2:13,1:12,12:11,11:10,10:9,7:8,6:7,5:6,4:5};
 const NAMES=['Vos','La IA'];
+// Nombres de las IA (la misma lista está en el servidor: _servidor-truco/functions/index.js)
+const IA_NOMBRES=['Jorgito G','Vampiro Enano','Zapan','Mosquita'];
+// Solo se usan si no alcanzan los de arriba (en 3 vs 3 hay 5 IA)
+const IA_SUPLENTES=['Pocho','Tito','Beto','Nacho','Coco','Lalo','Pepe','Chola','Mirta','Tota','Cacho','Nené'];
 // Enlace de donación de Mercado Pago: cuando exista, ponerlo acá. Mientras esté vacío, el botón abre WhatsApp.
 const DONAR_URL='https://link.mercadopago.com.uy/informaticauy';
 const CUENTA_MP='1001407810576';let copiado=false;
@@ -377,6 +381,7 @@ const faltaVal=()=>S.target-Math.max(...G.score);
 const tVal=()=>[1,2,3,4][H.truco];
 
 function newGame(){
+  NAMES[1]=pick(IA_NOMBRES);
   G={var:S.var==='ar'?'ar':'uy',score:[0,0],mano:Math.random()<.5?0:1,over:false,armed:null,overlay:null,log:[],pc:{tanto:null,truco:null},toast:null,read:{calls:0,bluffs:0}};
   screen='game';startHand(null);
 }
@@ -845,7 +850,7 @@ function gameHTML(){
   return `<div class="g1">
   <div class="top"><button class="btn alt" data-a="menu" aria-label="Menú">☰</button><b><img src="${LOGO}" alt="Logo RL" width="24" height="24" class="logo">Truco ${AR()?'argentino':'uruguayo'}</b>${HAYVOZ?`<button class="btn alt" data-a="voz" aria-label="Voz">${S.voz?'🔊':'🔇'}</button>`:'<span></span>'}</div>
   <div class="score">${scoreHTML(0)}${scoreHTML(1)}</div>
-  <div class="opp"><span class="who">IA${G.mano===1?'<em>mano</em>':''}${dijoTxt(H.dijo,1)}</span><div class="cards">${H.cards[1].map(()=>back()).join('')}</div>${b&&b.who===1?`<div class="bubble${b.rx?' big':''}">${esc(b.text)}</div>`:''}</div>
+  <div class="opp"><span class="who">🤖 ${NAMES[1]}${G.mano===1?'<em>mano</em>':''}${dijoTxt(H.dijo,1)}</span><div class="cards">${H.cards[1].map(()=>back()).join('')}</div>${b&&b.who===1?`<div class="bubble${b.rx?' big':''}">${esc(b.text)}</div>`:''}</div>
   <div class="mesa">${AR()?'':`<div class="muestra">${cardHTML(m,{notag:1})}<span>Muestra</span></div>`}<div class="bazas">${bazas}</div></div></div><div class="g2">
   <div class="status">${statusText()}</div>
   <div class="info">${tr} · ${my}</div>
@@ -854,7 +859,7 @@ function gameHTML(){
   <div class="rx" aria-label="Reacciones">${RX.map(e=>`<button type="button" data-rx="${e}" aria-label="Reacción ${e}">${e}</button>`).join('')}<button type="button" data-hoja="log" title="Lo que pasó en la mano" aria-label="Lo que pasó en la mano">📜</button></div></div>
   ${logHoja(G.log)}
   ${G.toast&&G.toast.until>Date.now()?`<div class="toast">${esc(G.toast.text)}</div>`:''}
-  ${overlayHTML()}`;
+  ${overlayHTML()}`.replace(/\b[Ll]a IA\b/g,NAMES[1]);
 }
 function overlayHTML(){
   const o=G.overlay;if(!o)return '';
@@ -1003,6 +1008,7 @@ function senaDe(cards,m){
 }
 function tmName(s){
   if(s===0)return 'Vos';
+  if(E.noms)return E.noms[s];
   const same=[...Array(E.n).keys()].filter(x=>x!==0&&tmTeam(x)===tmTeam(s));
   const lab=tmTeam(s)===0?'Compa':'Rival';
   return same.length>1?`${lab} ${same.indexOf(s)+1}`:lab;
@@ -1017,6 +1023,7 @@ const tmResto=w=>F.tipo!=='r'?12:S.target-E.score[w];
 
 function tmNew(n){
   E={n,var:S.var==='ar'?'ar':'uy',score:[0,0],mano:Math.random()*n|0,over:false,log:[],overlay:null,toast:null,cyc:0,pico:n===6,pc:{tanto:null,truco:null},req:null,xt:null};
+  E.noms=['Vos',...shuffle([...IA_NOMBRES,...shuffle(IA_SUPLENTES.slice()).slice(0,Math.max(0,n-1-IA_NOMBRES.length))])];
   screen='game2';tmStart(null);
 }
 function tmStart(perros){
